@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Drawer } from "antd";
 import { Toaster } from "sonner";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminHeader } from "./AdminHeader";
@@ -10,13 +11,15 @@ interface AdminLayoutProps {
   onLogout: () => void;
   menuGroups: AdminMenuGroups;
   activeMenuId?: string;
+  pageTitle: string;
 }
 
-export function AdminLayout({ children, onLogout, menuGroups, activeMenuId }: AdminLayoutProps) {
+export function AdminLayout({ children, onLogout, menuGroups, activeMenuId, pageTitle }: AdminLayoutProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="flex h-dvh min-h-0 flex-col bg-[#f4f6fa] text-[#263652] md:flex-row">
+    <div className="fixed inset-0 flex min-h-0 flex-col bg-[#f4f6fa] text-[#263652] md:flex-row">
       <Toaster position="bottom-right" richColors closeButton />
       <AdminSidebar
         collapsed={collapsed}
@@ -24,8 +27,11 @@ export function AdminLayout({ children, onLogout, menuGroups, activeMenuId }: Ad
         menuGroups={menuGroups}
         activeMenuId={activeMenuId}
       />
+      <Drawer title={null} placement="left" width={240} open={drawerOpen} onClose={() => setDrawerOpen(false)} closable={false} rootClassName="md:hidden" styles={{ body: { padding: 0 } }}>
+        <AdminSidebar drawer collapsed={false} onToggle={() => {}} menuGroups={menuGroups} activeMenuId={activeMenuId} onNavigate={() => setDrawerOpen(false)} />
+      </Drawer>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <AdminHeader onLogout={onLogout} />
+        <AdminHeader onLogout={onLogout} title={pageTitle} onOpenMenu={() => setDrawerOpen(true)} />
         <AdminContent>{children}</AdminContent>
       </div>
     </div>
