@@ -1,0 +1,11 @@
+import type { AdminModule } from "../../moduleContract";
+
+export const homeAnnouncementModule = {
+  id: "home-announcement",
+  label: "首页公告",
+  routes: [
+    { id: "overview", index: true, title: "首页公告", loadPage: () => import("./pages/AnnouncementHomePage") },
+    { id: "create", path: "new", title: "新建公告", activeMenuId: "overview", loadPage: () => import("./pages/AnnouncementCreatePage") },
+  ],
+  menu: [{ id: "overview", routeId: "overview", label: "首页公告", groupId: "home-announcement", groupLabel: "首页", icon: "◈" }],
+} satisfies AdminModule;

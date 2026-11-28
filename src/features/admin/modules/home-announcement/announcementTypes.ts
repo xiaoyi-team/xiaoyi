@@ -1,0 +1,27 @@
+export interface CreateAnnouncementRequest {
+  title: string;
+  content: string;
+  is_popup: boolean;
+  effective_start_at?: string;
+  effective_end_at?: string;
+  status: boolean;
+}
+
+export interface Announcement {
+  id: number;
+  title: string;
+  content: string;
+  version: number;
+  is_popup: boolean;
+  effective_date: string;
+  created_at: string;
+  updated_at: string;
+  effective_start_at: string;
+  effective_end_at: string | null;
+  status: boolean;
+}
+
+export interface CreateAnnouncementResponse {
+  success: boolean;
+  announcement: Announcement;
+}
