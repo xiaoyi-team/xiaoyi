@@ -1,9 +1,9 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 export type AdminRoute = {
   id: string;
   loadPage: () => Promise<{ default: ComponentType }>;
-  /** Page name displayed in the admin header. */
+  /** Page title displayed in the admin header. */
   title?: string;
   /** Local menu to highlight on a route that has no menu of its own. */
   activeMenuId?: string;
@@ -15,8 +15,8 @@ export interface AdminMenuItem {
   label: string;
   groupId: string;
   groupLabel?: string;
-  /** Decorative text glyph. */
-  icon?: string;
+  /** Decorative icon supplied by the module. */
+  icon?: ReactNode;
 }
 
 export interface AdminModule {

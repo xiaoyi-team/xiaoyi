@@ -19,7 +19,7 @@ export function AdminLayout({ children, onLogout, menuGroups, activeMenuId, page
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="fixed inset-0 flex min-h-0 flex-col bg-[#f4f6fa] text-[#263652] md:flex-row">
+    <div className="flex h-dvh min-h-0 flex-col bg-[#f4f6fa] text-[#263652] md:flex-row">
       <Toaster position="bottom-right" richColors closeButton />
       <AdminSidebar
         collapsed={collapsed}
@@ -27,7 +27,7 @@ export function AdminLayout({ children, onLogout, menuGroups, activeMenuId, page
         menuGroups={menuGroups}
         activeMenuId={activeMenuId}
       />
-      <Drawer title={null} placement="left" width={240} open={drawerOpen} onClose={() => setDrawerOpen(false)} closable={false} rootClassName="md:hidden" styles={{ body: { padding: 0 } }}>
+      <Drawer title={null} placement="left" size={240} open={drawerOpen} onClose={() => setDrawerOpen(false)} closable={false} rootClassName="md:hidden" styles={{ body: { padding: 0 } }}>
         <AdminSidebar drawer collapsed={false} onToggle={() => {}} menuGroups={menuGroups} activeMenuId={activeMenuId} onNavigate={() => setDrawerOpen(false)} />
       </Drawer>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
