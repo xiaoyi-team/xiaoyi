@@ -7,6 +7,8 @@ interface AdminSidebarProps {
   onToggle: () => void;
   menuGroups: AdminMenuGroups;
   activeMenuId?: string;
+  drawer?: boolean;
+  onNavigate?: () => void;
 }
 
 export function AdminSidebar({
@@ -14,6 +16,8 @@ export function AdminSidebar({
   onToggle,
   menuGroups,
   activeMenuId,
+  drawer = false,
+  onNavigate,
 }: AdminSidebarProps) {
   const { pathname } = useLocation();
   const isCurrentPage = (path: string) =>
@@ -26,7 +30,7 @@ export function AdminSidebar({
 
   return (
     <aside
-      className={`shrink-0 border-b border-[#dce3ed] bg-white md:flex md:h-full md:flex-col md:border-r md:border-b-0 ${collapsed ? "md:w-20" : "md:w-60"}`}
+      className={`shrink-0 border-[#dce3ed] bg-white ${drawer ? "flex h-full w-full flex-col" : `hidden md:flex md:h-full md:flex-col md:border-r ${collapsed ? "md:w-20" : "md:w-60"}`}`}
     >
       <div
         className={`flex min-h-16 items-center justify-between gap-3 px-4 md:min-h-20 ${collapsed ? "md:flex-col md:justify-start md:gap-2 md:pt-4" : ""}`}
@@ -50,7 +54,7 @@ export function AdminSidebar({
           aria-label={collapsed ? "展开侧边栏" : "收起侧边栏"}
           aria-expanded={!collapsed}
           aria-controls="admin-sidebar-navigation"
-          className="hidden size-11 shrink-0 items-center justify-center rounded-lg text-[#536781] hover:bg-[#edf2f8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4168a1] md:flex"
+          className={`${drawer ? "hidden" : "hidden md:flex"} size-11 shrink-0 items-center justify-center rounded-lg text-[#536781] hover:bg-[#edf2f8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4168a1]`}
         >
           <span aria-hidden="true" className="text-3xl leading-none">
             {collapsed ? "›" : "‹"}
@@ -58,12 +62,13 @@ export function AdminSidebar({
         </button>
       </div>
       <nav
-        id="admin-sidebar-navigation"
+        id={drawer ? "admin-drawer-navigation" : "admin-sidebar-navigation"}
         aria-label="后台导航"
-        className="max-h-[35dvh] overflow-y-auto px-3 pb-3 md:max-h-none md:min-h-0 md:pt-4"
+        className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-4"
       >
         <Link
           to="/admin"
+          onClick={onNavigate}
           aria-current={isHome ? "page" : undefined}
           className={linkClass(isHome)}
         >
@@ -89,6 +94,7 @@ export function AdminSidebar({
                 <li key={link.id}>
                   <Link
                     to={link.to}
+                    onClick={onNavigate}
                     aria-current={isCurrentPage(link.to) ? "page" : undefined}
                     title={collapsed ? link.label : undefined}
                     className={linkClass(activeMenuId === link.id)}

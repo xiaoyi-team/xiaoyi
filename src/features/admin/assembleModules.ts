@@ -96,7 +96,7 @@ export function assembleModules(modules: readonly AdminModule[]) {
         fail(id, `route "${route.id}" references unknown local menu "${route.activeMenuId}"`);
       }
       if (ownMenuId && ownMenuId !== activeMenuId) fail(id, `route "${route.id}" conflicts with its own menu`);
-      return { path: mountedPath(route), loadPage: route.loadPage, activeMenuId };
+      return { path: mountedPath(route), loadPage: route.loadPage, activeMenuId, title: route.title?.trim() || label };
     });
   });
 
