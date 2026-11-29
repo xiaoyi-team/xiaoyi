@@ -1,5 +1,5 @@
 import { apiRequest } from "../../../../api/client";
-import type { AnnouncementListResponse, CreateAnnouncementRequest, CreateAnnouncementResponse, UpdateAnnouncementRequest, UpdateAnnouncementResponse } from "./announcementTypes";
+import type { AnnouncementListResponse, CreateAnnouncementRequest, CreateAnnouncementResponse, UpdateAnnouncementRequest, UpdateAnnouncementResponse, UpdateAnnouncementStatusRequest } from "./announcementTypes";
 
 export const announcementListKey = (adminId: number) => ["admin", "home-announcement", "list", adminId] as const;
 
@@ -42,4 +42,13 @@ function validateUpdateResponse(result: unknown, id: number): UpdateAnnouncement
     throw new Error("保存响应格式不正确，请返回详情刷新后核实结果。");
   }
   return value as UpdateAnnouncementResponse;
+}
+
+export async function updateAnnouncementStatus(id: number, body: UpdateAnnouncementStatusRequest, isCurrent: () => boolean): Promise<UpdateAnnouncementResponse> {
+  const result = await apiRequest<unknown>(`/api/v1/announcements/${id}`, {
+    method: "PATCH", baseUrl: "", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: body.status }), isAuthSessionCurrent: isCurrent, responseType: "json",
+    beforeFetch: () => { if (!isCurrent()) throw new Error("管理员身份已失效，请重新登录。"); return undefined; },
+  });
+  return validateUpdateResponse(result, id);
 }

@@ -44,3 +44,7 @@ export interface UpdateAnnouncementResponse {
   updated: boolean;
   announcement: Announcement;
 }
+
+export interface UpdateAnnouncementStatusRequest {
+  status: boolean;
+}
