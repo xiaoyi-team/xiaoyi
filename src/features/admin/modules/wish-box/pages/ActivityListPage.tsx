@@ -109,7 +109,8 @@ export default function ActivityListPage() {
   const client = useQueryClient();
   const scope = useAdminQueryScope();
   const saved = location.state?.wishBoxFilters as SavedFilters | undefined;
-  const [scrollKey] = useState<string>(() => location.state?.scrollKey ?? crypto.randomUUID());
+  const [initialScrollKey] = useState<string>(() => location.state?.scrollKey ?? crypto.randomUUID());
+  const scrollKey = typeof location.state?.scrollKey === "string" ? location.state.scrollKey : initialScrollKey;
   const [draft, setDraft] = useState<ActivityListFilters>(() => saved?.draft ?? {});
   const [business, setBusiness] = useState<BusinessFilter[]>(() => initialBusiness(saved));
   const [snapshot, setSnapshot] = useState(() => ({ basic: saved?.applied ?? {}, business: saved?.appliedBusiness ?? initialBusiness(saved) }));
@@ -127,11 +128,15 @@ export default function ActivityListPage() {
   const hasFilters = Object.keys(applied).length > 0 || snapshot.business.length > 0;
   const visibleActivities = data?.filter(activity => matchesBusiness(activity, snapshot.business));
   useLayoutEffect(() => {
+    if (location.state?.resetAdminContentScroll === true) {
+      document.querySelector<HTMLElement>("main.overflow-y-auto")?.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
     if (data === undefined) return;
     const top = takeListScroll(scrollKey);
     if (top === undefined) return;
     document.querySelector<HTMLElement>("main.overflow-y-auto")?.scrollTo({ top, behavior: "instant" });
-  }, [data, scrollKey]);
+  }, [data, scrollKey, location.state?.resetAdminContentScroll]);
 
   async function commitFilters(basic: ActivityListFilters, selected: BusinessFilter[]) {
     const version = ++operation.current;

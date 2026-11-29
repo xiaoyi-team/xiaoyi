@@ -89,12 +89,16 @@ function ActivityForm({ detail, recordId }: { detail?: ActivityDetail; recordId?
   const detailPath = recordId === undefined ? listPath : `${listPath}/activities/${recordId}`;
 
   function leave() {
-    void navigate(detailPath, { state: { resetAdminContentScroll: true } });
+    if (recordId !== undefined && location.state?.fromActivityFormEntry === true) {
+      void navigate(-1);
+    } else {
+      void navigate(detailPath, { replace: recordId === undefined, state: { resetAdminContentScroll: true } });
+    }
   }
 
-  function finishSave(id: string) {
+  function finishSave() {
     toast.success(`活动${recordId === undefined ? "创建" : "修改"}成功`);
-    if (recordId === undefined) void navigate(`${listPath}/activities/${id}`, { replace: true, state: { fromActivityList: location.state?.fromActivityFormEntry === true, resetAdminContentScroll: true } });
+    if (recordId === undefined) void navigate(listPath, { replace: true, state: { resetAdminContentScroll: true } });
     else leave();
   }
 
@@ -178,7 +182,7 @@ function ActivityForm({ detail, recordId }: { detail?: ActivityDetail; recordId?
     const input = recordId === undefined ? (create && { body: create }) :
       (Object.keys(patch).length ? { recordId, body: patch } : undefined);
     if (!input) {
-      if (recordId !== undefined) finishSave(recordId);
+      if (recordId !== undefined) finishSave();
       else toast.error("无法创建活动，请检查表单信息后重试。");
       return;
     }
@@ -250,7 +254,7 @@ function ActivityForm({ detail, recordId }: { detail?: ActivityDetail; recordId?
       // Cancel a competing detail query before publishing the verified result.
       void client.cancelQueries({ queryKey, exact: true });
       client.setQueryData(queryKey, readback);
-      finishSave(id);
+      finishSave();
     } catch (error) {
       if (writeStarted && !writeConfirmed && isUncertainWrite(error) && scope.isCurrent()) await invalidateActivity(recordId);
       if (!isCurrent()) return;
@@ -277,7 +281,7 @@ function ActivityForm({ detail, recordId }: { detail?: ActivityDetail; recordId?
   function field(name: Field, type: "text" | "datetime-local" | "textarea" | readonly string[] = "text") {
     const disabled = saving || !!outcome;
     const common = { id: name, "aria-invalid": !!errors[name], disabled };
-    return <Form.Item label={labels[name]} htmlFor={name} validateStatus={errors[name] ? "error" : undefined} help={errors[name]} className="!mb-2 min-w-0">
+    return <Form.Item label={<>{["title", "act_category", "act_kind", "start_time", "end_time"].includes(name) && <span className="mr-1 text-[#ff4d4f]">*</span>}{labels[name]}</>} htmlFor={name} validateStatus={errors[name] ? "error" : undefined} help={errors[name]} className="!mb-2 min-w-0">
       {typeof type !== "string" ? <Select {...common} className="w-full" classNames={{ popup: { root: styles.listPopup } }} value={draft[name] || undefined} placeholder="请选择"
         options={[...(draft[name] && !type.includes(draft[name]) ? [{ value: draft[name], label: `${draft[name]}（历史值）`, disabled: true }] : []), ...type.map(value => ({ value, label: value }))]}
         onChange={value => change(name, value)} /> : type === "datetime-local" ? <DatePicker {...common} name={name} className="w-full" popupClassName="wish-box-datetime-popup" showTime={{ format: "HH:mm:ss" }} format="YYYY-MM-DD HH:mm:ss"
@@ -330,13 +334,12 @@ function ActivityForm({ detail, recordId }: { detail?: ActivityDetail; recordId?
           </button>
           <div id="timeline-panel" hidden={!timelineOpen} className="space-y-3 p-4 sm:p-6">
             <div className="flex flex-wrap items-center gap-3"><Switch aria-label="开启时光轴" checked={draft.timeline_enable} disabled={saving || !!outcome || uploads > 0} onChange={checked => setDraft(current => ({ ...current, timeline_enable: checked }))} /><span>开启时光轴</span></div>
-            <div id="activity-cover-field" tabIndex={-1}><Form.Item validateStatus={coverError ? "error" : undefined} help={coverError || undefined} className="!mb-2 min-w-0"><ActivityImages title="时光轴卡片封面" description="" countLabel="" photos={media.cover_img ? [media.cover_img] : []} cover isCurrent={scope.isCurrent} disabled={saving || !!outcome || uploads > 0} onUploading={delta => setUploads(value => value + delta)} onChange={photos => { const photo = photos[0]; setMedia(current => ({ ...current, cover_img: photo ?? null })); if (photo && !photo.localFile && !photo.uploadError && photo.img_key.trim() && photo.img_url.trim() && photo.thumbnail_url.trim()) setCoverError(""); }} /></Form.Item></div>
-            <ActivityImages title="时光轴内容图片" countLabel={`（${media.timeline_photo_list.length} / 6）`} description="开启时需1～6张，关闭时可留空；支持调整顺序和显示位置。" photos={media.timeline_photo_list} isCurrent={scope.isCurrent} disabled={saving || !!outcome || uploads > 0} onUploading={delta => setUploads(value => value + delta)} onChange={photos => setMedia(current => ({ ...current, timeline_photo_list: photos }))} />
+            <div id="activity-cover-field" tabIndex={-1}><Form.Item validateStatus={coverError ? "error" : undefined} help={coverError || undefined} className="!mb-2 min-w-0"><ActivityImages title="时光轴卡片封面" required description="" countLabel="" photos={media.cover_img ? [media.cover_img] : []} cover isCurrent={scope.isCurrent} disabled={saving || !!outcome || uploads > 0} onUploading={delta => setUploads(value => value + delta)} onChange={photos => { const photo = photos[0]; setMedia(current => ({ ...current, cover_img: photo ?? null })); if (photo && !photo.localFile && !photo.uploadError && photo.img_key.trim() && photo.img_url.trim() && photo.thumbnail_url.trim()) setCoverError(""); }} /></Form.Item></div>
+            <div><ActivityImages title="时光轴内容图片" required={draft.timeline_enable} countLabel={`（${media.timeline_photo_list.length} / 6）`} description="开启时需1～6张，关闭时可留空；支持调整顺序和显示位置。" photos={media.timeline_photo_list} isCurrent={scope.isCurrent} disabled={saving || !!outcome || uploads > 0} onUploading={delta => setUploads(value => value + delta)} onChange={photos => setMedia(current => ({ ...current, timeline_photo_list: photos }))} />{mediaError && <p role="alert" className="mt-2 text-sm font-normal leading-5 text-[#ff4d4f]">{mediaError}</p>}</div>
             <details className="rounded-lg border border-[#dce3ed] p-4"><summary className="cursor-pointer font-medium text-[#263652]">时光轴外部链接（选填）</summary><div className="mt-3">{field("timeline_link")}<p className="text-sm text-[#536781]">当前前台页面设计未包含此链接入口，填写内容仅保存在后台，供后续功能使用。</p></div></details>
           </div>
         </section>
       </fieldset></Form>
-      {mediaError && <p role="alert" className="text-sm text-red-600">{mediaError}</p>}
       <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-[#dce3ed] bg-white px-4 py-4 sm:px-6"><span className="mr-auto text-sm text-[#536781]">保存全部活动信息与业务配置</span>
         <Button disabled={saving} onClick={leave}>取消</Button>
         <Button htmlType="submit" type="primary" disabled={saving || !!outcome}>

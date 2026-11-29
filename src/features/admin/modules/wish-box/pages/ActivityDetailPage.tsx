@@ -23,7 +23,7 @@ const badge = "inline-flex rounded-full px-3 py-1 text-sm font-medium";
 const blue = "bg-[#E9F0FA] text-[#385783]";
 const green = "bg-[#D9F5E5] text-[#16834B]";
 const gray = "bg-[#eef1f5] text-[#64748b]";
-const backClass = "inline-flex min-h-11 items-center rounded-lg px-3 text-[#31578d] underline focus-visible:outline-2 focus-visible:outline-offset-2";
+const backClass = "inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#263652] focus-visible:outline-2 focus-visible:outline-offset-2";
 
 function Photo({ item }: { item: PhotoItem | null }) {
   const [failed, setFailed] = useState(false);
@@ -83,8 +83,8 @@ export default function ActivityDetailPage() {
     document.querySelector<HTMLElement>("main.overflow-y-auto")?.scrollTo({ top: 0 });
   }, [location.key, location.state]);
   const back = location.state?.fromActivityList
-    ? <button type="button" className={`${backClass} gap-2`} onClick={() => { requestListScroll(location.state?.scrollKey); void navigate(-1); }}><ArrowLeftOutlined aria-hidden="true" />返回活动列表</button>
-    : <Link className={`${backClass} gap-2`} to="/admin/wish-box"><ArrowLeftOutlined aria-hidden="true" />返回活动列表</Link>;
+    ? <button type="button" className={backClass} onClick={() => { requestListScroll(location.state?.scrollKey); void navigate(-1); }}><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#e8edf4]"><ArrowLeftOutlined aria-hidden="true" /></span>返回活动列表</button>
+    : <Link className={backClass} to="/admin/wish-box"><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#e8edf4]"><ArrowLeftOutlined aria-hidden="true" /></span>返回活动列表</Link>;
   const detail = missing ? undefined : query.data;
   const layout = detail?.notice_layout_config;
   const layoutValid = validLayout(layout);

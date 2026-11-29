@@ -11,10 +11,10 @@ const neutralActionClass = `${cardActionClass} !border-0 !bg-[#E9F0FA] !text-[#3
 const uploadActionClass = `${cardActionClass} !border-0 !bg-[#D9F5E5] !text-[#16834B] hover:!bg-[#bcebd0]`;
 const removeActionClass = `${cardActionClass} !border-0 !bg-[#FDE2E2] !text-[#E5484D] hover:!bg-[#f8caca]`;
 
-export function ActivityImages({ title, description, photos, onChange, isCurrent, disabled, cover = false, onUploading, countLabel }: {
+export function ActivityImages({ title, description, photos, onChange, isCurrent, disabled, cover = false, onUploading, countLabel, required = false }: {
   description?: string;
   title: string; photos: DraftPhoto[]; onChange: (photos: DraftPhoto[]) => void; isCurrent: () => boolean;
-  disabled: boolean; cover?: boolean; onUploading: (delta: number) => void; countLabel?: string;
+  disabled: boolean; cover?: boolean; onUploading: (delta: number) => void; countLabel?: string; required?: boolean;
 }) {
   const [editing, setEditing] = useState<{ index: number; photo: DraftPhoto } | null>(null);
   const [uploadingIndex, setUploadingIndex] = useState<number | null>(null);
@@ -54,9 +54,9 @@ export function ActivityImages({ title, description, photos, onChange, isCurrent
     onChange(next);
   }
   const locked = disabled || uploadingIndex !== null;
-  return <section className="min-w-0 space-y-3 rounded-lg border border-[#dce3ed] p-4">
+  return <section className="relative min-w-0 space-y-3 rounded-lg border border-[#dce3ed] p-4">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div><h3 className="font-medium text-[#263652]">{title}{countLabel ?? `（${photos.length}张）`}</h3>
+      <div><h3 className="font-medium text-[#263652]">{required && <><span className="mr-1 text-[#ff4d4f]">*</span></>}{title}{countLabel ?? `（${photos.length}张）`}</h3>
         {(description ?? (cover ? "封面展示比例 322:151" : "按选择顺序追加，可调整顺序和显示位置。")) && <p className="mt-1 whitespace-pre-line text-xs text-[#536781]">{description ?? (cover ? "封面展示比例 322:151" : "按选择顺序追加，可调整顺序和显示位置。")}</p>}</div>
       <Button disabled={locked || (!cover && photos.length >= 6)} onClick={() => input.current?.click()}>{cover && photos.length ? "替换封面图片" : cover ? "选择封面图片" : "追加图片"}</Button>
       <input ref={input} type="file" accept="image/*" multiple={!cover} disabled={locked || (!cover && photos.length >= 6)} className="sr-only" aria-label={`选择${title}`} onChange={select} />
