@@ -28,37 +28,43 @@ export default function AnnouncementCreatePage() {
   const [message, setMessage] = useState("");
   const [confirmReview, setConfirmReview] = useState<typeof review>(null);
   const inFlight = useRef(false);
-  const mutation = useMutation({ mutationFn: (values: Values) => {
+  const mutation = useMutation({ mutationFn: ({ values, beforeFetch }: { values: Values; beforeFetch: () => undefined }) => {
     if (!adminGrant?.isCurrent()) throw new ApiError("管理员身份已失效，请重新登录。", 401);
     return createAnnouncement({ title: values.title.trim(), content: values.content, is_popup: values.is_popup, status: values.status,
       ...(values.effective_start_at ? { effective_start_at: toBeijing(values.effective_start_at) } : {}),
-      ...(values.effective_end_at ? { effective_end_at: toBeijing(values.effective_end_at) } : {}) }, adminGrant.isCurrent);
+      ...(values.effective_end_at ? { effective_end_at: toBeijing(values.effective_end_at) } : {}) }, adminGrant.isCurrent, beforeFetch);
   }, retry: false });
 
   async function submit(values: Values) {
     if (inFlight.current || locked || mutation.isSuccess || adminId === null || !adminGrant?.isCurrent()) return;
-    let attempt;
-    try {
-      attempt = beginReview(adminId);
-    } catch {
-      setStorageWriteFailed(true);
-      setMessage("无法保存待核实状态，创建请求未发送。");
-      return;
-    }
-    if (!attempt) return;
+    let attempt: ReturnType<typeof beginReview> = null;
     inFlight.current = true;
     setMessage("");
     try {
-      const result = await mutation.mutateAsync(values);
-      if (!result?.success || typeof result.announcement?.id !== "number") {
-        return;
-      }
-      if (!clearReview(attempt)) setMessage("无法清除本地待核实记录，请先核实提交结果。");
+      const result = await mutation.mutateAsync({ values, beforeFetch: () => {
+        if (!adminGrant.isCurrent()) throw new Error("管理员身份已失效，请重新登录。");
+        try {
+          attempt = beginReview(adminId);
+        } catch {
+          setStorageWriteFailed(true);
+          throw new Error("无法保存待核实状态，创建请求未发送。");
+        }
+        if (!attempt) throw new Error("无法建立待核实记录，创建请求未发送。");
+        return undefined;
+      } });
+      if (!result?.success || typeof result.announcement?.id !== "number") return;
+      if (!attempt || !clearReview(attempt)) setMessage("无法清除本地待核实记录，请先核实提交结果。");
     } catch (error) {
-      if (!(error instanceof ApiError) || error.status === 0 || (error.status >= 200 && error.status < 300)) {
+      if (!attempt) {
+        setMessage(error instanceof Error ? `创建请求未发送：${error.message}` : "创建请求未发送，请检查后重试。");
         return;
       }
-      clearReview(attempt);
+      if (error instanceof Error && "phase" in error && error.phase === "preparing") {
+        if (!clearReview(attempt)) setMessage("请求未发送，但无法清除对应待核实记录。");
+        else setMessage("创建请求未发送，请检查后重试。");
+        return;
+      }
+      if (!(error instanceof ApiError)) return;
       if (error.status === 422) {
         const detail = (error.data as { detail?: unknown } | undefined)?.detail;
         if (Array.isArray(detail)) {
@@ -73,7 +79,7 @@ export default function AnnouncementCreatePage() {
           form.setFields(mapped);
           setMessage(other.join("；") || (mapped.length ? "请检查标出的字段。" : "提交内容校验失败。"));
         } else setMessage(typeof detail === "string" ? detail : "提交内容校验失败。");
-      } else setMessage(({ 401: "登录状态已失效，请重新登录。", 403: "无管理员权限。", 500: "发布失败，请稍后再试。", 502: "登录服务响应异常。", 503: "登录服务暂不可用。" } as Record<number, string>)[error.status] || error.message);
+      } else setMessage(({ 401: "登录状态已失效，请重新登录。", 403: "无管理员权限。", 500: "服务器响应异常，请核实创建结果。", 502: "登录服务响应异常，请核实创建结果。", 503: "登录服务暂不可用，请核实创建结果。" } as Record<number, string>)[error.status] || error.message);
     } finally { inFlight.current = false; }
   }
 
