@@ -25,3 +25,8 @@ export interface CreateAnnouncementResponse {
   success: boolean;
   announcement: Announcement;
 }
+
+export interface AnnouncementListResponse {
+  announcements: Announcement[];
+  total: number;
+}

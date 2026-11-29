@@ -1,10 +1,10 @@
 import { Alert, Button, DatePicker, Form, Input, Modal, Switch } from "antd";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { Link } from "react-router";
 import { ApiError } from "../../../../../api/client";
 import { useAuth } from "../../../../../auth/AuthContext";
-import { createAnnouncement } from "../announcementService";
+import { announcementListKey, createAnnouncement } from "../announcementService";
 import { beginReview, clearReview, parseReview, readReview, subscribeToReview } from "../announcementCreateReview";
 import { AdminPageHeader } from "../../../shared/AdminPageHeader";
 
@@ -15,6 +15,7 @@ const toBeijing = (value: DateValue) => `${value.format("YYYY-MM-DDTHH:mm:ss")}+
 
 export default function AnnouncementCreatePage() {
   const [form] = Form.useForm<Values>();
+  const queryClient = useQueryClient();
   const { adminGrant, user } = useAuth();
   const userId = typeof user === "object" ? user?.user_id : undefined;
   const adminId = typeof userId === "number" && Number.isSafeInteger(userId) && userId > 0 ? userId : null;
@@ -53,6 +54,7 @@ export default function AnnouncementCreatePage() {
         return undefined;
       } });
       if (!result?.success || typeof result.announcement?.id !== "number") return;
+      void queryClient.invalidateQueries({ queryKey: announcementListKey(adminId) });
       if (!attempt || !clearReview(attempt)) setMessage("无法清除本地待核实记录，请先核实提交结果。");
     } catch (error) {
       if (!attempt) {
@@ -113,7 +115,7 @@ export default function AnnouncementCreatePage() {
         onOk={releaseReview} onCancel={() => setConfirmReview(null)}>
         请确认已通过其他方式核实原请求结果。解除后可以重新创建，如果此前请求已创建公告，再次提交可能产生重复公告。
       </Modal>
-      {mutation.isSuccess && mutation.data?.success && typeof mutation.data.announcement?.id === "number" && <Alert type="success" showIcon title={`公告创建成功，ID：${mutation.data.announcement.id}`} description="管理列表尚未接入。" />}
+      {mutation.isSuccess && mutation.data?.success && typeof mutation.data.announcement?.id === "number" && <Alert type="success" showIcon title={`公告创建成功，ID：${mutation.data.announcement.id}`} description="可返回公告管理查看。" />}
       <Form form={form} layout="vertical" initialValues={{ is_popup: false, status: true }} onFinish={submit} disabled={mutation.isPending || locked || mutation.isSuccess}>
         <div className="space-y-5">
           <section aria-labelledby="announcement-content" className="space-y-4 rounded-xl border border-[#dce3ed] bg-white p-4 sm:p-6">
