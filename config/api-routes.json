@@ -50,6 +50,24 @@
       "priority": 50
     },
     {
+      "id": "cms-rights-records",
+      "path": "/api/v1/cms/rights-records/:path*",
+      "match": "prefix",
+      "service": "gateway",
+      "rewrite": "preserve",
+      "preserveApiPrefix": true,
+      "priority": 51
+    },
+    {
+      "id": "cms-votes",
+      "path": "/api/v1/cms/votes/:path*",
+      "match": "prefix",
+      "service": "gateway",
+      "rewrite": "preserve",
+      "preserveApiPrefix": true,
+      "priority": 52
+    },
+    {
       "id": "core-api",
       "path": "/api/:path*",
       "match": "prefix",

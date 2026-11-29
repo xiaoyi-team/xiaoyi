@@ -16,6 +16,13 @@ export function buildLoginPath(location: Pick<Location, "pathname" | "search" | 
   const target = `${location.pathname}${location.search}${location.hash}`;
   return `/login?redirect=${encodeURIComponent(target)}`;
 }
+
+/** Enter the admin area explicitly from home after signing in. */
+export function getLoginLandingPath(raw: string | null | undefined): string {
+  const target = getSafeRedirect(raw);
+  const pathname = decodeURIComponent(new URL(target, "https://auth.invalid").pathname);
+  return /^\/admin(?:\/|$)/i.test(pathname) ? "/home" : target;
+}
 export function useGoLogin() {
   const location = useLocation(); const navigate = useNavigate();
   return () => navigate(buildLoginPath(location));

@@ -9,7 +9,7 @@ import {
 import { useLocation, useNavigate } from "react-router";
 
 import { useAuth } from "../auth/AuthContext";
-import { getSafeRedirect } from "../auth/navigation"
+import { getLoginLandingPath } from "../auth/navigation"
 
 import {
   getCaptchaApi,
@@ -895,7 +895,7 @@ const forgotRequestVersionRef = useRef(0);
   // 保存本次登录返回的用户资料，避免成功弹窗读取到上一轮的 React 状态。
   const loginResultRef = useRef<Awaited<ReturnType<typeof login>> | null>(null);
 
-  const redirectPath = getSafeRedirect(new URLSearchParams(location.search).get("redirect"));
+  const redirectPath = getLoginLandingPath(new URLSearchParams(location.search).get("redirect"));
 
   /* ==========================================================
      响应式画布
