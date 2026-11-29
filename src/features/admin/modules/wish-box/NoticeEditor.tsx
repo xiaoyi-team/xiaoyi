@@ -1,4 +1,5 @@
 import { Button, ColorPicker, Form, Input, InputNumber, Select, Switch } from "antd";
+import styles from "./pages/ActivityListPage.module.css";
 import { blockMissingField, type NoticeBlock, type NoticeDraft } from "./activityNotice";
 
 function fontSizeNumber(value: string | null | undefined): number | null {
@@ -35,7 +36,7 @@ export function ActivityNotice({ value, onChange, disabled, historicalLayoutInva
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         <label className="text-sm">正文基准字号<InputNumber<number> aria-label={`子块${index + 1}字号`} className="w-full" disabled={disabled} min={0} suffix="px" value={fontSizeNumber(block.font_size)} onChange={v => { if (v === null || v >= 0) updateBlock(index, { font_size: v === null ? null : `${v}px` }); }} /><span className="mt-1 block text-xs text-[#536781]">前台默认字号：PC端16px，Touch端13px。</span></label>
         <label className="text-sm">字体颜色<div className="mt-1"><ColorPicker aria-label={`子块${index + 1}颜色`} disabled={disabled} value={block.font_color || undefined} format="hex" defaultFormat="hex" disabledAlpha allowClear showText={color => color.toHexString()} onChange={color => updateBlock(index, { font_color: color.toHexString() })} onClear={() => updateBlock(index, { font_color: null })} /></div></label>
-        <label className="text-sm">字体粗细<Select aria-label={`子块${index + 1}粗细`} className="w-full" disabled={disabled} allowClear value={block.font_weight ?? undefined} options={[{value:"normal",label:"常规"},{value:"bold",label:"粗体"}]} onChange={v => updateBlock(index, { font_weight: v ?? null })} /></label>
+        <label className="text-sm">字体粗细<Select aria-label={`子块${index + 1}粗细`} className="w-full" classNames={{ popup: { root: styles.listPopup } }} disabled={disabled} allowClear value={block.font_weight ?? undefined} options={[{value:"normal",label:"常规"},{value:"bold",label:"粗体"}]} onChange={v => updateBlock(index, { font_weight: v ?? null })} /></label>
       </div>
       </details>
     </div>)}

@@ -3,7 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "re
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
-import { Button, Switch, DatePicker, Form, Input, Select } from "antd";
+import { Button, Switch, DatePicker, Form, Input, Select, ConfigProvider } from "antd";
+import styles from "./ActivityListPage.module.css";
 import dayjs from "dayjs";
 import { useAdminQueryScope } from "../../../query/useAdminQueryScope";
 import { AdminErrorState } from "../../../shared/AdminErrorState";
@@ -277,7 +278,7 @@ function ActivityForm({ detail, recordId }: { detail?: ActivityDetail; recordId?
     const disabled = saving || !!outcome;
     const common = { id: name, "aria-invalid": !!errors[name], disabled };
     return <Form.Item label={labels[name]} htmlFor={name} validateStatus={errors[name] ? "error" : undefined} help={errors[name]} className="!mb-2 min-w-0">
-      {typeof type !== "string" ? <Select {...common} className="w-full" value={draft[name] || undefined} placeholder="请选择"
+      {typeof type !== "string" ? <Select {...common} className="w-full" classNames={{ popup: { root: styles.listPopup } }} value={draft[name] || undefined} placeholder="请选择"
         options={[...(draft[name] && !type.includes(draft[name]) ? [{ value: draft[name], label: `${draft[name]}（历史值）`, disabled: true }] : []), ...type.map(value => ({ value, label: value }))]}
         onChange={value => change(name, value)} /> : type === "datetime-local" ? <DatePicker {...common} name={name} className="w-full" popupClassName="wish-box-datetime-popup" showTime={{ format: "HH:mm:ss" }} format="YYYY-MM-DD HH:mm:ss"
         value={draft[name] && dayjs(draft[name]).isValid() ? dayjs(draft[name]) : null}
@@ -286,7 +287,7 @@ function ActivityForm({ detail, recordId }: { detail?: ActivityDetail; recordId?
     </Form.Item>;
   }
 
-  return <div className="mx-auto max-w-3xl space-y-6">
+  return <ConfigProvider theme={{ components: { Select: { optionSelectedBg: "#EAF0FA", optionSelectedColor: "#365783", optionActiveBg: "#F0F3F8" } } }}><div className="mx-auto max-w-3xl space-y-6">
     <AdminPageHeader title={detail ? "编辑活动" : "新增活动"} description={detail?.title} />
     {outcome && <div role="alert" className="space-y-2 rounded-lg border border-[#cbd5e1] bg-[#edf2f8] p-4 text-[#263652]">
       <p className="font-semibold">{outcome === "readbackFailed" ? "活动可能已保存，请检查活动详情" : (recordId === undefined ? "活动创建结果待核实" : "活动修改结果待核实")}</p>
@@ -343,5 +344,5 @@ function ActivityForm({ detail, recordId }: { detail?: ActivityDetail; recordId?
         </Button>
       </div>
     </form>
-  </div>;
+  </div></ConfigProvider>;
 }
