@@ -20,6 +20,7 @@ export default function AnnouncementHomePage() {
   const query = useQuery({
     queryKey: announcementListKey(adminId ?? 0),
     enabled: adminId !== null && !!adminGrant,
+    refetchOnMount: false,
     queryFn: ({ signal }) => {
       if (!adminGrant?.isCurrent()) throw new Error("管理员身份已失效，请重新登录。");
       return getAnnouncements(adminGrant.isCurrent, signal);

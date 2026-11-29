@@ -30,3 +30,17 @@ export interface AnnouncementListResponse {
   announcements: Announcement[];
   total: number;
 }
+
+export interface UpdateAnnouncementRequest {
+  title?: string;
+  content?: string;
+  is_popup?: boolean;
+  effective_start_at?: string;
+  effective_end_at?: string | null;
+  expected_version: number;
+}
+export interface UpdateAnnouncementResponse {
+  success: true;
+  updated: boolean;
+  announcement: Announcement;
+}

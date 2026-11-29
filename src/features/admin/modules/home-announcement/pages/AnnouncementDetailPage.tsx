@@ -1,4 +1,5 @@
 import { Tag } from "antd";
+import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "react-router";
 import { useAuth } from "../../../../../auth/AuthContext";
@@ -41,18 +42,20 @@ export default function AnnouncementDetailPage() {
   );
   const back = (
     <Link
-      className="inline-flex min-h-11 items-center rounded-lg border border-[#dce3ed] bg-white px-4 text-sm text-[#31578d]"
+      className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#263652]"
       to="/admin/home-announcement"
     >
-      返回列表
+      <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#e8edf4]"><ArrowLeftOutlined /></span>
+      返回公告列表
     </Link>
   );
   return (
     <div className="space-y-6">
+      {back}
       <AdminPageHeader
         title="公告详情"
         description={item?.title}
-        actions={back}
+        actions={item && <div className="flex flex-wrap gap-3"><Link className="inline-flex min-h-11 items-center rounded-lg bg-[#344f7d] px-4 text-sm font-medium text-white" to={`/admin/home-announcement/${item.id}/edit`}>编辑</Link></div>}
       />
       {!validId ? (
         <AdminEmptyState
