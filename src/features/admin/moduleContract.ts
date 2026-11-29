@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 
 export type AdminRoute = {
   id: string;
@@ -15,8 +15,8 @@ export interface AdminMenuItem {
   label: string;
   groupId: string;
   groupLabel?: string;
-  /** Decorative text glyph. */
-  icon?: string;
+  /** Menu icon node. */
+  icon?: ReactNode;
 }
 
 export interface AdminModule {

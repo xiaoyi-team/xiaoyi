@@ -1,3 +1,5 @@
+import { NotificationOutlined } from "@ant-design/icons";
+import { createElement } from "react";
 import type { AdminModule } from "../../moduleContract";
 
 export const homeAnnouncementModule = {
@@ -9,5 +11,5 @@ export const homeAnnouncementModule = {
     { id: "detail", path: ":id", title: "公告详情", activeMenuId: "overview", loadPage: () => import("./pages/AnnouncementDetailPage") },
     { id: "create", path: "new", title: "新建公告", activeMenuId: "overview", loadPage: () => import("./pages/AnnouncementCreatePage") },
   ],
-  menu: [{ id: "overview", routeId: "overview", label: "首页公告", groupId: "home-announcement", groupLabel: "首页", icon: "◈" }],
+  menu: [{ id: "overview", routeId: "overview", label: "首页公告", groupId: "home-announcement", groupLabel: "首页", icon: createElement(NotificationOutlined) }],
 } satisfies AdminModule;
