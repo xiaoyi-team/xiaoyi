@@ -9,6 +9,7 @@ import { AdminErrorState } from "../../../shared/AdminErrorState";
 import { AdminEmptyState } from "../../../shared/AdminEmptyState";
 import { announcementListKey, getAnnouncements } from "../announcementService";
 import { filterAnnouncements, type EffectiveFilter, type PopupFilter, type StatusFilter } from "../announcementFilters";
+import { useAdminListScroll } from "../../../scroll/useAdminListScroll";
 import styles from "./AnnouncementHomePage.module.css";
 
 const createPath = "/admin/home-announcement/new";
@@ -52,6 +53,7 @@ export default function AnnouncementHomePage() {
       return getAnnouncements(adminGrant.isCurrent, signal);
     },
   });
+  useAdminListScroll(query.data !== undefined);
   const filters = { status: statusFilter, effective: effectiveFilter, popup: popupFilter, keyword };
   const announcements = query.data?.announcements ?? [];
   const visibleAnnouncements = filterAnnouncements(announcements, filters, now);
@@ -91,7 +93,7 @@ export default function AnnouncementHomePage() {
       {announcements.length === 0 ? <AdminEmptyState title="暂无公告" description="创建公告后将在这里显示。" action={<Link className={primary} to={createPath}>新建公告</Link>} /> : visibleAnnouncements.length === 0 ? <AdminEmptyState title="当前筛选条件没有匹配公告" action={<Button className={styles.clearButton} onClick={clearFilters}>清空筛选</Button>} /> : <section aria-label="公告列表" className="overflow-hidden rounded-xl border border-[#dce3ed] bg-white">
       <ul className="divide-y divide-[#e8edf4]">{visibleAnnouncements.map(item => <li key={item.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="min-w-0 space-y-2"><div className="flex flex-wrap items-center gap-2"><h2 className="break-all text-base font-semibold text-[#263652]">{item.title}</h2><Tag color={item.status ? undefined : "default"} style={item.status ? mintTagStyle : undefined}>{item.status ? "已启用" : "已停用"}</Tag><Tag color={item.is_popup ? "processing" : "default"}>{item.is_popup ? "弹窗候选" : "非弹窗"}</Tag></div><p className="text-sm text-[#64748b]">生效时间：{time(item.effective_start_at)} 至 {item.effective_end_at ? time(item.effective_end_at) : "长期有效"}</p></div>
-        <Link to={`/admin/home-announcement/${item.id}`}><Button>查看详情</Button></Link>
+        <Link to={`/admin/home-announcement/${item.id}`} state={{ fromAnnouncementList: true }}><Button>查看详情</Button></Link>
       </li>)}</ul>
     </section>}
     </>}

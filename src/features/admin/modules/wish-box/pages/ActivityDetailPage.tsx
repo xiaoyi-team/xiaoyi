@@ -1,3 +1,4 @@
+import { useAdminPageTop } from "../../../scroll/useAdminPageTop";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button, Modal } from "antd";
@@ -15,7 +16,6 @@ import { useAdminQueryScope } from "../../../query/useAdminQueryScope";
 import { withActivityDeadline } from "../activityDeadline";
 import { getPublicNotice, setActiveNotice } from "../globalNoticeService";
 import { ActivityDelete } from "../ActivityDelete";
-import { requestListScroll } from "../activityListScroll";
 
 const panel = "space-y-4 rounded-xl border border-[#dce3ed] bg-white p-5";
 const formatDateTime = (value: string | null | undefined) => value ? value.replace(/^(\d{4}-\d{2}-\d{2})T(?=\d{2}:\d{2})/, "$1 ") : "暂无";
@@ -43,6 +43,7 @@ function PhotoSection({ title, photos, standalone = false }: { title: string; ph
 }
 
 export default function ActivityDetailPage() {
+  useAdminPageTop();
   const { recordId } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -78,12 +79,8 @@ export default function ActivityDetailPage() {
     }, 0);
   }, [missing, recordId, scope, client, location.state, navigate]);
 
-  useLayoutEffect(() => {
-    if (location.state?.resetAdminContentScroll !== true) return;
-    document.querySelector<HTMLElement>("main.overflow-y-auto")?.scrollTo({ top: 0 });
-  }, [location.key, location.state]);
   const back = location.state?.fromActivityList
-    ? <button type="button" className={backClass} onClick={() => { requestListScroll(location.state?.scrollKey); void navigate(-1); }}><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#e8edf4]"><ArrowLeftOutlined aria-hidden="true" /></span>返回活动列表</button>
+    ? <button type="button" className={backClass} onClick={() => { void navigate(-1); }}><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#e8edf4]"><ArrowLeftOutlined aria-hidden="true" /></span>返回活动列表</button>
     : <Link className={backClass} to="/admin/wish-box"><span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#e8edf4]"><ArrowLeftOutlined aria-hidden="true" /></span>返回活动列表</Link>;
   const detail = missing ? undefined : query.data;
   const layout = detail?.notice_layout_config;

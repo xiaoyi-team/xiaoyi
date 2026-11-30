@@ -1,3 +1,4 @@
+import { useAdminPageTop } from "../../../scroll/useAdminPageTop";
 import "./ActivityFormDatePicker.css";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -33,6 +34,7 @@ const labels: Record<Field, string> = {
 };
 
 export default function ActivityFormPage() {
+  useAdminPageTop();
   const { recordId } = useParams();
   return recordId === undefined ? <ActivityForm /> : <EditActivity key={recordId} recordId={recordId} />;
 }

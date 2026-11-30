@@ -1,9 +1,10 @@
+import { useAdminPageTop } from "../../../scroll/useAdminPageTop";
 import { Alert, Button, Modal, Tag } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { useRef, useState } from "react";
 import { ApiError } from "../../../../../api/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useAuth } from "../../../../../auth/AuthContext";
 import { AdminPageHeader } from "../../../shared/AdminPageHeader";
 import { AdminLoadingState } from "../../../shared/AdminLoadingState";
@@ -21,6 +22,9 @@ const mintTagStyle = {
 };
 
 export default function AnnouncementDetailPage() {
+  useAdminPageTop();
+  const location = useLocation();
+  const navigate = useNavigate();
   const { id } = useParams();
   const { adminGrant, user } = useAuth();
   const userId = typeof user === "object" ? user?.user_id : undefined;
@@ -100,7 +104,12 @@ export default function AnnouncementDetailPage() {
       void client.invalidateQueries({ queryKey: key });
     } finally { busy.current = false; }
   }
-  const back = (
+  const back = location.state?.fromAnnouncementList ? (
+    <button type="button" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#263652]" onClick={() => void navigate(-1)}>
+      <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#e8edf4]"><ArrowLeftOutlined /></span>
+      返回公告列表
+    </button>
+  ) : (
     <Link
       className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[#263652]"
       to="/admin/home-announcement"
@@ -115,7 +124,7 @@ export default function AnnouncementDetailPage() {
       <AdminPageHeader
         title="公告详情"
         description={item?.title}
-        actions={item && <div className="flex flex-wrap gap-3"><Link className="inline-flex min-h-11 items-center rounded-lg bg-[#344f7d] px-4 text-sm font-medium text-white" to={`/admin/home-announcement/${item.id}/edit`}>编辑</Link><Button type="primary" danger={item.status} className="!h-11 !rounded-lg" disabled={mutation.isPending || !adminGrant} onClick={() => setConfirm({ id: item.id, status: !item.status })}>{item.status ? "停用公告" : "启用公告"}</Button></div>}
+        actions={item && <div className="flex flex-wrap gap-3"><Link className="inline-flex min-h-11 items-center rounded-lg bg-[#344f7d] px-4 text-sm font-medium text-white" to={`/admin/home-announcement/${item.id}/edit`} state={{ fromAnnouncementDetail: true }}>编辑</Link><Button type="primary" danger={item.status} className="!h-11 !rounded-lg" disabled={mutation.isPending || !adminGrant} onClick={() => setConfirm({ id: item.id, status: !item.status })}>{item.status ? "停用公告" : "启用公告"}</Button></div>}
       />
       {feedback && <Alert type={feedback.type} showIcon title={feedback.text} />}
       <Modal open={confirm !== null} title={confirm?.status ? "确认启用公告？" : "确认停用公告？"} okText={confirm?.status ? "确认启用" : "确认停用"} cancelText="取消" confirmLoading={mutation.isPending} okButtonProps={{ danger: !confirm?.status }} cancelButtonProps={{ disabled: mutation.isPending }} closable={!mutation.isPending} mask={{ closable: !mutation.isPending }} onOk={() => void changeStatus()} onCancel={() => { if (!busy.current) setConfirm(null); }}>

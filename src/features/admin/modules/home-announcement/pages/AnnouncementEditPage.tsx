@@ -1,8 +1,9 @@
+import { useAdminPageTop } from "../../../scroll/useAdminPageTop";
 import { Alert, Button, Form } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { ApiError } from "../../../../../api/client";
 import { useAuth } from "../../../../../auth/AuthContext";
 import { AdminPageHeader } from "../../../shared/AdminPageHeader";
@@ -27,6 +28,7 @@ const beijingInput = (value: string) => {
 };
 
 export default function AnnouncementEditPage() {
+  useAdminPageTop();
   const { id } = useParams();
   const { adminGrant, user } = useAuth();
   const userId = typeof user === "object" ? user?.user_id : undefined;
@@ -50,7 +52,12 @@ function EditForm({ item, adminId, isCurrent, reload }: { item: Announcement; ad
   const [reloading, setReloading] = useState(false);
   const busy = useRef(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const client = useQueryClient();
+  function leave() {
+    if (location.state?.fromAnnouncementDetail === true) void navigate(-1);
+    else void navigate(detailPath(original.id));
+  }
   const mutation = useMutation({ mutationFn: (body: UpdateAnnouncementRequest) => updateAnnouncement(original.id, body, isCurrent), retry: false });
   const initial = (value: Announcement) => ({ title: value.title, content: value.content, is_popup: value.is_popup, effective_start_at: beijingInput(value.effective_start_at), effective_end_at: value.effective_end_at ? beijingInput(value.effective_end_at) : null });
   async function submit(values: Values) {
@@ -62,7 +69,7 @@ function EditForm({ item, adminId, isCurrent, reload }: { item: Announcement; ad
     if (values.effective_start_at && Date.parse(toBeijing(values.effective_start_at)) !== Date.parse(original.effective_start_at)) body.effective_start_at = toBeijing(values.effective_start_at);
     const end = values.effective_end_at ? toBeijing(values.effective_end_at) : null;
     if ((end === null) !== (original.effective_end_at === null) || (end !== null && original.effective_end_at !== null && Date.parse(end) !== Date.parse(original.effective_end_at))) body.effective_end_at = end;
-    if (Object.keys(body).length === 1) { void navigate(detailPath(original.id)); return; }
+    if (Object.keys(body).length === 1) { leave(); return; }
     busy.current = true; setError("");
     try {
       const result = await mutation.mutateAsync(body);
@@ -70,7 +77,7 @@ function EditForm({ item, adminId, isCurrent, reload }: { item: Announcement; ad
       await client.cancelQueries({ queryKey: announcementListKey(adminId) });
       if (!isCurrent()) return;
       client.setQueryData<AnnouncementListResponse>(announcementListKey(adminId), old => old && ({ ...old, announcements: old.announcements.map(entry => entry.id === original.id ? result.announcement : entry).sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at) || Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id) }));
-      void navigate(detailPath(original.id));
+      leave();
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) { setConflict(true); setError("公告内容已被其他操作修改，请返回详情或重新加载后再编辑。配置字段的并发更改不一定会触发版本冲突。"); }
       else setError(e instanceof Error ? e.message : "保存失败，请稍后重试。");
@@ -92,7 +99,7 @@ function EditForm({ item, adminId, isCurrent, reload }: { item: Announcement; ad
     {error && <Alert type="error" showIcon title={error} description={conflict && <div className="mt-2 flex flex-wrap gap-3"><Button onClick={() => void refresh()} loading={reloading}>重新加载</Button><Link to={detailPath(original.id)}>返回详情</Link></div>} />}
 
     <Form form={form} layout="vertical" initialValues={initial(original)} onFinish={submit} disabled={mutation.isPending || conflict || reloading}>
-      <div className="space-y-5"><AnnouncementFormFields form={form} editing /><section className="space-y-4 rounded-xl border border-[#dce3ed] bg-white p-4 sm:p-6"><h2 className="text-lg font-semibold text-[#263652]">系统信息</h2><dl className="grid gap-4 text-sm sm:grid-cols-2">{fields.map(([label, value]) => <div key={label}><dt className="text-[#64748b]">{label}</dt><dd className="mt-1 break-all text-[#263652]">{value}</dd></div>)}</dl></section><div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-[#dce3ed] bg-white p-4 sm:px-6"><Link className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#dce3ed] px-4 text-sm text-[#31578d]" to={detailPath(original.id)}>取消</Link><Button type="primary" htmlType="submit" loading={mutation.isPending}>保存修改</Button></div></div>
+      <div className="space-y-5"><AnnouncementFormFields form={form} editing /><section className="space-y-4 rounded-xl border border-[#dce3ed] bg-white p-4 sm:p-6"><h2 className="text-lg font-semibold text-[#263652]">系统信息</h2><dl className="grid gap-4 text-sm sm:grid-cols-2">{fields.map(([label, value]) => <div key={label}><dt className="text-[#64748b]">{label}</dt><dd className="mt-1 break-all text-[#263652]">{value}</dd></div>)}</dl></section><div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-[#dce3ed] bg-white p-4 sm:px-6"><button type="button" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#dce3ed] px-4 text-sm text-[#31578d]" onClick={leave}>取消</button><Button type="primary" htmlType="submit" loading={mutation.isPending}>保存修改</Button></div></div>
     </Form>
   </>;
 }

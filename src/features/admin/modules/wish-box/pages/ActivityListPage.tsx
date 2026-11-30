@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ConfigProvider, InputNumber, Select } from "antd";
 import { Link, useLocation, useNavigate } from "react-router";
@@ -14,7 +14,7 @@ import { normalizeActivityListFilters } from "../activityListService";
 import { activityListOptions, useActivityList } from "../useActivityList";
 import { useAdminQueryScope } from "../../../query/useAdminQueryScope";
 import { PendingActivityDeletes } from "../ActivityDelete";
-import { saveListScroll, takeListScroll } from "../activityListScroll";
+import { useAdminListScroll } from "../../../scroll/useAdminListScroll";
 import styles from "./ActivityListPage.module.css";
 
 const statusLabels = { not_start: "未开始", ongoing: "进行中", finished: "已结束" };
@@ -81,7 +81,7 @@ function ActivityList({ activities, scrollKey }: { activities: SupportRecordList
 
         return (
           <li key={activity.id}>
-            <Link className={styles.card} to={`/admin/wish-box/activities/${activity.id}`} state={{ fromActivityList: true, scrollKey }} onClick={() => { const container = document.querySelector<HTMLElement>("main.overflow-y-auto"); if (container) saveListScroll(scrollKey, container.scrollTop); }}>
+            <Link className={styles.card} to={`/admin/wish-box/activities/${activity.id}`} state={{ fromActivityList: true, scrollKey }}>
               <ActivityCover key={thumbnail} url={thumbnail} />
               <div className={styles.main}>
                 <div className={styles.heading}><h3 className={styles.title}>{activity.title}</h3><p className={styles.tags}><span>{activity.act_category}</span><span>{activity.act_kind}</span></p></div>
@@ -105,12 +105,16 @@ function ActivityList({ activities, scrollKey }: { activities: SupportRecordList
 
 export default function ActivityListPage() {
   const location = useLocation();
+  const scrollKey = typeof location.state?.scrollKey === "string" ? location.state.scrollKey : location.key;
+  return <ActivityListContent key={scrollKey} scrollKey={scrollKey} />;
+}
+
+function ActivityListContent({ scrollKey }: { scrollKey: string }) {
+  const location = useLocation();
   const navigate = useNavigate();
   const client = useQueryClient();
   const scope = useAdminQueryScope();
   const saved = location.state?.wishBoxFilters as SavedFilters | undefined;
-  const [initialScrollKey] = useState<string>(() => location.state?.scrollKey ?? crypto.randomUUID());
-  const scrollKey = typeof location.state?.scrollKey === "string" ? location.state.scrollKey : initialScrollKey;
   const [draft, setDraft] = useState<ActivityListFilters>(() => saved?.draft ?? {});
   const [business, setBusiness] = useState<BusinessFilter[]>(() => initialBusiness(saved));
   const [snapshot, setSnapshot] = useState(() => ({ basic: saved?.applied ?? {}, business: saved?.appliedBusiness ?? initialBusiness(saved) }));
@@ -127,16 +131,7 @@ export default function ActivityListPage() {
   const { data, error, isFetching, isPending, refetch } = useActivityList(applied);
   const hasFilters = Object.keys(applied).length > 0 || snapshot.business.length > 0;
   const visibleActivities = data?.filter(activity => matchesBusiness(activity, snapshot.business));
-  useLayoutEffect(() => {
-    if (location.state?.resetAdminContentScroll === true) {
-      document.querySelector<HTMLElement>("main.overflow-y-auto")?.scrollTo({ top: 0, behavior: "instant" });
-      return;
-    }
-    if (data === undefined) return;
-    const top = takeListScroll(scrollKey);
-    if (top === undefined) return;
-    document.querySelector<HTMLElement>("main.overflow-y-auto")?.scrollTo({ top, behavior: "instant" });
-  }, [data, scrollKey, location.state?.resetAdminContentScroll]);
+  useAdminListScroll(data !== undefined, scrollKey);
 
   async function commitFilters(basic: ActivityListFilters, selected: BusinessFilter[]) {
     const version = ++operation.current;

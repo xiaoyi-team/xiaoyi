@@ -1,3 +1,4 @@
+import { useAdminPageTop } from "../../../scroll/useAdminPageTop";
 import { Alert, Button, Form, Modal } from "antd";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState, useSyncExternalStore } from "react";
@@ -12,6 +13,7 @@ import { AdminPageHeader } from "../../../shared/AdminPageHeader";
 import { AnnouncementFormFields, toBeijing, type Values } from "../AnnouncementFormFields";
 
 export default function AnnouncementCreatePage() {
+  useAdminPageTop();
   const [form] = Form.useForm<Values>();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
