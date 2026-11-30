@@ -6,7 +6,7 @@ import { AdminPageHeader } from "./shared/AdminPageHeader";
 export function AdminHome({ modules }: { modules: readonly AdminModuleLink[] }) {
   return (
     <section>
-      <AdminPageHeader title="后台首页" description="欢迎使用 Xiaoyi 管理后台。" />
+      <AdminPageHeader title="后台首页" description="欢迎使用 萧与逸之恋 管理后台。" />
       {modules.length > 0 ? (
         <ul className="mt-8 grid gap-3 sm:grid-cols-2">
           {modules.map((module) => (

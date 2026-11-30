@@ -1,6 +1,9 @@
+import { useId, useState } from "react";
+import { DownOutlined } from "@ant-design/icons";
 import { Link, matchPath, useLocation } from "react-router";
 import brandLogo from "../../assets/admin/title-shadow.svg";
 import type { AdminMenuGroups } from "./assembleModules";
+import styles from "./AdminSidebar.module.css";
 
 interface AdminSidebarProps {
   collapsed: boolean;
@@ -20,6 +23,14 @@ export function AdminSidebar({
   onNavigate,
 }: AdminSidebarProps) {
   const { pathname } = useLocation();
+  const instanceId = useId();
+  const activeGroupId = menuGroups.find((group) => group.links.some((link) => link.id === activeMenuId))?.id;
+  const [previousPath, setPreviousPath] = useState(pathname);
+  const [expandedGroups, setExpandedGroups] = useState<string[]>(() => activeGroupId ? [activeGroupId] : []);
+  if (previousPath !== pathname) {
+    setPreviousPath(pathname);
+    if (activeGroupId) setExpandedGroups((groups) => groups.includes(activeGroupId) ? groups : [...groups, activeGroupId]);
+  }
   const isCurrentPage = (path: string) =>
     matchPath({ path, end: true }, pathname) !== null;
   const isHome = isCurrentPage("/admin");
@@ -64,7 +75,7 @@ export function AdminSidebar({
       <nav
         id={drawer ? "admin-drawer-navigation" : "admin-sidebar-navigation"}
         aria-label="后台导航"
-        className="min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-4"
+        className={`${styles.navigation} min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-3 pt-4`}
       >
         <Link
           to="/admin"
@@ -77,19 +88,31 @@ export function AdminSidebar({
           </span>
           <span className={labelClass}>后台首页</span>
         </Link>
-        {menuGroups.map((group) => (
+        {menuGroups.map((group) => {
+          const expanded = expandedGroups.includes(group.id);
+          const groupId = `${instanceId}-${group.id}`;
+          return (
           <section
             key={group.id}
-            aria-labelledby={`admin-menu-group-${group.id}`}
+            aria-labelledby={`${groupId}-heading`}
             className="mt-4"
           >
             <h2
-              id={`admin-menu-group-${group.id}`}
-              className={`px-3 pb-1 text-xs font-semibold text-[#687991] ${labelClass}`}
+              id={`${groupId}-heading`}
             >
-              {group.label}
+              <button
+                type="button"
+                aria-expanded={expanded}
+                aria-controls={`${groupId}-links`}
+                title={collapsed ? group.label : undefined}
+                onClick={() => setExpandedGroups((groups) => expanded ? groups.filter((id) => id !== group.id) : [...groups, group.id])}
+                className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 text-left text-xs font-semibold text-[#687991] hover:bg-[#edf2f8] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#4168a1] ${collapsed ? "md:justify-center" : ""}`}
+              >
+                <span className={`${labelClass} text-[16px] font-medium`}>{group.label}</span>
+                <DownOutlined aria-hidden="true" className={`shrink-0 text-xs ${expanded ? "" : "-rotate-90"}`} />
+              </button>
             </h2>
-            <ul className="space-y-1">
+            <ul id={`${groupId}-links`} hidden={!expanded} className="space-y-1">
               {group.links.map((link) => (
                 <li key={link.id}>
                   <Link
@@ -110,7 +133,7 @@ export function AdminSidebar({
               ))}
             </ul>
           </section>
-        ))}
+        ); })}
       </nav>
     </aside>
   );
