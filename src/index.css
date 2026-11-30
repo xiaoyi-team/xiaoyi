@@ -1,3 +1,4 @@
+@layer theme, base, antd, components, utilities;
 @import "tailwindcss";
 @import "./fonts/noto-serif-sc.css";
 @import "./return-feedback.css";
@@ -7,7 +8,7 @@
 }
 
 #root,
-#root *:not(.bar-page, .bar-page *, .xiao-yi-page, .xiao-yi-page *) {
+#root *:not(.bar-page, .bar-page *, .xiao-yi-page, .xiao-yi-page *, [data-admin-layout], [data-admin-layout] *) {
   font-family: var(--interface-font) !important;
 }
 

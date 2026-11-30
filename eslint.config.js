@@ -5,6 +5,17 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 import { defineConfig, globalIgnores } from "eslint/config";
 
+const adminOnlyImports = [
+  'antd', 'antd/*', '@ant-design/*', 'sonner',
+  '@/features/admin/*', '@/features/admin/**',
+  '@/features/admin/AdminUIProvider', '@/features/admin/AdminUIProvider.*',
+  '@/features/admin/AdminTheme', '@/features/admin/AdminTheme.*',
+  '@/features/admin/notifications/*', '@/features/admin/notifications/**',
+  '**/AdminUIProvider', '**/AdminUIProvider.*',
+  '**/AdminTheme', '**/AdminTheme.*',
+  '**/admin/notifications/*', '**/admin/notifications/**',
+];
+
 export default defineConfig([
   globalIgnores(["dist/**", ".playwright-cli/**"]),
 
@@ -46,5 +57,10 @@ export default defineConfig([
     rules: {
       "react-refresh/only-export-components": "off",
     },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/features/admin/**"],
+    rules: { "no-restricted-imports": ["error", { patterns: adminOnlyImports }] },
   },
 ]);

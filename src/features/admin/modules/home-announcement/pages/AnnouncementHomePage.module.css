@@ -1,0 +1,20 @@
+.filters { display: grid; gap: 14px; padding: 16px 20px; background: #fff; border: 1px solid #dce3ed; border-radius: 12px; container-type: inline-size; }
+.searchField, .filterField { display: grid; min-width: 0; gap: 6px; color: #536781; font-size: 13px; font-weight: 600; }
+.filterGrid { display: grid; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)) max-content; gap: 12px; align-items: end; }
+.filterSelect { width: 100%; min-width: 0; max-width: 100%; }
+.clearButton { min-height: 40px; border-color: #dce3ed !important; border-radius: 8px !important; color: #31578d !important; }
+.clearButton:focus-visible { outline: 2px solid #4168a1; outline-offset: 2px; }
+.listPopup :global(.ant-select-item-option-selected.ant-select-item-option-active) { background: #dce7f6; color: #365783; }
+
+@container (max-width: 760px) {
+  .filterGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container (max-width: 440px) {
+  .filterGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .filters { padding: 14px; }
+  .filterGrid { grid-template-columns: minmax(0, 1fr); }
+}

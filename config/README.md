@@ -23,5 +23,5 @@
 - Vite 的上游代理规则必须显式设置 `changeOrigin: true`。Vercel 在所有 API 规则之后
   保留指向 `/index.html` 的 SPA 回退。
 
-当前 `npm run check:api-routes` 预期对路由契约、Vite 和 Vercel 各通过 21 个路径用例，
+当前 `npm run check:api-routes` 预期对路由契约、Vite 和 Vercel 各通过 38 个路径用例，
 报告 0 个配置问题并以 0 退出。发现配置或路径差异时会以非零状态退出。

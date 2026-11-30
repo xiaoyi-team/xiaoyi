@@ -27,6 +27,14 @@ export default defineConfig({
         target: "http://115.159.121.83",
         changeOrigin: true,
       },
+      "^/api/v1/cms/rights-records(?:[/?]|$)": {
+        target: "http://115.159.121.83",
+        changeOrigin: true,
+      },
+      "^/api/v1/cms/votes(?:[/?]|$)": {
+        target: "http://115.159.121.83",
+        changeOrigin: true,
+      },
       "^/api(?:[/?]|$)": {
         target: "http://115.159.121.83:8001",
         changeOrigin: true,

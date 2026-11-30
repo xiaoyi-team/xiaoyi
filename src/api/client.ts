@@ -1,11 +1,20 @@
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL
+const API_BASE = import.meta.env?.VITE_API_BASE_URL
   ?.trim()
   .replace(/\/$/, "");
 
 const ACCESS_TOKEN_KEY = "access_token";
 const TOKEN_TYPE_KEY = "token_type";
 const REMEMBER_LOGIN_KEY = "remember_login";
+
+export function isSharedAuthStorageChange(event: StorageEvent): boolean {
+  return event.storageArea === localStorage && (
+    event.key === null ||
+    event.key === ACCESS_TOKEN_KEY ||
+    event.key === TOKEN_TYPE_KEY ||
+    event.key === REMEMBER_LOGIN_KEY
+  );
+}
 
 /**
  * 当任何接口返回 401 时，
@@ -17,7 +26,11 @@ export const AUTH_UNAUTHORIZED_EVENT =
 /**
  * 统一接口错误类型
  */
+export type ApiRequestPhase = "preparing" | "fetch-invoked" | "response-received" | "response-processing";
+
 export class ApiError extends Error {
+  phase?: ApiRequestPhase;
+  responseStatus?: number;
   status: number;
   data: unknown;
   readonly bizCode?: string;
@@ -26,9 +39,10 @@ export class ApiError extends Error {
     message: string,
     status: number,
     data?: unknown,
-    bizCode?: string
+    bizCode?: string,
+    options?: ErrorOptions,
   ) {
-    super(message);
+    super(message, options);
 
     this.name = "ApiError";
     this.status = status;
@@ -182,12 +196,17 @@ export function getAuthorizationHeader():
  */
 
 type ResponseType =
+  | "blob"
   | "json"
   | "text"
   | "auto";
 
 export interface ApiRequestOptions
   extends RequestInit {
+  /** Synchronous hook immediately before fetch. Must not return a Promise. */
+  beforeFetch?: () => undefined;
+  /** Internal guard for requests tied to a particular identity session. */
+  isAuthSessionCurrent?: () => boolean;
   /**
    * 是否携带 Token
    *
@@ -200,10 +219,8 @@ export interface ApiRequestOptions
    */
   responseType?: ResponseType;
 
-  /** Optional service base URL; an empty string selects the same origin. */
+  /** Use an explicit base URL, or an empty string for a same-origin path. */
   baseUrl?: string;
-
-  /** Observe HTTP 401 before auth cleanup can abort reading its body. */
   onUnauthorizedResponse?: () => void;
 }
 
@@ -331,6 +348,8 @@ async function parseResponse(
     return undefined;
   }
 
+  if (responseType === "blob") return response.blob();
+
   const text =
     await response.text();
 
@@ -402,117 +421,96 @@ async function parseResponse(
  * 全项目统一请求入口
  * ================================
  */
+/** Adds lifecycle details without changing the error's existing type or message. */
+function markPhase(error: unknown, phase: ApiRequestPhase, status?: number): Error {
+  const result = error instanceof Error ? error : new Error(String(error), { cause: error });
+  const properties: { phase: ApiRequestPhase; responseStatus?: number } = { phase };
+  if (status !== undefined) properties.responseStatus = status;
+  try {
+    Object.defineProperties(result, {
+      phase: { value: phase, configurable: true },
+      ...(status !== undefined ? { responseStatus: { value: status, configurable: true } } : {}),
+    });
+    return result;
+  } catch {
+    if (error instanceof ApiError) {
+      const wrapped = new ApiError(error.message, error.status, error.data, error.bizCode, { cause: error });
+      wrapped.phase = phase;
+      wrapped.responseStatus = status;
+      return wrapped;
+    }
+    const wrapped = new Error(result.message, { cause: error });
+    Object.assign(wrapped, properties);
+    return wrapped;
+  }
+}
+
 export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {}
 ): Promise<T> {
-  const {
-    auth = true,
-    responseType = "auto",
-    baseUrl,
-    onUnauthorizedResponse,
-    ...fetchOptions
-  } = options;
-
-  const requestBaseUrl = baseUrl === "" ? "" : baseUrl?.trim().replace(/\/$/, "") || API_BASE;
-  if (!requestBaseUrl && baseUrl !== "") {
-    throw new ApiError(
-      "暂未配置后端接口地址，请检查 .env 中的 VITE_API_BASE_URL。",
-      0
-    );
-  }
-
-  const headers =
-    new Headers(
-      fetchOptions.headers
-    );
-
-  /**
-   * 自动携带 JWT
-   */
-  if (auth) {
-    const authorization =
-      getAuthorizationHeader();
-
-    if (authorization) {
-      headers.set(
-        "Authorization",
-        authorization
-      );
-    }
-  }
-
-  let response: Response;
-
+  let phase: ApiRequestPhase = "preparing";
+  let response: Response | undefined;
   try {
-    response = await fetch(
-      `${requestBaseUrl}${path}`,
-      {
-        ...fetchOptions,
-        headers,
+    const {
+      auth = true,
+      responseType = "auto",
+      baseUrl,
+      isAuthSessionCurrent,
+      beforeFetch,
+      onUnauthorizedResponse,
+      ...fetchOptions
+    } = options;
+    const requestBaseUrl = baseUrl === "" ? "" : baseUrl?.trim().replace(/\/$/, "") || API_BASE;
+    if (!requestBaseUrl && baseUrl !== "") {
+      throw new ApiError("暂未配置后端接口地址，请检查 .env 中的 VITE_API_BASE_URL。", 0);
+    }
+    const headers = new Headers(fetchOptions.headers);
+    if (auth) {
+      const authorization = getAuthorizationHeader();
+      if (authorization) headers.set("Authorization", authorization);
+    }
+    const url = `${requestBaseUrl}${path}`;
+    // Validate the URL before the business hook; preserve the original fetch URL.
+    new URL(url, window.location.href);
+    const requestOptions = { ...fetchOptions, headers };
+    const requestAuthorization = headers.get("Authorization");
+    const isCurrentRequest = () =>
+      !fetchOptions.signal?.aborted &&
+      (isAuthSessionCurrent?.() ?? true) &&
+      (!auth || requestAuthorization === getAuthorizationHeader());
+    // Reject asynchronous hooks: a pending Promise cannot establish a synchronous boundary.
+    const hookResult: unknown = beforeFetch?.();
+    if (hookResult !== undefined) {
+      if (hookResult instanceof Promise) void hookResult.catch(() => {});
+      throw new TypeError("beforeFetch must return undefined synchronously.");
+    }
+    phase = "fetch-invoked";
+    try {
+      response = await fetch(url, requestOptions);
+    } catch (error) {
+      if (fetchOptions.signal?.aborted) throw error;
+      throw new ApiError("无法连接服务器，请检查后端地址、网络连接或跨域配置。", 0);
+    }
+    phase = "response-received";
+    if (response.status === 401 && isCurrentRequest()) {
+      onUnauthorizedResponse?.();
+      if (auth && requestAuthorization && isCurrentRequest()) {
+        clearAuthToken();
+        window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
       }
-    );
-  } catch {
-    /**
-     * 常见原因：
-     * 1. 后端没启动
-     * 2. IP/端口错误
-     * 3. CORS
-     * 4. 网络无法访问
-     */
-    throw new ApiError(
-      "无法连接服务器，请检查后端地址、网络连接或跨域配置。",
-      0
-    );
+    }
+    phase = "response-processing";
+    const data = await parseResponse(response, response.ok ? responseType : "auto");
+    phase = "response-received";
+    if (!response.ok) {
+      const message = response.status >= 500
+        ? `服务器暂时无法处理请求（${response.status}），请稍后重试或联系后端排查。`
+        : extractErrorMessage(data) || `请求失败：${response.status}`;
+      throw new ApiError(message, response.status, data, response.headers.get("X-Biz-Code") ?? undefined);
+    }
+    return data as T;
+  } catch (error) {
+    throw markPhase(error, phase, response?.status);
   }
-
-  if (response.status === 401) onUnauthorizedResponse?.();
-
-  /**
-   * Token 失效
-   */
-  if (
-  response.status === 401 &&
-  auth &&
-  headers.has("Authorization")
-) {
-  const requestAuthorization =
-    headers.get("Authorization");
-
-  // 避免旧请求的 401 清除刚刚切换账号后保存的新 Token。
-  if (
-    requestAuthorization &&
-    requestAuthorization === getAuthorizationHeader()
-  ) {
-    clearAuthToken();
-
-    window.dispatchEvent(
-      new Event(AUTH_UNAUTHORIZED_EVENT)
-    );
-  }
-}
-
-  const data =
-    await parseResponse(
-      response,
-      response.ok ? responseType : "auto"
-    );
-
-  /**
-   * 其他非成功状态
-   */
-  if (!response.ok) {
-    const message = response.status >= 500
-      ? `服务器暂时无法处理请求（${response.status}），请稍后重试或联系后端排查。`
-      : extractErrorMessage(data) || `请求失败：${response.status}`;
-
-    throw new ApiError(
-      message,
-      response.status,
-      data,
-      response.headers.get("X-Biz-Code") ?? undefined
-    );
-  }
-
-  return data as T;
 }
