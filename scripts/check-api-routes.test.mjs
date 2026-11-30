@@ -65,6 +65,8 @@ test("a Vite configuration that follows the contract passes both checks", () => 
     "^/api/v1/votes(?:[?]|$)": gateway,
     "^/api/v1/votes/[^/?]+/submit(?:[?]|$)": gateway,
     "^/api/v1/daily-quotes/by-date(?:[?]|$)": gateway,
+    "^/api/v1/cms/rights-records(?:[/?]|$)": gateway,
+    "^/api/v1/cms/votes(?:[/?]|$)": gateway,
     "^/api(?:[/?]|$)": { target: "http://115.159.121.83:8001", changeOrigin: true, rewrite: (url) => url.slice(4) },
   };
   assert.deepEqual(checkVite(routes, proxy), []);

@@ -193,6 +193,7 @@ export function getAuthorizationHeader():
  */
 
 type ResponseType =
+  | "blob"
   | "json"
   | "text"
   | "auto";
@@ -342,6 +343,8 @@ async function parseResponse(
   ) {
     return undefined;
   }
+
+  if (responseType === "blob") return response.blob();
 
   const text =
     await response.text();

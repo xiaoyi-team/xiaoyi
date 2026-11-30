@@ -184,6 +184,13 @@ export function checkVercel(routes, config) {
 }
 
 export const pathCases = [
+  ["/api/v1/cms/rights-records", "gateway"],
+  ["/api/v1/cms/rights-records/123", "gateway"],
+  ["/api/v1/cms/votes/save", "gateway"],
+  ["/api/v1/cms/votes/save?tag=a&tag=b", "gateway"],
+  ["/api/v1/cms/votes-extra", "core", "/v1/cms/votes-extra"],
+  ["/api/candy/admin/goods/import_template", "core", "/candy/admin/goods/import_template"],
+  ["/api/cms/upload/image", "core", "/cms/upload/image"],
   ["/api/v1/rights-records", "gateway"],
   ["/api/v1/rights-records?category_id=1&keyword=test", "gateway"],
   ["/api/v1/announcements/active", "gateway"],
