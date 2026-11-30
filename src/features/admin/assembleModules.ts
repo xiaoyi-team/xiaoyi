@@ -1,10 +1,11 @@
+import type { ReactNode } from "react";
 import type { AdminModule, AdminRoute } from "./moduleContract";
 
 export interface AdminMenuLink {
   id: string;
   label: string;
   to: string;
-  icon?: string;
+  icon?: ReactNode;
 }
 
 interface AdminMenuGroup {

@@ -1,0 +1,21 @@
+@media (max-width: 575px) {
+  .wish-box-datetime-popup.ant-picker-dropdown {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    max-width: calc(100vw - 16px);
+  }
+  .wish-box-datetime-popup .ant-picker-panel-container {
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+  }
+  .wish-box-datetime-popup .ant-picker-datetime-panel {
+    flex-direction: column;
+  }
+  .wish-box-datetime-popup .ant-picker-datetime-panel .ant-picker-time-panel {
+    border-inline-start: 0;
+    border-top: 1px solid #dce3ed;
+  }
+}
