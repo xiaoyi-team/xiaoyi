@@ -48,9 +48,11 @@ export default function RightsGallery({ urls }: { urls: string[] }) {
 
   return <section className="pit-gallery" aria-label="相关图片">
     <div className="pit-detail-block-heading">
-      <span className="pit-detail-glyph"><FiImage aria-hidden="true" /></span>
-      <span className="pit-detail-block-cn">相关图片</span>
-      <span className="pit-detail-block-en">IMAGES</span>
+      <div className="pit-detail-block-toggle">
+        <span className="pit-detail-glyph"><FiImage aria-hidden="true" /></span>
+        <span className="pit-detail-block-cn">相关图片</span>
+        <span className="pit-detail-block-en">IMAGES</span>
+      </div>
       <button type="button" aria-label="选择要下载的图片" title="选择要下载的图片" onClick={() => open(0)}><FiDownload aria-hidden="true" /></button>
     </div>
     <div className="pit-gallery-grid">
