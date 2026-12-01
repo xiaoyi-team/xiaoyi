@@ -11,11 +11,11 @@ export type SignInAwardListView =
   | { kind: "ready"; awards: SignInAward[]; retry?: () => void };
 
 export function useSignInAwardList(): SignInAwardListView {
-  const { initializing, isAuthenticated, user } = useAuth();
+  const { initializing, isAuthenticated, user, isIdentityCurrent } = useAuth();
   const queryClient = useQueryClient();
   const session = useMemo(
-    () => ({ initializing, isAuthenticated, user }),
-    [initializing, isAuthenticated, user],
+    () => ({ initializing, isAuthenticated, user, isIdentityCurrent }),
+    [initializing, isAuthenticated, user, isIdentityCurrent],
   );
   const [preparedSession, setPreparedSession] = useState<typeof session | null>(null);
   const enabled = preparedSession === session && !initializing && isAuthenticated && user !== null;
@@ -37,8 +37,8 @@ export function useSignInAwardList(): SignInAwardListView {
           }
         }
       } catch { /* A storage failure must not prevent reading the list. */ }
-      const awards = await getSignInAwardList(signal);
-      if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+      const awards = await getSignInAwardList(signal, session.isIdentityCurrent);
+      if (!session.isIdentityCurrent() || signal.aborted) throw new DOMException("Aborted", "AbortError");
       return {
         awards: awards.map(award => {
           if (!storagePrefix) return award;

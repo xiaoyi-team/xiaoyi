@@ -15,22 +15,23 @@ export type SignInCalendarView =
 
 // Mount once in the formal page. DEV components do not call this hook.
 export function useSignInCalendar(yearMonth: string): SignInCalendarView {
-  const { initializing, isAuthenticated, user } = useAuth();
+  const { initializing, isAuthenticated, user, isIdentityCurrent } = useAuth();
   const queryClient = useQueryClient();
   // Includes observable auth transitions, not an assumed uid or session-id field.
   const session = useMemo(
-    () => ({ initializing, isAuthenticated, user }),
-    [initializing, isAuthenticated, user],
+    () => ({ initializing, isAuthenticated, user, isIdentityCurrent }),
+    [initializing, isAuthenticated, user, isIdentityCurrent],
   );
   const [preparedSession, setPreparedSession] = useState<typeof session | null>(null);
   const validMonth = isValidSignCalendarMonth(yearMonth);
   const enabled = preparedSession === session && !initializing && isAuthenticated && user !== null && validMonth;
   const query = useQuery({
     queryKey: [...CALENDAR_QUERY_PREFIX, yearMonth],
-    queryFn: async ({ signal }) => ({
-      calendar: await getSignInCalendar({ yearMonth }, signal),
-      owner: session,
-    }),
+    queryFn: async ({ signal }) => {
+      const calendar = await getSignInCalendar({ yearMonth }, signal, session.isIdentityCurrent);
+      if (!session.isIdentityCurrent() || signal.aborted) throw new DOMException("Aborted", "AbortError");
+      return { calendar, owner: session };
+    },
     enabled,
     staleTime: 60_000,
     gcTime: 5 * 60_000,

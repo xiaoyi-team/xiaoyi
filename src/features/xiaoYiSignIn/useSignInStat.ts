@@ -13,22 +13,23 @@ export type SignInStatView =
   | { kind: "ready"; totalDays: number; retry?: () => void };
 
 export function useSignInStat(): SignInStatView {
-  const { initializing, isAuthenticated, user } = useAuth();
+  const { initializing, isAuthenticated, user, isIdentityCurrent } = useAuth();
   const queryClient = useQueryClient();
   // CurrentUser may be a string or an object; uid alone is not a session identity.
   const session = useMemo(
-    () => ({ initializing, isAuthenticated, user }),
-    [initializing, isAuthenticated, user],
+    () => ({ initializing, isAuthenticated, user, isIdentityCurrent }),
+    [initializing, isAuthenticated, user, isIdentityCurrent],
   );
   const [preparedSession, setPreparedSession] = useState<typeof session | null>(null);
   // Unknown profiles cannot distinguish accounts with the current AuthContext contract.
   const enabled = preparedSession === session && !initializing && isAuthenticated && user !== null;
   const query = useQuery({
     queryKey: STAT_QUERY_KEY,
-    queryFn: async ({ signal }) => ({
-      stat: await getSignInStat(signal),
-      owner: session,
-    }),
+    queryFn: async ({ signal }) => {
+      const stat = await getSignInStat(signal, session.isIdentityCurrent);
+      if (!session.isIdentityCurrent() || signal.aborted) throw new DOMException("Aborted", "AbortError");
+      return { stat, owner: session };
+    },
     enabled,
     refetchOnMount: "always",
     gcTime: 0,

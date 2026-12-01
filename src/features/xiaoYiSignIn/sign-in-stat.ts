@@ -6,8 +6,9 @@ export type SignInStat = {
   unlocked_award_nodes: number[];
 };
 
-export async function getSignInStat(signal: AbortSignal): Promise<SignInStat> {
-  const response = await apiRequest<unknown>("/api/sign/stat", { baseUrl: "", method: "GET", signal });
+export async function getSignInStat(signal: AbortSignal, isCurrent: () => boolean = () => true): Promise<SignInStat> {
+  const response = await apiRequest<unknown>("/api/sign/stat", { baseUrl: "", method: "GET", signal, isAuthSessionCurrent: isCurrent,
+    beforeFetch: () => { if (!isCurrent()) throw new Error("签到统计会话已失效。"); return undefined; } });
 
   if (
     response === null ||

@@ -8,14 +8,14 @@ import { AWARD_LIST_QUERY_KEY } from "./useSignInAwardList";
 
 type Status = "idle" | "pending" | "verifying" | "unresolved" | "success" | "error";
 type Outcome = { status: Status; message: string };
-type Work = { awardId: number; controller: AbortController; onUnauthorizedResponse: () => void };
+type Work = { awardId: number; controller: AbortController; onUnauthorizedResponse: () => void; isCurrent: () => boolean };
 const UNAUTHORIZED_PREFIX = "401:";
 const AWARD_FILTER = { queryKey: AWARD_LIST_QUERY_KEY, exact: true } as const;
 const IDLE: Outcome = { status: "idle", message: "" };
 
 export function useSignInAwardGet() {
-  const { initializing, isAuthenticated, user } = useAuth();
-  const owner = useMemo(() => ({ initializing, isAuthenticated, user }), [initializing, isAuthenticated, user]);
+  const { initializing, isAuthenticated, user, isIdentityCurrent } = useAuth();
+  const owner = useMemo(() => ({ initializing, isAuthenticated, user, isIdentityCurrent }), [initializing, isAuthenticated, user, isIdentityCurrent]);
   const account = typeof user === "object" && user !== null
     ? user.user_id ?? user.uid
     : null;
@@ -28,8 +28,8 @@ export function useSignInAwardGet() {
   const [snapshot, setSnapshot] = useState<{ owner: typeof owner; awardId: number; outcome: Outcome } | null>(null);
   const { mutateAsync } = useMutation({
     mutationKey: ["xiaoYiSignIn", "awardGet"],
-    mutationFn: ({ awardId, controller, onUnauthorizedResponse }: Work) =>
-      getSignInAward(awardId, controller.signal, onUnauthorizedResponse),
+    mutationFn: ({ awardId, controller, onUnauthorizedResponse, isCurrent }: Work) =>
+      getSignInAward(awardId, controller.signal, onUnauthorizedResponse, isCurrent),
     retry: false,
     networkMode: "always",
     gcTime: 0,
@@ -68,7 +68,7 @@ export function useSignInAwardGet() {
 
   async function run(awardId: number, verifyOnly: boolean) {
     const key = storageKey(awardId);
-    if (!key || activeOwner.current !== owner || workRef.current || !Number.isSafeInteger(awardId)) return;
+    if (!key || activeOwner.current !== owner || !owner.isIdentityCurrent() || workRef.current || !Number.isSafeInteger(awardId)) return;
     if (verifyOnly !== needsVerification(awardId)) return;
     const authorization = getAuthorizationHeader();
     const pendingMarker = String(crypto.getRandomValues(new Uint32Array(4)));
@@ -79,9 +79,10 @@ export function useSignInAwardGet() {
     const work: Work = {
       awardId,
       controller: new AbortController(),
+      isCurrent: () => isCurrent(),
       onUnauthorizedResponse: () => {
         try {
-          if (localStorage.getItem(key) === pendingMarker) {
+          if (isCurrent() && localStorage.getItem(key) === pendingMarker) {
             localStorage.setItem(key, UNAUTHORIZED_PREFIX + pendingMarker);
           }
         } catch {
@@ -91,7 +92,7 @@ export function useSignInAwardGet() {
     };
     workRef.current = work;
     const isCurrent = () => activeOwner.current === owner && workRef.current === work &&
-      authorization === getAuthorizationHeader();
+      owner.isIdentityCurrent() && authorization === getAuthorizationHeader();
     const show = (status: Status, message: string) => {
       if (isCurrent()) setSnapshot({ owner, awardId, outcome: { status, message } });
     };

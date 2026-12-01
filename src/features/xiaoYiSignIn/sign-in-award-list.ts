@@ -35,7 +35,8 @@ export function parseSignInAwardList(value: unknown): SignInAward[] {
   });
 }
 
-export async function getSignInAwardList(signal: AbortSignal): Promise<SignInAward[]> {
-  const response = await apiRequest<unknown>("/api/sign/award/list", { baseUrl: "", method: "GET", signal });
+export async function getSignInAwardList(signal: AbortSignal, isCurrent: () => boolean = () => true): Promise<SignInAward[]> {
+  const response = await apiRequest<unknown>("/api/sign/award/list", { baseUrl: "", method: "GET", signal, isAuthSessionCurrent: isCurrent,
+    beforeFetch: () => { if (!isCurrent()) throw new Error("奖励列表会话已失效。"); return undefined; } });
   return parseSignInAwardList(response);
 }
