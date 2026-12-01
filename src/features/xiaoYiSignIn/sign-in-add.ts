@@ -87,11 +87,14 @@ export function parseSignInAddResponse(response: unknown): SignInAddResponse {
 }
 
 /** No query parameters or request body; authentication is owned by apiRequest. */
-export async function addSignIn(signal: AbortSignal): Promise<SignInAddResponse> {
+export async function addSignIn(signal: AbortSignal, isCurrent: () => boolean = () => true): Promise<SignInAddResponse> {
   let response: unknown;
   try {
     signal.throwIfAborted();
-    response = await apiRequest<unknown>("/api/sign/add", { baseUrl: "", method: "POST", signal, responseType: "json" });
+    response = await apiRequest<unknown>("/api/sign/add", {
+      baseUrl: "", method: "POST", signal, responseType: "json", isAuthSessionCurrent: isCurrent,
+      beforeFetch: () => { if (!isCurrent()) throw new Error("签到会话已失效。"); return undefined; },
+    });
   } catch (error) {
     // The shared client wraps fetch aborts as status 0. Preserve HTTP errors unchanged.
     if (signal.aborted && (!(error instanceof ApiError) || error.status === 0)) {

@@ -107,6 +107,7 @@ interface AuthContextValue {
   isLoading: boolean;
   reconfirmingIdentity: boolean;
   sharedIdentityRevision: number;
+  isIdentityCurrent: () => boolean;
   adminGrant: AdminGrant | null;
 
   /**
@@ -398,6 +399,11 @@ const login = useCallback(
   /**
    * 统一提供给其他页面使用
    */
+  const identityVersion = session.version;
+  const isIdentityCurrent = useMemo(
+    () => () => session.isCurrent(identityVersion),
+    [session, identityVersion],
+  );
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -407,6 +413,7 @@ const login = useCallback(
       isLoading: initializing || reconfirmingIdentity,
       reconfirmingIdentity,
       sharedIdentityRevision,
+      isIdentityCurrent,
       adminGrant,
       profileFinished,
       login,
@@ -426,6 +433,7 @@ const login = useCallback(
       register,
       logout,
       refreshUser,
+      isIdentityCurrent,
     ]
   );
 

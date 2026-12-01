@@ -95,7 +95,7 @@ export type SignInCalendarBinding = {
 
 export type FormalSignInBinding = Pick<ReturnType<typeof useSignInAdd>,
   "status" | "result" | "error" | "operation" | "verifying" | "verificationError" | "refresh" |
-  "submitSignIn" | "verifyPendingSignIn" | "refreshSignInData"> & { authenticated: boolean };
+  "submitSignIn" | "verifyPendingSignIn" | "refreshSignInData" | "prepareForToday"> & { authenticated: boolean };
 
 type SignInBoardProps = {
   awardClaim?: SignInAwardClaim;
@@ -197,13 +197,17 @@ function SignInBoard({ titleId, mobile, statView, awardListView, awardClaim, onO
   const totalDays = statView.kind === "ready" ? statView.totalDays : "—";
 
   function handleSignIn() {
+    if (signIn.authenticated && signIn.prepareForToday()) {
+      void signIn.submitSignIn();
+      return;
+    }
     if (signInBlocked) return;
     // An uncertain write must be verified before another POST is allowed.
     if (awaitingVerification) {
       void signIn.verifyPendingSignIn();
       return;
     }
-    if (signIn.refresh.statError || signIn.refresh.calendarError) {
+    if (signIn.status !== "success" && (signIn.refresh.statError || signIn.refresh.calendarError)) {
       void signIn.refreshSignInData();
       return;
     }

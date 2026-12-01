@@ -32,10 +32,10 @@ function XiaoYiPage() {
   const statView = useSignInStat();
   const awardListView = useSignInAwardList();
   const awardClaim = useSignInAwardGet();
-  const signIn = useSignInAdd();
   const [{ todayDate, yearMonth, selectedDate }, dispatchDate] = useReducer(
     signInDateReducer, null, () => createSignInDateState(new Date()),
   );
+  const signIn = useSignInAdd(todayDate);
   const calendarView = useSignInCalendar(yearMonth);
   const viewportRef = useRef<HTMLDivElement>(null);
   const sceneSlotRef = useRef<HTMLDivElement>(null);
@@ -50,7 +50,7 @@ function XiaoYiPage() {
     : undefined;
   const [drawRequest, setDrawRequest] = useState<{
     owner: typeof authSession;
-    previousResult: SignInAddResponse | null;
+    operationId: number;
     backgroundQuote: { view: SignInQuoteView; result: SignInAddResponse | null };
   } | null>(null);
   const [retainedQuotes, setRetainedQuotes] = useState<{
@@ -58,8 +58,8 @@ function XiaoYiPage() {
     byDate: ReadonlyMap<string, SignInQuote>;
   } | null>(null);
   const currentDrawRequest = drawRequest?.owner === authSession ? drawRequest : null;
-  // The hook publishes success before refreshing M1/M2. Only a new result for this click opens a card.
-  const drawResult = signInOpen && currentDrawRequest && signIn.result !== currentDrawRequest.previousResult
+  const drawSubmissionRef = useRef<{ owner: typeof authSession; date: string; operationId: number } | null>(null);
+  const drawResult = signInOpen && currentDrawRequest && signIn.operation?.id === currentDrawRequest.operationId
     ? signIn.result : null;
   const selectedSignInResult = selectedDate !== null && signIn.result?.sign_date === selectedDate ? signIn.result : null;
   const quoteView = useSignInQuote({
@@ -82,11 +82,14 @@ function XiaoYiPage() {
   const [signInPressed, setSignInPressed] = useState(false);
 
   async function submitForDraw() {
+    const date = getBeijingDate(new Date());
+    if (drawSubmissionRef.current?.owner === authSession && drawSubmissionRef.current.date === date) return null;
     const request = {
       owner: authSession,
-      previousResult: signIn.result,
+      operationId: signIn.nextOperationId(),
       backgroundQuote: { view: boardQuoteView, result: boardQuoteResult },
     };
+    drawSubmissionRef.current = { owner: authSession, date, operationId: request.operationId };
     // Keep the quote already shown for this date even if the repeat response differs.
     const previousQuote = signIn.result?.quote;
     const queriedQuote = selectedDate === todayDate && quoteView.kind === "ready" ? quoteView.data : null;
@@ -100,10 +103,14 @@ function XiaoYiPage() {
         return next.size === byDate.size ? current : { owner: authSession, byDate: next };
       });
     }
-    setDrawRequest((current) => current?.owner === authSession ? current : request);
-    const result = await signIn.submitSignIn();
-    if (!result) setDrawRequest((current) => current === request ? null : current);
-    return result;
+    setDrawRequest(request);
+    try {
+      const result = await signIn.submitSignIn(request.operationId);
+      if (!result) setDrawRequest((current) => current === request ? null : current);
+      return result;
+    } finally {
+      if (drawSubmissionRef.current?.operationId === request.operationId) drawSubmissionRef.current = null;
+    }
   }
 
   useEffect(() => {
