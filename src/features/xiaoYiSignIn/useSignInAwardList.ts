@@ -19,12 +19,43 @@ export function useSignInAwardList(): SignInAwardListView {
   );
   const [preparedSession, setPreparedSession] = useState<typeof session | null>(null);
   const enabled = preparedSession === session && !initializing && isAuthenticated && user !== null;
+  const account = typeof user === "object" && user !== null ? user.user_id ?? user.uid : null;
+  const storagePrefix = account !== undefined && account !== null && account !== ""
+    ? `xiaoyi:award-verify:${JSON.stringify(account)}:` : null;
   const query = useQuery({
     queryKey: AWARD_LIST_QUERY_KEY,
-    queryFn: async ({ signal }) => ({
-      awards: await getSignInAwardList(signal),
-      owner: session,
-    }),
+    queryFn: async ({ signal }) => {
+      const markers = new Map<string, string>();
+      try {
+        if (storagePrefix) {
+          for (let index = 0; index < localStorage.length; index++) {
+            const key = localStorage.key(index);
+            if (key?.startsWith(storagePrefix)) {
+              const value = localStorage.getItem(key);
+              if (value !== null) markers.set(key, value);
+            }
+          }
+        }
+      } catch { /* A storage failure must not prevent reading the list. */ }
+      const awards = await getSignInAwardList(signal);
+      if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+      return {
+        awards: awards.map(award => {
+          if (!storagePrefix) return award;
+          const key = storagePrefix + award.award_id;
+          try {
+            const current = localStorage.getItem(key);
+            if (current?.startsWith("confirmed:")) {
+              if (award.is_get && current === markers.get(key)) localStorage.removeItem(key);
+              return { ...award, is_get: true };
+            }
+            if (award.is_get && current !== null && current === markers.get(key)) localStorage.removeItem(key);
+          } catch { /* Keep the server response if storage is unavailable. */ }
+          return award;
+        }),
+        owner: session,
+      };
+    },
     enabled,
     gcTime: 0,
     retry: false,

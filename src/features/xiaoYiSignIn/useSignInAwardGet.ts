@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ApiError, hasAuthToken } from "../../api/client";
+import { ApiError, getAuthorizationHeader, hasAuthToken } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { getSignInAward } from "./sign-in-award-get";
 import type { SignInAward } from "./sign-in-award-list";
@@ -44,37 +44,6 @@ export function useSignInAwardGet() {
     };
   }, [owner]);
 
-  useLayoutEffect(() => {
-    if (!storagePrefix) return;
-    return queryClient.getQueryCache().subscribe((event) => {
-      // A network success for the active account is required. A cache write is not verification.
-      if (event.type !== "updated" || event.action.type !== "success" || event.action.manual) return;
-      const { query } = event;
-      if (
-          query.queryKey.length !== AWARD_LIST_QUERY_KEY.length ||
-          !AWARD_LIST_QUERY_KEY.every((part, index) => query.queryKey[index] === part) ||
-          activeOwner.current !== owner || !hasAuthToken()) return;
-
-      const data = queryClient.getQueryData<{ awards: SignInAward[]; owner: typeof owner }>(AWARD_LIST_QUERY_KEY);
-      if (!data || data.owner.user !== owner.user || !data.owner.isAuthenticated || data.owner.initializing) return;
-
-      for (const award of data.awards) {
-        if (workRef.current?.awardId === award.award_id) continue;
-        const key = storagePrefix + award.award_id;
-        try {
-          const marker = localStorage.getItem(key);
-          if (marker !== null &&
-              (award.is_get === true ||
-               (award.is_get === false && marker.startsWith(UNAUTHORIZED_PREFIX)))) {
-            localStorage.removeItem(key);
-          }
-        } catch {
-          // A storage failure must not turn a successful list response into a query error.
-        }
-      }
-    });
-  }, [owner, queryClient, storagePrefix]);
-
   function storageKey(awardId: number) {
     return storagePrefix === null ? null : storagePrefix + awardId;
   }
@@ -89,7 +58,9 @@ export function useSignInAwardGet() {
   }
 
   function outcomeFor(awardId: number): Outcome {
-    if (snapshot?.owner === owner && snapshot.awardId === awardId) return snapshot.outcome;
+    if (snapshot?.owner === owner && snapshot.awardId === awardId &&
+        (snapshot.outcome.status === "pending" || snapshot.outcome.status === "verifying" ||
+         (snapshot.outcome.status === "unresolved" && needsVerification(awardId)))) return snapshot.outcome;
     return needsVerification(awardId)
       ? { status: "unresolved", message: "领取结果待核实。" }
       : IDLE;
@@ -99,7 +70,12 @@ export function useSignInAwardGet() {
     const key = storageKey(awardId);
     if (!key || activeOwner.current !== owner || workRef.current || !Number.isSafeInteger(awardId)) return;
     if (verifyOnly !== needsVerification(awardId)) return;
+    const authorization = getAuthorizationHeader();
     const pendingMarker = String(crypto.getRandomValues(new Uint32Array(4)));
+    const expectedMarker = verifyOnly ? localStorage.getItem(key) : pendingMarker;
+    const clearMarker = () => {
+      if (localStorage.getItem(key) === expectedMarker) localStorage.removeItem(key);
+    };
     const work: Work = {
       awardId,
       controller: new AbortController(),
@@ -114,9 +90,20 @@ export function useSignInAwardGet() {
       },
     };
     workRef.current = work;
-    const isCurrent = () => activeOwner.current === owner && workRef.current === work;
+    const isCurrent = () => activeOwner.current === owner && workRef.current === work &&
+      authorization === getAuthorizationHeader();
     const show = (status: Status, message: string) => {
       if (isCurrent()) setSnapshot({ owner, awardId, outcome: { status, message } });
+    };
+    const confirmClaim = (message: string) => {
+      if (!isCurrent() || localStorage.getItem(key) !== expectedMarker) return false;
+      localStorage.setItem(key, `confirmed:${pendingMarker}`);
+      queryClient.setQueryData<{ awards: SignInAward[]; owner: typeof owner }>(AWARD_LIST_QUERY_KEY, data =>
+        data?.owner.user === owner.user ? { ...data, awards: data.awards.map(award =>
+          award.award_id === awardId ? { ...award, is_get: true } : award) } : data);
+      show("success", message);
+      void queryClient.invalidateQueries(AWARD_FILTER).catch(() => {});
+      return true;
     };
 
     let message = "";
@@ -133,11 +120,13 @@ export function useSignInAwardGet() {
         const timeout = window.setTimeout(() => work.controller.abort(), 15000);
         try {
           await mutateAsync(work);
+          if (confirmClaim("奖励已领取。")) return;
+          return;
         } catch (error) {
           if (!isCurrent()) return;
           if (error instanceof ApiError) {
             if (error.status === 400 && error.bizCode === "AWARD_001") {
-              localStorage.removeItem(key);
+              clearMarker();
               show("error", "签到天数不足，无法领取。");
               return;
             }
@@ -146,13 +135,15 @@ export function useSignInAwardGet() {
               return;
             }
             if ([404, 422].includes(error.status)) {
-              localStorage.removeItem(key);
+              clearMarker();
               show("error", error.status === 404 ? "奖励不存在。" : error.message);
               return;
             }
-            message = error.status === 400 && error.bizCode === "AWARD_002"
-              ? "该奖励已经领取过。"
-              : error.status > 0 ? error.message + " " : "";
+            if (error.status === 400 && error.bizCode === "AWARD_002") {
+              confirmClaim("该奖励已经领取过。");
+              return;
+            }
+            message = error.status > 0 ? error.message + " " : "";
           }
         } finally {
           window.clearTimeout(timeout);
@@ -173,13 +164,13 @@ export function useSignInAwardGet() {
         !queryState.isInvalidated && hasAuthToken() && data?.owner.user === owner.user
         ? data.awards.find((entry) => entry.award_id === awardId) : undefined;
       if (award?.is_get === true) {
-        localStorage.removeItem(key);
+        clearMarker();
         show("success", message || "奖励已领取。");
         return;
       }
-      if (award?.is_get === false && localStorage.getItem(key)?.startsWith(UNAUTHORIZED_PREFIX)) {
-        localStorage.removeItem(key);
-        show("idle", "");
+      if (award?.is_get === false) {
+        clearMarker();
+        show(needsVerification(awardId) ? "unresolved" : "idle", "");
         return;
       }
       show("unresolved", message + "领取结果待核实。");
