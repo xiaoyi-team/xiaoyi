@@ -1,5 +1,3 @@
-import { createElement } from "react";
-import { GiftOutlined } from "@ant-design/icons";
 import type { AdminModule } from "../../moduleContract";
 
 export const wishBoxModule = {
@@ -12,6 +10,6 @@ export const wishBoxModule = {
     { id: "activity-detail", title: "活动详情", path: "activities/:recordId", activeMenuId: "activities", loadPage: () => import("./pages/ActivityDetailPage") },
   ],
   menu: [
-    { id: "activities", routeId: "activities", label: "历史活动", groupId: "wish-box", groupLabel: "心愿盒", icon: createElement(GiftOutlined) },
+    { id: "activities", routeId: "activities", label: "历史活动", groupId: "wish-box", groupLabel: "心愿盒" },
   ],
 } satisfies AdminModule;
