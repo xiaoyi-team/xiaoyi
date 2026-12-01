@@ -40,6 +40,7 @@ export default function AnnouncementCreatePage() {
   async function submit(values: Values) {
     if (inFlight.current || locked || mutation.isSuccess || adminId === null || !adminGrant?.isCurrent()) return;
     let attempt: ReturnType<typeof beginReview> = null;
+    let creationReturned = false;
     inFlight.current = true;
     setMessage("");
     try {
@@ -54,6 +55,7 @@ export default function AnnouncementCreatePage() {
         if (!attempt) throw new Error("无法建立待核实记录，创建请求未发送。");
         return undefined;
       } });
+      creationReturned = true;
       const item = result?.announcement;
       if (!adminGrant.isCurrent()) return;
       if (result?.success !== true || !item || !Number.isSafeInteger(item.id) || item.id < 1 ||
@@ -102,6 +104,7 @@ export default function AnnouncementCreatePage() {
       }
       if (!(error instanceof ApiError)) return;
       if (error.status === 422) {
+        if (!creationReturned && error.responseStatus === 422) clearReview(attempt);
         const detail = (error.data as { detail?: unknown } | undefined)?.detail;
         if (Array.isArray(detail)) {
           const fields = ["title", "content", "is_popup", "effective_start_at", "effective_end_at", "status"];
