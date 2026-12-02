@@ -46,6 +46,8 @@ export default function CalculatorPanel({ onClose, onHelp, activity, gift, resou
   const giftWindowRef = useRef<HTMLDivElement>(null)
   const giftScrollFrame = useRef<number | null>(null)
   const giftScrollTarget = useRef(0)
+  const giftDrag = useRef<{ pointerId: number; startX: number; startScroll: number; dragging: boolean; userSelect: string } | null>(null)
+  const suppressGiftClick = useRef(false)
   useEffect(() => () => { if (giftScrollFrame.current !== null) cancelAnimationFrame(giftScrollFrame.current) }, [])
   const scrollGifts = (direction: number) => {
     const window = giftWindowRef.current
@@ -151,7 +153,58 @@ export default function CalculatorPanel({ onClose, onHelp, activity, gift, resou
       <span className="calculator-panel__gift-arrow calculator-panel__gift-arrow--right" aria-hidden="true">›</span>
       <button type="button" className="calculator-panel__gift-arrow-hit calculator-panel__gift-arrow-hit--left" aria-label="向左浏览礼包" tabIndex={calendarOpen ? -1 : 0} onClick={() => scrollGifts(-1)} />
       <button type="button" className="calculator-panel__gift-arrow-hit calculator-panel__gift-arrow-hit--right" aria-label="向右浏览礼包" tabIndex={calendarOpen ? -1 : 0} onClick={() => scrollGifts(1)} />
-      <div ref={giftWindowRef} className="calculator-panel__gift-window">
+      <div ref={giftWindowRef} className="calculator-panel__gift-window"
+        onPointerDown={event => {
+          suppressGiftClick.current = false
+          if (event.pointerType !== 'mouse' || event.button !== 0 || (event.target as Element).closest('.calculator-panel__gift-clear')) return
+          giftDrag.current = { pointerId: event.pointerId, startX: event.clientX, startScroll: event.currentTarget.scrollLeft, dragging: false, userSelect: event.currentTarget.style.userSelect }
+        }}
+        onPointerMove={event => {
+          const drag = giftDrag.current
+          if (!drag || drag.pointerId !== event.pointerId) return
+          const delta = event.clientX - drag.startX
+          if (!drag.dragging && Math.abs(delta) >= 5) {
+            drag.dragging = true
+            drag.startScroll = event.currentTarget.scrollLeft
+            if (giftScrollFrame.current !== null) cancelAnimationFrame(giftScrollFrame.current)
+            giftScrollFrame.current = null
+            event.currentTarget.setPointerCapture(event.pointerId)
+            event.currentTarget.style.userSelect = 'none'
+          }
+          if (drag.dragging) {
+            event.preventDefault()
+            event.currentTarget.scrollLeft = drag.startScroll - delta
+          }
+        }}
+        onPointerUp={event => {
+          const drag = giftDrag.current
+          if (!drag || drag.pointerId !== event.pointerId) return
+          suppressGiftClick.current = drag.dragging
+          event.currentTarget.style.userSelect = drag.userSelect
+          giftDrag.current = null
+        }}
+        onPointerCancel={event => {
+          const drag = giftDrag.current
+          if (!drag || drag.pointerId !== event.pointerId) return
+          event.currentTarget.style.userSelect = drag.userSelect
+          giftDrag.current = null
+          suppressGiftClick.current = false
+        }}
+        onPointerLeave={() => { if (giftDrag.current && !giftDrag.current.dragging) giftDrag.current = null }}
+        onLostPointerCapture={event => {
+          const drag = giftDrag.current
+          if (!drag || drag.pointerId !== event.pointerId) return
+          event.currentTarget.style.userSelect = drag.userSelect
+          giftDrag.current = null
+        }}
+        onDragStart={event => { if (giftDrag.current) event.preventDefault() }}
+        onClickCapture={event => {
+          if (!suppressGiftClick.current || event.detail === 0) return
+          suppressGiftClick.current = false
+          event.preventDefault()
+          event.stopPropagation()
+        }}
+      >
         <div className="calculator-panel__gift-track">
           {gifts.map(({ id, title, price, image, weight, lineHeight }) => (
             <div key={id} data-figma-node={id} data-count={giftCounts[id] || undefined} className={`calculator-panel__gift${giftCounts[id] ? ' calculator-panel__gift--selected' : ''}`} style={{ '--gift-weight': weight, '--gift-line-height': lineHeight } as CSSProperties}>
