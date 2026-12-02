@@ -19,7 +19,7 @@ import MobileCategories from './figma/Node7020_4851';
 import Sort from './figma/Node6448_3038';
 import './garage-candy.css';
 
-export interface ArchiveItem { id: string; name: string; category: string; series: string; imageUrl: string; owned: boolean; favorite: boolean; quantity: number; price: string; size?: string; material?: string; }
+export interface ArchiveItem { id: string; name: string; category: string; series: string; imageUrl: string; owned: boolean; favorite: boolean; quantity: number; price: string; officialPrice?: number; size?: string; material?: string; }
 interface ArchivePageProps { items?: ArchiveItem[]; onBack?: () => void; onLoginRequired?: () => void; initialOpen?: boolean; canEdit?: () => boolean; }
 
 /** Integration: list input {category, query, sort}; output {items: ArchiveItem[]}.
@@ -52,7 +52,7 @@ export default function ArchivePage({ items, onBack, onLoginRequired, initialOpe
       <div className="min-[1024px]:hidden relative h-[375px] w-[667px]" onClick={event=>{const name=(event.target as HTMLElement).closest('button')?.dataset.name; if(name?.includes('图鉴'))setOpen(true); if(name?.includes('返回花园'))onBack?.();}}><MobileEntrance /></div>
     </> : <>
       <button aria-label="关闭档案，返回入口" className="absolute inset-0" onClick={()=>setOpen(false)} />
-      <section aria-label="官谷图鉴" className="relative top-[18px] ml-auto hidden h-[1081px] w-[1457px] min-[1024px]:block">
+      <section aria-label="官谷图鉴" className="candy-archive-panel relative top-[18px] ml-auto hidden h-[1081px] w-[1457px] min-[1024px]:block">
         <div className="pointer-events-none absolute inset-0"><div className="absolute inset-0"><Frame /></div><div className="absolute left-0 top-0 h-[171.178px] w-[1441.077px]"><Heading /></div></div>
         <div className="absolute left-[104.498px] top-[97.531px] h-[71.656px] w-[1311.698px]" onClick={categoryClick}><Categories selectedCategory={category} /></div>
         <input aria-label="搜索谷子名称、系列、角色" value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜索谷子名称、系列、角色…" className="absolute left-[1020px] top-[121px] h-[28px] w-[208px] bg-[#050d0f] text-[13.933px]" />
@@ -60,10 +60,11 @@ export default function ArchivePage({ items, onBack, onLoginRequired, initialOpe
         <div className="absolute left-[16.919px] top-[189.092px] h-[692.672px] w-[82.603px]" onClick={statusClick}><Tabs selected={status} /></div>
         <img alt="" src="/assets/figma/0f59f9f8-ff18-4428-98d8-2e1bac4e7d88.png" className="pointer-events-none absolute left-[86.584px] top-[155.254px] h-[851.907px] w-[873.802px]" />
         <img alt="" src="/assets/anchor-wave-corner.png" className="pointer-events-none absolute left-[0px] top-[622px] h-[460px] w-[414px] max-w-none z-20" />
-        <div className="absolute left-[94.584px] top-[176.058px] h-[780px] w-[857.802px] overflow-y-auto px-[22.852px] py-[20px] [scrollbar-width:none]" onScroll={event=>{const el=event.currentTarget;if(el.scrollHeight-el.scrollTop-el.clientHeight<40)loadMore();}}><ItemGrid items={visible} loading={loading} error={storageError} onSelect={setSelected} onFavorite={item=>{if (!canEdit()) return; void toggleFavorite(item).catch(()=>{});}} /></div>
+        {status === '已拥有' && <OwnedSummary items={visible} loading={loading} error={storageError} />}
+        <div style={status === '已拥有' ? {top: 240.058, height: 716} : undefined} className="absolute left-[94.584px] top-[176.058px] h-[780px] w-[857.802px] overflow-y-auto px-[22.852px] py-[20px] [scrollbar-width:none]" onScroll={event=>{const el=event.currentTarget;if(el.scrollHeight-el.scrollTop-el.clientHeight<40)loadMore();}}><ItemGrid items={visible} loading={loading} error={storageError} onSelect={setSelected} onFavorite={item=>{if (!canEdit()) return; void toggleFavorite(item).catch(()=>{});}} /></div>
         {selected && <RecordEditor key={selected.id} item={selected} canEdit={canEdit} onSave={updateRecord} onClose={()=>setSelected(null)} />}
       </section>
-      <section aria-label="移动端官谷图鉴" className="relative top-[6px] ml-auto h-[375px] w-[505.525px] min-[1024px]:hidden">
+      <section aria-label="移动端官谷图鉴" className="candy-archive-panel relative top-[6px] ml-auto h-[375px] w-[505.525px] min-[1024px]:hidden">
         <div className="pointer-events-none absolute inset-0 z-0"><div className="absolute inset-0"><MobileFrame /></div><div className="absolute left-0 top-0 h-[59.392px] w-[500px]"><MobileHeading /></div><div className="absolute left-0 top-0 h-[59.392px] w-[500px]"><MobileNote /></div></div>
         <div className="absolute left-[5.871px] top-[42.5px] h-[240px] w-[28.66px]" onClick={statusClick}><MobileTabs selected={status} /></div>
         <div aria-hidden="true" className="pointer-events-none absolute left-[36.525px] top-[40.5px] z-10 h-[43px] w-[462px] bg-[#050b0d]" />
@@ -76,11 +77,23 @@ export default function ArchivePage({ items, onBack, onLoginRequired, initialOpe
         </div>}
         <img alt="" src="/assets/figma/0f59f9f8-ff18-4428-98d8-2e1bac4e7d88.png" className="pointer-events-none absolute left-[30px] top-[84px] h-[259px] w-[289px]" />
         <img alt="" src="/assets/anchor-wave-corner.png" className="pointer-events-none absolute left-0 top-[215px] z-20 h-[160px] w-[144px]" />
-        <div className="absolute left-[37.525px] top-[90.5px] h-[249px] w-[281px] overflow-y-auto px-[7px]" onScroll={event=>{const el=event.currentTarget;if(el.scrollHeight-el.scrollTop-el.clientHeight<40)loadMore();}}><ItemGrid items={visible} loading={loading} error={storageError} onSelect={setSelected} onFavorite={item=>{if (!canEdit()) return; void toggleFavorite(item).catch(()=>{});}} mobile /></div>
+        {status === '已拥有' && <OwnedSummary items={visible} loading={loading} error={storageError} mobile />}
+        <div style={status === '已拥有' ? {top: 113.5, height: 226} : undefined} className="absolute left-[37.525px] top-[90.5px] h-[249px] w-[281px] overflow-y-auto px-[7px] pt-[10px] pb-[7px]" onScroll={event=>{const el=event.currentTarget;if(el.scrollHeight-el.scrollTop-el.clientHeight<40)loadMore();}}><ItemGrid items={visible} loading={loading} error={storageError} onSelect={setSelected} onFavorite={item=>{if (!canEdit()) return; void toggleFavorite(item).catch(()=>{});}} mobile /></div>
         {selected && <RecordEditor key={selected.id} item={selected} canEdit={canEdit} onSave={updateRecord} onClose={()=>setSelected(null)} mobile />}
       </section>
     </>}
   </main></ZoomViewport>;
+}
+
+function OwnedSummary({ items, loading, error, mobile = false }: { items: ArchiveItem[]; loading: boolean; error: string; mobile?: boolean }) {
+  const total = items.filter(item => item.owned).reduce((sum, item) => {
+    const amount = Number(item.price);
+    return sum + (Number.isFinite(amount) && amount >= 0 ? Math.round(amount * 100) : 0);
+  }, 0) / 100;
+  return <div className={`candy-owned-summary${mobile ? ' candy-owned-summary--mobile' : ''}`} aria-label="已拥有商品金额统计">
+    <span title="仅汇总当前筛选下已加载商品的购入总价值，不重复乘以数量">购入总价 <strong>{loading || error ? '—' : `¥ ${total.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`}</strong><small>（已加载商品）</small></span>
+    <span title="待后端提供官方售价字段">官方售价 <strong>—</strong></span>
+  </div>;
 }
 
 interface ItemGridProps { error?: string; loading?: boolean; items: ArchiveItem[]; onSelect: (item: ArchiveItem)=>void; mobile?: boolean; onFavorite: (item: ArchiveItem)=>void; }
@@ -126,11 +139,11 @@ function RecordEditor({item,mobile,onSave,canEdit}:RecordEditorProps){
   const owned = ownedOverride ?? item.owned;
   const [error,setError]=useState('');
   if (!mobile) return <aside onClickCapture={guardClick} onFocusCapture={guardFocus} className="absolute left-[934.429px] top-[165.206px] h-[887.194px] w-[520.345px]">
-    <DetailArtwork category={item.category} size={item.size} material={item.material} onPriceChange={setPrice} name={item.name} imageUrl={item.imageUrl} series={item.series} quantity={quantity} price={price} owned={owned} onOwned={setOwned} onQuantity={setQuantity} onSave={()=>{if(!Number.isSafeInteger(quantity)||quantity<0||!/^\d+(\.\d{1,2})?$/.test(price)){setError('请填写非负整数数量和有效金额');return;}void onSave({...item,quantity,price,owned}).then(()=>{setOwned(null);setError('');}).catch(reason=>setError(reason instanceof Error?reason.message:'保存失败'));}} />
+    <DetailArtwork category={item.category} size={item.size} officialPrice={item.officialPrice} onPriceChange={setPrice} name={item.name} imageUrl={item.imageUrl} series={item.series} quantity={quantity} price={price} owned={owned} onOwned={setOwned} onQuantity={setQuantity} onSave={()=>{if(!Number.isSafeInteger(quantity)||quantity<0||!/^\d+(\.\d{1,2})?$/.test(price)){setError('请填写非负整数数量和有效金额');return;}void onSave({...item,quantity,price,owned}).then(()=>{setOwned(null);setError('');}).catch(reason=>setError(reason instanceof Error?reason.message:'保存失败'));}} />
     {error && <p role="status" className="absolute bottom-[35px] left-[60px] text-[#161811]">{error}</p>}
   </aside>;
   return <aside onClickCapture={guardClick} onFocusCapture={guardFocus} className="absolute left-[319.525px] top-[85.5px] h-[269px] w-[179px] overflow-hidden">
-    <MobileDetailArtwork category={item.category} size={item.size} material={item.material} name={item.name} imageUrl={item.imageUrl} series={item.series} quantity={quantity} price={price} owned={owned} onOwned={setOwned} onQuantity={setQuantity} onPriceChange={setPrice} onSave={()=>{if(!/^\d+(\.\d{1,2})?$/.test(price)){setError('请填写有效金额');return;}void onSave({...item,quantity,price,owned}).then(()=>{setOwned(null);setError('');}).catch(reason=>setError(reason instanceof Error?reason.message:'保存失败'));}} />
+    <MobileDetailArtwork category={item.category} size={item.size} officialPrice={item.officialPrice} name={item.name} imageUrl={item.imageUrl} series={item.series} quantity={quantity} price={price} owned={owned} onOwned={setOwned} onQuantity={setQuantity} onPriceChange={setPrice} onSave={()=>{if(!/^\d+(\.\d{1,2})?$/.test(price)){setError('请填写有效金额');return;}void onSave({...item,quantity,price,owned}).then(()=>{setOwned(null);setError('');}).catch(reason=>setError(reason instanceof Error?reason.message:'保存失败'));}} />
     {error && <p role="status" className="absolute bottom-0 bg-[#f2e5cc] text-[8px] text-[#161811]">{error}</p>}
     {/* save input {id:item.id,owned,quantity,price}; output {record,updatedAt}; host integration required */}
   </aside>;

@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import AnnouncementBar from "../features/home/components/AnnouncementBar";
 import AnnouncementPopup from "../features/home/components/AnnouncementPopup";
@@ -8,7 +7,6 @@ import { useRecordAnnouncementRead } from "../features/home/hooks/useRecordAnnou
 import type { Announcement } from "../features/home/types";
 import { getAccessToken } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
-import { isAdminUser } from "../auth/adminGrant";
 import { useHomeAnnouncements } from "../features/home/hooks/useHomeAnnouncements";
 import { useAnnouncementPopupStatus } from "../features/home/hooks/useAnnouncementPopupStatus";
 import { announcementSeenKey, announcementVersion, latestPopupAnnouncement, readAnnouncementVersions } from "../features/home/announcementVersions";
@@ -34,8 +32,7 @@ function HomePage() {
   const mismatchRef = useRef<string | null>(null);
   const confirmingRef = useRef(false);
   const readAnnouncementMutation = useRecordAnnouncementRead();
-  const { user, initializing, isAuthenticated, adminGrant } = useAuth();
-  const canOpenAdmin = !initializing && isAuthenticated && isAdminUser(user) && adminGrant?.isCurrent();
+  const { user, initializing, isAuthenticated } = useAuth();
   const scope = isAuthenticated ? String(typeof user === "object" && user ? user.user_id ?? user.uid ?? user.username ?? "member" : user ?? "member") : "guest";
   const storedVersions = useMemo(() => readAnnouncementVersions(scope), [scope]);
   const [seen, setSeen] = useState<{ scope: string; versions: Record<string, string> }>({ scope, versions: storedVersions });
@@ -121,11 +118,6 @@ function HomePage() {
           <AnnouncementBar onOpenAnnouncement={setDetailAnnouncement} />
         </div>
         <HomeMap mobile={mobile} />
-        {canOpenAdmin && (
-          <Link className="absolute left-4 top-4 z-10 rounded border border-[#344f7d] bg-white px-3 py-2 text-xl text-[#344f7d] hover:bg-[#edf2f8] focus-visible:outline-2 focus-visible:outline-offset-2" to="/admin">
-            管理后台
-          </Link>
-        )}
       </div>
       {visibleAnnouncement ? (
         <AnnouncementPopup

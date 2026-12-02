@@ -16,8 +16,10 @@ export default function Component() {
 export function WishbookEntranceLabel() {
   return (
       <button type="button" aria-label="打开心意征集簿" className="school-vote-entrance-label absolute contents cursor-pointer left-[821px] top-[724px]" data-node-id="8564:6466" data-name="心意征集簿 字牌">
+        <img className="school-vote-entry-board" src={img111021} alt="" aria-hidden="true" />
         <div className="school-vote-wordmark">
           <div className="school-vote-wordmark__origin">
+
           <div className="absolute h-[19px] left-[830px] top-[780px] w-[128px]" data-node-id="8564:6467">
             <img alt="" className="absolute block inset-0 max-w-none h-full w-full" src={imgFrame13} />
           </div>

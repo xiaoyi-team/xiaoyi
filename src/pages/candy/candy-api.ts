@@ -19,6 +19,8 @@ export interface CandyGoods {
   is_collect: boolean;
   count: number;
   total_value: number;
+  /** 官方单价，与用户记录的购入总价值 total_value 分开。 */
+  price?: number;
 }
 export interface CandyPage {
   list: CandyGoods[];

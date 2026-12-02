@@ -18,8 +18,8 @@ export default function Component({ selectedCategory }: { selectedCategory: stri
               </div>
             </div>
           </div>
-          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[5.19px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[23.93px]" data-node-id="I7020:3155;4163:816">
-            <p className="leading-[7.791px]">徽章</p>
+          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[10px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[23.93px]" data-node-id="I7020:3155;4163:816">
+            <p className="leading-[15px]">徽章</p>
           </div>
         </button>
         <button type="button" aria-pressed={selectedCategory === "纸片"} className="bg-[#292924] [align-content:stretch] flex gap-[4.558px] h-[26.209px] items-center justify-center relative rounded-[6.267px] shrink-0 w-[63.812px]" data-node-id="7020:3156" data-name="分类 / 纸片">
@@ -30,8 +30,8 @@ export default function Component({ selectedCategory }: { selectedCategory: stri
               </div>
             </div>
           </div>
-          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[5.19px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[23.93px]" data-node-id="I7020:3156;4163:822">
-            <p className="leading-[7.791px]">纸片</p>
+          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[10px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[23.93px]" data-node-id="I7020:3156;4163:822">
+            <p className="leading-[15px]">纸片</p>
           </div>
         </button>
         <button type="button" aria-pressed={selectedCategory === "礼盒"} className="bg-[#292924] [align-content:stretch] flex gap-[4.558px] h-[26.209px] items-center justify-center relative rounded-[6.267px] shrink-0 w-[63.812px]" data-node-id="7020:3157" data-name="分类 / 礼盒">
@@ -42,8 +42,8 @@ export default function Component({ selectedCategory }: { selectedCategory: stri
               </div>
             </div>
           </div>
-          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[5.19px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[23.93px]" data-node-id="I7020:3157;4163:827">
-            <p className="leading-[7.791px]">礼盒</p>
+          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[10px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[23.93px]" data-node-id="I7020:3157;4163:827">
+            <p className="leading-[15px]">礼盒</p>
           </div>
         </button>
         <button type="button" aria-pressed={selectedCategory === "亚克力"} className="bg-[#292924] [align-content:stretch] flex gap-[4.558px] h-[26.209px] items-center justify-center relative rounded-[6.267px] shrink-0 w-[68.94px]" data-node-id="7020:3158" data-name="分类 / 亚克力">
@@ -54,8 +54,8 @@ export default function Component({ selectedCategory }: { selectedCategory: stri
               </div>
             </div>
           </div>
-          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[5.19px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[35.325px]" data-node-id="I7020:3158;4163:832">
-            <p className="leading-[7.791px]">亚克力</p>
+          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[10px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[35.325px]" data-node-id="I7020:3158;4163:832">
+            <p className="leading-[15px]">亚克力</p>
           </div>
         </button>
         <button type="button" aria-pressed={selectedCategory === "挂件"} className="bg-[#292924] [align-content:stretch] flex gap-[4.558px] h-[26.209px] items-center justify-center relative rounded-[6.267px] shrink-0 w-[62.673px]" data-node-id="7020:3159" data-name="分类 / 挂件">
@@ -66,8 +66,8 @@ export default function Component({ selectedCategory }: { selectedCategory: stri
               </div>
             </div>
           </div>
-          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[5.19px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[23.93px]" data-node-id="I7020:3159;4163:837">
-            <p className="leading-[7.791px]">挂件</p>
+          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[10px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[23.93px]" data-node-id="I7020:3159;4163:837">
+            <p className="leading-[15px]">挂件</p>
           </div>
         </button>
         <button type="button" aria-pressed={selectedCategory === "摆件"} className="bg-[#292924] [align-content:stretch] flex gap-[4.558px] h-[26.209px] items-center justify-center relative rounded-[6.267px] shrink-0 w-[62.673px]" data-node-id="7020:3160" data-name="分类 / 摆件">
@@ -78,8 +78,8 @@ export default function Component({ selectedCategory }: { selectedCategory: stri
               </div>
             </div>
           </div>
-          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[5.19px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[23.93px]" data-node-id="I7020:3160;4163:843">
-            <p className="leading-[7.791px]">摆件</p>
+          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[10px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[23.93px]" data-node-id="I7020:3160;4163:843">
+            <p className="leading-[15px]">摆件</p>
           </div>
         </button>
         <button type="button" aria-pressed={selectedCategory === "其他"} className="bg-[#292924] [align-content:stretch] flex gap-[4.558px] h-[26.209px] items-center justify-center relative rounded-[6.267px] shrink-0 w-[63.242px]" data-node-id="7020:3161" data-name="分类 / 其他">
@@ -90,8 +90,8 @@ export default function Component({ selectedCategory }: { selectedCategory: stri
               </div>
             </div>
           </div>
-          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[5.19px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[23.93px]" data-node-id="I7020:3161;4163:850">
-            <p className="leading-[7.791px]">其他</p>
+          <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[15.383px] justify-center leading-[0] relative shrink-0 text-[10px] text-[color:var(--archive-cream,#fff4dc)] text-left w-[23.93px]" data-node-id="I7020:3161;4163:850">
+            <p className="leading-[15px]">其他</p>
           </div>
         </button>
       </div>

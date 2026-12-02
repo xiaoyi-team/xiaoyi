@@ -1,7 +1,6 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { lazy, Suspense } from "react";
 
-import { AdminEntry } from "../features/admin/AdminEntry";
 import HomePage from "../pages/HomePage";
 import LoginPage from "../pages/Login";
 import WishBoxPage from "../pages/WishBoxPage";
@@ -26,13 +25,7 @@ function TeamHomePage() {
 const router = createBrowserRouter([
   {
     path: "/admin/*",
-    element: <AdminEntry />,
-    errorElement: (
-      <main className="p-6">
-        <h1 className="text-xl font-semibold">无法加载管理后台</h1>
-        <a className="mt-4 inline-block underline" href="/admin">重新打开后台</a>
-      </main>
-    ),
+    element: <Navigate to="/home" replace />,
   },
   {
     path: "/",

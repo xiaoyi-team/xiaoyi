@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400..900&display=swap");
+@import "./fonts/noto-serif-sc.css";
 
 /* =====================================================
    维修区讯号
@@ -179,10 +179,10 @@
 }
 
 .pit-brand h1 {
-  font-size: 57px;
+  font-size: 53px;
   line-height: 1.05;
   letter-spacing: -2.5px;
-  font-weight: 900;
+  font-weight: 700;
   color: #fff;
   margin: 0;
   white-space: nowrap;
@@ -252,6 +252,25 @@
   font-size: 34px;
   line-height: 25px;
   font-weight: 300;
+}
+
+.pit-system > span:first-child { white-space: nowrap; }
+
+/* Figma detail header: x=1726, y=122, 155×41 on the 1920px canvas. */
+.pit-stage:not(.pit-stage--mobile) .pit-header--detail .pit-system {
+  left: 1430.24px;
+  right: auto;
+  top: 101.09px;
+  width: 128.44px;
+  height: 33.97px;
+  font-size: 11.60px;
+  line-height: 16.57px;
+}
+.pit-stage:not(.pit-stage--mobile) .pit-header--detail .pit-system-chevrons {
+  width: 33.15px;
+  height: 33.15px;
+  flex: 0 0 33.15px;
+  line-height: 33.15px;
 }
 
 /* ================= 搜索框 ================= */
@@ -694,7 +713,7 @@
   height: 350px;
   object-fit: contain;
   z-index: 2;
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.65));
+  filter: drop-shadow(-18px -9px 21px rgba(255, 255, 255, .38));
 }
 
 
@@ -711,7 +730,7 @@
 /* ================= 详情页左侧列表 ================= */
 
 .pit-table--collapsed {
-  left: 20px;
+  left: 45px;
   top: 203px;
   width: 275px;
   height: 630px;
@@ -791,7 +810,7 @@
   width: 1230px;
   height: 630px;
   overflow: hidden;
-  background: rgba(4, 5, 7, .80);
+  background: rgba(4, 5, 7, .24);
   color: #f7f7f8;
   border: 1px solid rgba(177, 179, 181, .62);
   border-top-color: #f11e3e;
@@ -804,22 +823,20 @@
   flex: 0 0 176px;
   position: relative;
   overflow: hidden;
-  background: rgba(0, 0, 0, .48);
+  background: rgba(0, 0, 0, .12);
   border-bottom:
     2px solid rgba(174, 175, 177, .55);
 }
 
 .pit-detail-top-watermark {
   position: absolute;
-  width: 610px;
-  height: 280px;
-  left: 485px;
-  top: -43px;
-  object-fit: contain;
-  opacity: .15;
-  filter:
-    grayscale(1)
-    brightness(1.8);
+  width: 651.32px;
+  height: 667.89px;
+  left: 522.05px;
+  top: -273.45px;
+  object-fit: cover;
+  opacity: .16;
+  filter: none;
   pointer-events: none;
 }
 
@@ -836,16 +853,13 @@
 
 .pit-detail-top-emblem {
   position: absolute;
-  width: 208px;
-  height: 179px;
-  left: 946px;
-  top: -8px;
-  object-fit: contain;
-  opacity: .93;
-  filter:
-    grayscale(1)
-    brightness(2.6)
-    contrast(1.7);
+  width: 200.54px;
+  height: 205.50px;
+  left: 910.68px;
+  top: -18.23px;
+  object-fit: cover;
+  opacity: .87;
+  filter: none;
   pointer-events: none;
 }
 
@@ -902,7 +916,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  background: rgba(0, 0, 0, .37);
+  background: transparent;
   scrollbar-color: #515155 #111;
   scrollbar-width: thin;
 }
@@ -1022,7 +1036,7 @@
 }
 
 .pit-detail-block--address {
-  margin-top: auto;
+  margin-top: 18px;
   display: flex;
   align-items: center;
   min-height: 42px;
@@ -1149,25 +1163,26 @@
 
 .pit-detail-bullet {
   position: absolute;
-  left: 1290px;
-  top: 512px;
-  width: 282px;
-  height: 270px;
-  object-fit: contain;
-  opacity: .82;
-  filter: brightness(1.1);
+  left: 1256.23px;
+  top: 511.26px;
+  width: 325.07px;
+  height: 270.89px;
+  overflow: hidden;
+  opacity: .49;
+  filter: none;
 }
+.pit-detail-bullet > img { position: absolute; width: 100%; max-width: none; height: 213.33%; left: 0; top: -59%; }
 
 .pit-detail-helmet {
   position: absolute;
-  left: 1317px;
-  top: 655px;
-  width: 285px;
-  height: 245px;
-  object-fit: contain;
+  left: 1264.52px;
+  top: 646.34px;
+  width: 355.49px;
+  height: 237px;
+  object-fit: cover;
   filter:
     drop-shadow(
-      0 10px 15px rgba(0, 0, 0, .65)
+      -18px -9px 21px rgba(255, 255, 255, .38)
     );
 }
 
@@ -1304,16 +1319,15 @@
 
 .pit-detail {
   opacity: 0;
-  transform: translateX(18px);
+  transform: none;
   pointer-events: none;
   transition:
-    opacity 340ms ease,
-    transform 480ms cubic-bezier(.22, 1, .36, 1);
+    opacity 340ms ease;
 }
 
 .pit-detail--visible {
   opacity: 1;
-  transform: translateX(0);
+  transform: none;
   pointer-events: auto;
 }
 
@@ -1625,16 +1639,19 @@
 }
 .pit-stage--mobile .pit-detail-top {
   height: 86px; flex-basis: 86px;
+  background: rgba(0, 0, 0, .52);
   border-bottom: 1px solid rgba(174, 175, 177, .55);
 }
 .pit-stage--mobile .pit-detail-top-watermark {
-  left: 200px; top: -130px; width: 300px; height: 307px;
+  left: 199px; top: -131px; width: 300px; height: 307px;
+  object-fit: cover; opacity: .10; filter: none;
 }
 .pit-stage--mobile .pit-detail-top-signature {
   left: 150px; top: 10px; width: 105px; height: 60px;
 }
 .pit-stage--mobile .pit-detail-top-emblem {
-  left: 421px; top: 1px; width: 82px; height: 84px;
+  left: 420px; top: 0; width: 82px; height: 84px;
+  object-fit: cover; opacity: .87; filter: none;
 }
 .pit-stage--mobile .pit-detail-kicker {
   left: 12px; top: 0; font-size: 9.5px; font-style: normal;
@@ -1699,12 +1716,21 @@
 }
 .pit-stage--mobile .pit-detail-progress-status .pit-status-dot { display: none; }
 .pit-stage--mobile .pit-detail-bullet {
-  left: 545px; top: 259px; width: 91px; height: 76px;
+  left: 545.5px; top: 259.19px; width: 90.72px; height: 75.6px;
   filter: none; opacity: .49;
 }
 .pit-stage--mobile .pit-detail-helmet {
-  left: 548px; top: 297px; width: 99px; height: 66px;
-  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .65));
+  left: 547.81px; top: 296.85px; width: 99.19px; height: 66.15px;
+  object-fit: cover;
+  filter: drop-shadow(-5px -3px 6px rgba(255, 255, 255, .38));
+}
+.pit-stage--mobile .pit-header--detail .pit-system {
+  left: 498px; right: auto; top: 36px; width: 149px; height: 28px;
+  font-size: 9.5px; line-height: 14px;
+}
+.pit-stage--mobile .pit-header--detail .pit-system-chevrons {
+  position: absolute; left: 133px; top: 6px;
+  width: 16px; height: 16px; font-size: 22px; line-height: 16px;
 }
 
 /* 375×667 / 竖屏重排。仅复用 Figma 原有元素及交互。 */
@@ -1920,5 +1946,10 @@
 .pit-sign__origin { position: absolute; }
 .pit-sign__origin--desktop { left: -259.78px; top: -465px; }
 .pit-sign__origin--mobile { left: -88.73px; top: -155px; }
+.pit-splash-entry, .pit-entrance-back { touch-action: manipulation; }
+.pit-entrance-artboard:has(.pit-splash-entry:active) .pit-sign,
+.pit-entrance-artboard:has(.pit-splash-entry:focus-visible) .pit-sign { transform: scale(1.06); }
+.pit-entrance-back[data-return-feedback]:not(:disabled):active,
+.pit-entrance-back[data-return-feedback]:not(:disabled):focus-visible { scale: 1.06; }
 @media (hover: hover) and (pointer: fine) { .pit-entrance-artboard:has(.pit-splash-entry:hover) .pit-sign { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .pit-sign { transition: none; } }

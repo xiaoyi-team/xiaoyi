@@ -4,6 +4,47 @@
   background: #050d0f;
 }
 .garage-candy button { cursor: pointer; }
+.candy-archive-panel {
+  animation: candy-archive-enter 480ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes candy-archive-enter {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .candy-archive-panel { animation: none; }
+}
+.candy-owned-summary {
+  position: absolute;
+  left: 120px;
+  top: 203px;
+  width: 812px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding: 0 18px;
+  border: 1px solid #d2b991;
+  border-radius: 5px;
+  background: #f6ead5;
+  color: #51452e;
+  font-size: 16px;
+}
+.candy-owned-summary > span { flex: 1; white-space: nowrap; }
+.candy-owned-summary strong { margin-left: 12px; color: #161811; font-weight: 600; }
+.candy-owned-summary small { margin-left: 6px; font-size: 11px; }
+.candy-owned-summary--mobile {
+  left: 44.525px;
+  top: 91px;
+  width: 267px;
+  height: 21px;
+  gap: 8px;
+  padding: 0 5px;
+  border-radius: 2px;
+  font-size: 7px;
+}
+.candy-owned-summary--mobile strong { margin-left: 4px; }
+.candy-owned-summary--mobile small { margin-left: 2px; font-size: 5px; }
 .candy-entrance-visual {
   position: absolute;
   pointer-events: none;
@@ -11,6 +52,11 @@
   transition: transform 180ms ease-out 0ms;
 }
 .candy-entrance-wordmark { position: absolute; pointer-events: none; }
+.candy-entrance-trigger { touch-action: manipulation; }
+.candy-entrance-scene:has(.candy-entrance-trigger:active) .candy-entrance-visual,
+.candy-entrance-scene:has(.candy-entrance-trigger:focus-visible) .candy-entrance-visual {
+  transform: scale(1.06);
+}
 @media (hover: hover) and (pointer: fine) {
   .candy-entrance-scene:has(.candy-entrance-trigger:hover) .candy-entrance-visual {
     transform: scale(1.06);
