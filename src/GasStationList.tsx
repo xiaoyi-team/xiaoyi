@@ -17,6 +17,7 @@ interface BackendRecordItem {
   id: number;
   category_id: number;
   title: string;
+  short_title: string;
   category_name: string;
   summary?: string | null;
   content: string | null;
@@ -191,7 +192,7 @@ function backendToFrontend(
 
   return {
     id: backendItem.id,
-    shortTitle: backendItem.title.replace(/^(?:萧逸|萧与逸)/, '').replace(/(?:具体)?维权(?:内容)?$/, '').trim() || backendItem.title,
+    shortTitle: backendItem.short_title,
     title: backendItem.title,
     subDesc: backendItem.summary ?? '',
     categoryId: backendItem.category_id,
@@ -646,9 +647,7 @@ const GasStationPage: React.FC = () => {
 
         <span className="pit-record-main">
           <span className="pit-record-title">
-            {collapsed
-              ? item.shortTitle
-              : item.title}
+            {collapsed ? item.shortTitle : item.title}
           </span>
 
           {!collapsed && (
