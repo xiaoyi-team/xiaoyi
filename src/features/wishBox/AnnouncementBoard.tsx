@@ -64,7 +64,7 @@ function AnnouncementBoard({ data, interactive = false, statusContent }: Announc
       <div ref={blocksRef} className="notice-blocks" role={statusContent ? "alert" : undefined}
         style={statusContent ? { alignItems: "center", gap: "0.75rem", textAlign: "center" } : undefined}
       >{statusContent ?? content?.blocks.map(block => <section key={block.id} className="notice-block" data-variant={block.variant}>
-        <h2>{interactive ? <span className="notice-block-title"><img src={titleStar} alt="" aria-hidden="true" /><span className="notice-title-spaces" aria-hidden="true">{"  "}</span>{block.title}</span> : block.title}</h2><p style={{
+        <h2>{interactive ? <span className="notice-block-title"><img src={titleStar} alt="" aria-hidden="true" /><span className="notice-title-spaces" aria-hidden="true">{"  "}</span><span className="notice-title-text">{block.title}</span></span> : block.title}</h2><p style={{
           ...noticeFontSizeStyle(block.fontSize),
           ...(block.fontColor === null ? {} : { color: block.fontColor }),
           ...(block.fontWeight === null ? {} : { fontWeight: block.fontWeight }),
