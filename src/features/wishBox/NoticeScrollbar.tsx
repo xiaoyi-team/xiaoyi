@@ -38,7 +38,7 @@ export default function NoticeScrollbar({ scrollRef, contentRef, interactive }: 
       const maxScroll = Math.max(contentHeight - visibleHeight, 0);
       const overflowing = maxScroll > 0 && visibleHeight > 0 && contentHeight > 0
         && Number.isFinite(trackHeight) && trackHeight > 0;
-      visual.style.visibility = overflowing ? "visible" : "hidden";
+      visual.style.visibility = interactive || overflowing ? "visible" : "hidden";
       if (!overflowing) {
         thumb.style.height = "0px";
         thumb.style.transform = "translateY(0px)";

@@ -21,6 +21,7 @@ import { blockMissingField, effectiveNoticeBlocks, makeNotice, matchesNotice, ma
 import { ActivityImages, type DraftPhoto } from "../ActivityImages";
 import { isUncertainWrite, writeActivity } from "../activityWriteService";
 import { useActivityDetail } from "../useActivityDetail";
+import { NOTICE_TITLE_MAX_CHARACTERS, noticeTitleLength } from "../../../../wishBox/noticeTitleRule";
 
 const WRITE_TIMEOUT_MS = 30_000;
 const READBACK_TIMEOUT_MS = 15_000;
@@ -158,6 +159,10 @@ function ActivityForm({ detail, recordId }: { detail?: ActivityDetail; recordId?
         control?.focus({ preventScroll: true });
       });
       return;
+    }
+    if (submitBlocks) {
+      const tooLong = effectiveBlocks.findIndex(block => noticeTitleLength(block.title ?? "") > NOTICE_TITLE_MAX_CHARACTERS);
+      if (tooLong >= 0) { setNoticeOpen(true); setNoticeError(`子块标题不能超过 ${NOTICE_TITLE_MAX_CHARACTERS} 个字符，请修改后再保存。`); return; }
     }
     if (coverValidation) {
       requestAnimationFrame(() => {
@@ -327,7 +332,7 @@ function ActivityForm({ detail, recordId }: { detail?: ActivityDetail; recordId?
             <span><span id="notice-heading" className="block text-lg font-semibold text-[#263652]">公告板管理</span><span className="mt-1 block text-sm text-[#536781]">配置公告布局与子块</span></span>
             <span className="flex flex-wrap items-center gap-2 text-sm"><span className={`rounded-full px-3 py-1 ${notice.enabled ? "bg-[#E9F0FA] text-[#385783]" : "bg-[#eef1f5] text-[#64748b]"}`}>{notice.enabled ? "配置完成" : "未完成"}</span><span aria-hidden="true">{noticeOpen ? "⌃" : "⌄"}</span></span>
           </button>
-          <div id="notice-panel" hidden={!noticeOpen} className="space-y-3 p-4 sm:p-6"><ActivityNotice validateBlocks={validateBlocks} value={notice} onChange={setNotice} disabled={saving || !!outcome} historicalLayoutInvalid={!!detail && detail.notice_layout_config !== null && !validLayout(detail.notice_layout_config)} />{noticeError && <p role="alert" className="text-sm text-red-600">{noticeError}</p>}</div>
+          <div id="notice-panel" hidden={!noticeOpen} className="space-y-3 p-4 sm:p-6"><ActivityNotice validateBlocks={validateBlocks} value={notice} onChange={next => { setNotice(next); if (effectiveNoticeBlocks(next.blocks).every(block => noticeTitleLength(block.title ?? "") <= NOTICE_TITLE_MAX_CHARACTERS)) setNoticeError(error => error === `子块标题不能超过 ${NOTICE_TITLE_MAX_CHARACTERS} 个字符，请修改后再保存。` ? "" : error); }} disabled={saving || !!outcome} historicalLayoutInvalid={!!detail && detail.notice_layout_config !== null && !validLayout(detail.notice_layout_config)} />{noticeError && <p role="alert" className="text-sm text-red-600">{noticeError}</p>}</div>
         </section>
         <section aria-labelledby="timeline-heading" className="overflow-hidden rounded-xl border border-[#cbd8e8] bg-white">
           <button type="button" aria-expanded={timelineOpen} aria-controls="timeline-panel" onClick={() => setTimelineOpen(open => !open)} className="flex w-full flex-wrap items-center justify-between gap-3 bg-[#f2f6fc] px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4168a1] sm:px-6">

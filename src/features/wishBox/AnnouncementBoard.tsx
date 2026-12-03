@@ -46,6 +46,10 @@ function AnnouncementBoard({ data, interactive = false, statusContent }: Announc
     <img className="notice-decoration" src={decoration} alt="" aria-hidden="true" />
     <div className="notice-border notice-border-outer" aria-hidden="true" />
     <div className="notice-border notice-border-inner" aria-hidden="true" />
+    {interactive && <div className="notice-column-divider" aria-hidden="true">
+      <svg className="notice-divider-pc" viewBox="0 0 8 609" preserveAspectRatio="none"><path d="M3.55908 7.11804V601.118" fill="none" stroke="#BA8B4D"/><path d="M3.55908 1.11804L6.55908 7.11804L3.55908 13.118L0.559082 7.11804L3.55908 1.11804ZM3.55908 595.118L6.55908 601.118L3.55908 607.118L0.559082 601.118L3.55908 595.118Z" fill="#BA8B4D" stroke="#BA8B4D"/></svg>
+      <svg className="notice-divider-touch" viewBox="0 0 3 205" preserveAspectRatio="none"><path d="M1.38379 2.4082V202.388" fill="none" stroke="#BA8B4D" strokeWidth="0.386875"/><path d="M1.38377 0.388184L2.54439 2.40818L1.38377 4.42818L0.223145 2.40818L1.38377 0.388184ZM1.38377 200.368L2.54439 202.388L1.38377 204.408L0.223145 202.388L1.38377 200.368Z" fill="#BA8B4D" stroke="#BA8B4D" strokeWidth="0.386875"/></svg>
+    </div>}
     <header className="notice-header">
       {interactive && <img className="notice-header-ornament" src={headerDecoration} alt="" aria-hidden="true" />}
       <h1>活动公告</h1>
