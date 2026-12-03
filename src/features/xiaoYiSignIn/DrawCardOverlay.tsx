@@ -6,7 +6,6 @@ import cardPaper from "../../assets/xiao-yi-sign-in/draw-card-paper.png";
 import starTopLeft from "../../assets/xiao-yi-sign-in/draw-card-star-top-left.svg";
 import starTopRight from "../../assets/xiao-yi-sign-in/draw-card-star-top-right.svg";
 import starBottomLeft from "../../assets/xiao-yi-sign-in/draw-card-star-bottom-left.svg";
-import divider from "../../assets/xiao-yi-sign-in/draw-card-divider.svg";
 import starUpperDivider from "../../assets/xiao-yi-sign-in/draw-card-star-upper-divider.svg";
 import starLowerDivider from "../../assets/xiao-yi-sign-in/draw-card-star-lower-divider.svg";
 import "./draw-card.css";
@@ -31,8 +30,8 @@ const decorations = [
   { name: "top-left", src: starTopLeft },
   { name: "top-right", src: starTopRight },
   { name: "bottom-left", src: starBottomLeft },
-  { name: "upper-line", src: divider },
-  { name: "lower-line", src: divider },
+  { name: "upper-line", src: null },
+  { name: "lower-line", src: null },
   { name: "upper-star", src: starUpperDivider },
   { name: "lower-star", src: starLowerDivider },
 ];
@@ -111,7 +110,11 @@ function DrawCardScene({ result, scale, onCollect }: DrawCardSceneProps) {
               <div className="draw-card-scene__inner-border" aria-hidden="true" />
               {decorations.map(({ name, src }) => (
                 <span key={name} className={`draw-card-scene__decoration draw-card-scene__decoration--${name}`} aria-hidden="true">
-                  <img src={src} alt="" draggable={false} />
+                  {src ? <img src={src} alt="" draggable={false} /> : (
+                    <svg viewBox="0 -1.705 247.8 4" preserveAspectRatio="none">
+                      <path d="M0 0.295H247.8" stroke="#B78336" strokeWidth="0.59" fill="none" />
+                    </svg>
+                  )}
                 </span>
               ))}
               <h3 className="draw-card-scene__title">今日寄语</h3>

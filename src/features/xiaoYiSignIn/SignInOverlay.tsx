@@ -17,6 +17,8 @@ type SignInOverlayProps = {
   awardClaim?: SignInAwardClaim;
   onOpenAward?: (awardId: number) => void;
   open: boolean;
+  pointerOpened?: boolean;
+  onKeyboardNavigation?: () => void;
   onClose: () => void;
   children?: ReactNode;
   statView: SignInStatView;
@@ -61,7 +63,7 @@ function readSignInBoardScale() {
   return Math.min(1, viewportWidth / BOARD_WIDTH, viewportHeight / BOARD_HEIGHT);
 }
 
-function SignInOverlay({ rewardAnchorRef, sceneRef, touchSceneScale, open, onClose, children, statView, awardListView, awardClaim, onOpenAward, quoteView, quoteResult, calendar, signIn, drawResult, onDismissDraw }: SignInOverlayProps) {
+function SignInOverlay({ rewardAnchorRef, sceneRef, touchSceneScale, open, pointerOpened, onKeyboardNavigation, onClose, children, statView, awardListView, awardClaim, onOpenAward, quoteView, quoteResult, calendar, signIn, drawResult, onDismissDraw }: SignInOverlayProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const backdropPressRef = useRef(false);
@@ -134,6 +136,10 @@ function SignInOverlay({ rewardAnchorRef, sceneRef, touchSceneScale, open, onClo
     <dialog
       ref={dialogRef}
       className="xiao-yi-sign-in-dialog"
+      data-pointer-opened={pointerOpened || undefined}
+      onKeyDownCapture={(event) => {
+        if (event.key === "Tab") onKeyboardNavigation?.();
+      }}
       data-pc-fit={boardScale !== null ? true : undefined}
       data-mobile={boardScale === null ? true : undefined}
       data-scene={sceneRef || touchScale !== null ? true : undefined}

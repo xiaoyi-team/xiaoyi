@@ -235,8 +235,12 @@
 .draw-card-scene__decoration--top-left { left: 10.03px; top: 11.8px; }
 .draw-card-scene__decoration--top-right { left: 305.62px; top: 11.8px; }
 .draw-card-scene__decoration--bottom-left { left: 10.03px; top: 482.97px; }
-.draw-card-scene__decoration--upper-line { left: 47.2px; top: 141.6px; }
-.draw-card-scene__decoration--lower-line { left: 47.2px; top: 219.48px; }
+.draw-card-scene__decoration--upper-line { left: 47.2px; top: 141.895px; }
+.draw-card-scene__decoration--lower-line { left: 47.2px; top: 219.775px; }
+.draw-card-scene__decoration--upper-line,
+.draw-card-scene__decoration--lower-line { width: 247.8px; height: 0.59px; }
+.draw-card-scene__decoration--upper-line svg,
+.draw-card-scene__decoration--lower-line svg { position: absolute; top: -1.705px; display: block; width: 247.8px; height: 4px; }
 .draw-card-scene__decoration--upper-star { left: 164.02px; top: 131.57px; }
 .draw-card-scene__decoration--lower-star { left: 164.02px; top: 209.45px; }
 
@@ -493,8 +497,8 @@
 .draw-card-dialog[data-mobile] .draw-card-scene__decoration--top-left { left: 4.80119px; top: 5.64994px; }
 .draw-card-dialog[data-mobile] .draw-card-scene__decoration--top-right { left: 146.33188px; top: 5.64958px; }
 .draw-card-dialog[data-mobile] .draw-card-scene__decoration--bottom-left { left: 4.80362px; top: 216.94432px; }
-.draw-card-dialog[data-mobile] .draw-card-scene__decoration--upper-line { left: 22.60049px; top: 68.08076px; }
-.draw-card-dialog[data-mobile] .draw-card-scene__decoration--lower-line { left: 22.59808px; top: 105.37008px; }
+.draw-card-dialog[data-mobile] .draw-card-scene__decoration--upper-line { left: 22.60049px; top: 67.93951px; }
+.draw-card-dialog[data-mobile] .draw-card-scene__decoration--lower-line { left: 22.59808px; top: 105.22883px; }
 .draw-card-dialog[data-mobile] .draw-card-scene__decoration--upper-star { left: 78.53268px; top: 62.99605px; }
 .draw-card-dialog[data-mobile] .draw-card-scene__decoration--lower-star { left: 78.5324px; top: 100.28502px; }
 .draw-card-dialog[data-mobile] .draw-card-scene__title {

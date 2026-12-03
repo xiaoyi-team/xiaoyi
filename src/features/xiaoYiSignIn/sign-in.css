@@ -73,6 +73,10 @@
   outline-offset: 3px;
 }
 
+.xiao-yi-sign-in-dialog[data-pointer-opened] .xiao-yi-sign-in-viewport:focus-visible {
+  outline: none;
+}
+
 @media (hover: none) and (pointer: coarse) {
   .xiao-yi-sign-in-dialog[data-mobile] .xiao-yi-sign-in-viewport:focus-visible {
     outline: none;

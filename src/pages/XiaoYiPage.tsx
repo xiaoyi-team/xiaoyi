@@ -43,6 +43,7 @@ function XiaoYiPage() {
   const [sceneScale, setSceneScale] = useState(0);
   const [touchSceneScale, setTouchSceneScale] = useState(0);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [pointerOpenedSignIn, setPointerOpenedSignIn] = useState(false);
   const authSession = useMemo(() => ({ initializing, isAuthenticated, user }), [initializing, isAuthenticated, user]);
   const [openAward, setOpenAward] = useState<{ owner: typeof authSession; id: number } | null>(null);
   const selectedAward = signInOpen && openAward?.owner === authSession && awardListView.kind === "ready"
@@ -203,7 +204,7 @@ function XiaoYiPage() {
               onPointerUp={() => setSignInPressed(false)}
               onPointerCancel={() => setSignInPressed(false)}
               onPointerLeave={() => setSignInPressed(false)}
-              onClick={() => {
+              onClick={(event) => {
                 if (initializing) return;
 
                 if (!isAuthenticated) {
@@ -223,6 +224,7 @@ function XiaoYiPage() {
                 }
 
                 dispatchDate({ type: "refresh-today", date: getBeijingDate(new Date()) });
+                setPointerOpenedSignIn(event.detail > 0);
                 setSignInOpen(true);
               }}
             >
@@ -247,6 +249,8 @@ function XiaoYiPage() {
         sceneRef={sceneSlotRef}
         touchSceneScale={touchSceneScale}
         open={signInOpen}
+        pointerOpened={pointerOpenedSignIn}
+        onKeyboardNavigation={() => setPointerOpenedSignIn(false)}
         onClose={() => {
           setDrawRequest(null);
           setOpenAward(null);
