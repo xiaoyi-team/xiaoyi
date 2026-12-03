@@ -35,7 +35,7 @@ export function ImageFocusEditor({ photo, onChange, cover = false }: { photo: Ph
     <p className="text-sm text-[#536781]">拖动图片调整显示区域，也可用滑块或方向键微调。</p>
     <div onPointerDown={start} onPointerMove={move} onPointerUp={() => { drag.current = null; }}
       onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}
-      className="relative w-full touch-none select-none overflow-hidden rounded-lg bg-[#edf2f8]" style={{ aspectRatio: cover ? "322 / 151" : "69 / 43", cursor: size ? "grab" : undefined }}>
+      className="relative w-full touch-none select-none overflow-hidden rounded-lg bg-[#edf2f8]" style={{ aspectRatio: cover ? "322 / 153" : "69 / 43", cursor: size ? "grab" : undefined }}>
       {!failed && <img src={photo.img_url || photo.thumbnail_url} alt="图片显示位置预览" draggable={false}
         onLoad={event => setSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}
         onError={() => setFailed(true)} className="pointer-events-none h-full w-full object-cover" style={{ objectPosition: `${x}% ${y}%` }} />}

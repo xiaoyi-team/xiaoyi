@@ -21,7 +21,7 @@ const CARD_VISUAL_HEIGHT = 225;
 
 const TIMELINE_CARD_LAYOUTS: Record<TimelineCardVariant, TimelineCardLayout> = {
   rose: {
-    photo: { x: 14, y: 14, width: 322, height: 151 },
+    photo: { x: 14, y: 14, width: 322, height: 153 },
     frame: {
       src: roseCardFrame,
       x: 0,
@@ -31,7 +31,7 @@ const TIMELINE_CARD_LAYOUTS: Record<TimelineCardVariant, TimelineCardLayout> = {
     },
   },
   iris: {
-    photo: { x: 14, y: 14, width: 322, height: 151 },
+    photo: { x: 14, y: 12, width: 322, height: 153 },
     frame: {
       src: irisCardFrame,
       x: -11.06543,

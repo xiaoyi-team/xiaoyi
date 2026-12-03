@@ -57,7 +57,7 @@ export function ActivityImages({ title, description, photos, onChange, isCurrent
   return <section className="relative min-w-0 space-y-3 rounded-lg border border-[#dce3ed] p-4">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div><h3 className="font-medium text-[#263652]">{required && <><span className="mr-1 text-[#ff4d4f]">*</span></>}{title}{countLabel ?? `（${photos.length}张）`}</h3>
-        {(description ?? (cover ? "封面展示比例 322:151" : "按选择顺序追加，可调整顺序和显示位置。")) && <p className="mt-1 whitespace-pre-line text-xs text-[#536781]">{description ?? (cover ? "封面展示比例 322:151" : "按选择顺序追加，可调整顺序和显示位置。")}</p>}</div>
+        {(description ?? (cover ? "封面展示比例 322:153" : "按选择顺序追加，可调整顺序和显示位置。")) && <p className="mt-1 whitespace-pre-line text-xs text-[#536781]">{description ?? (cover ? "封面展示比例 322:153" : "按选择顺序追加，可调整顺序和显示位置。")}</p>}</div>
       <Button disabled={locked || (!cover && photos.length >= 6)} onClick={() => input.current?.click()}>{cover && photos.length ? "替换封面图片" : cover ? "选择封面图片" : "追加图片"}</Button>
       <input ref={input} type="file" accept="image/*" multiple={!cover} disabled={locked || (!cover && photos.length >= 6)} className="sr-only" aria-label={`选择${title}`} onChange={select} />
     </div>
@@ -69,7 +69,7 @@ export function ActivityImages({ title, description, photos, onChange, isCurrent
           {uploadingIndex === index ? "上传中" : photo.localFile ? "待上传" : "已上传"}
         </span>
       </div>
-      <div className="overflow-hidden rounded-md bg-[#edf2f8]" style={{ aspectRatio: cover ? "322 / 151" : "69 / 43" }}>
+      <div className="overflow-hidden rounded-md bg-[#edf2f8]" style={{ aspectRatio: cover ? "322 / 153" : "69 / 43" }}>
         <Image src={photo.thumbnail_url || photo.img_url} preview={{ src: photo.img_url || photo.thumbnail_url }} alt={`${title} ${index + 1}`} width="100%" height="100%"
           className="!h-full !w-full object-cover" style={{ objectPosition: `${photo.pos_x ?? 50}% ${photo.pos_y ?? 50}%` }} />
       </div>
