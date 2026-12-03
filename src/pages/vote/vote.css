@@ -15,6 +15,25 @@
 }
 .school-vote-window { position: relative; overflow: hidden; }
 .school-vote-canvas { transform-origin: top left; }
+.school-vote-canvas button[data-name^="关闭"] {
+  overflow: visible;
+  touch-action: manipulation;
+}
+.school-vote-canvas button[data-name^="关闭"]::before {
+  content: "";
+  position: absolute;
+  z-index: 50;
+  left: 50%;
+  top: 50%;
+  width: max(100%, calc(48px / var(--vote-scale, 1)));
+  height: max(100%, calc(48px / var(--vote-scale, 1)));
+  transform: translate(-50%, -50%);
+}
+.school-vote-canvas button[data-name^="关闭"] > * { pointer-events: none; }
+.school-vote-canvas button[data-name^="关闭"]:focus-visible {
+  outline: 2px solid #315f93;
+  outline-offset: 3px;
+}
 .school-vote-canvas button:focus-visible { outline: 3px solid #426ca5; outline-offset: -3px; }
 
 .school-vote-back {
@@ -162,7 +181,7 @@
   position: absolute;
   left: 815px;
   top: 735px;
-  width: 350px;
+  width: 510px;
   height: 125px;
 }
 .school-vote [data-vote-entry][data-participated="true"] [data-name="装饰 / list-button-marks"] {
@@ -206,5 +225,36 @@
 
 .school-vote-wordmark { position: absolute; left: 821px; top: 724px; width: 345px; height: 134px; transform-origin: 50% 50%; transition: transform 180ms ease-out 0ms; pointer-events: none; }
 .school-vote-wordmark__origin { position: absolute; left: -821px; top: -724px; }
+.school-vote-entry-board {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  max-width: none;
+  pointer-events: none;
+  clip-path: polygon(60.51% 76.60%, 64.88% 74.72%, 68.75% 75.97%, 65.23% 77.78%);
+  transform-origin: 64.63% 76.25%;
+  transition: transform 180ms ease-out;
+}
+.school-vote-entrance-label:active .school-vote-entry-board,
+.school-vote-entrance-label:focus-visible .school-vote-entry-board { transform: scale(1.06); }
+@media (hover: hover) and (pointer: fine) {
+  .school-vote-entrance-label:hover .school-vote-entry-board { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .school-vote-entry-board { transition: none; }
+}
+.school-vote-mobile-entrance .school-vote-entry-board {
+  left: 166.667px;
+  top: 130.952px;
+  width: 1588.095px;
+  height: 892.857px;
+}
+.school-vote-entrance-label { touch-action: manipulation; }
+.school-vote-entrance-label:active .school-vote-wordmark,
+.school-vote-entrance-label:focus-visible .school-vote-wordmark { transform: scale(1.06); }
+.school-vote .school-vote-back[data-return-feedback]:active,
+.school-vote .school-vote-back[data-return-feedback]:focus-visible { scale: 1.06; }
 @media (hover: hover) and (pointer: fine) { .school-vote-entrance-label:hover .school-vote-wordmark { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .school-vote-wordmark { transition: none; } }

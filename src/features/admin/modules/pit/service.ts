@@ -16,6 +16,7 @@ export const statuses = {
 export interface RecordInput {
   category_id: number;
   title: string;
+  short_title: string;
   summary: string;
   event_overview: string | null;
   problem_points: string | null;

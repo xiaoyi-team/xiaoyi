@@ -1,3 +1,4 @@
+import ProductName from '../ProductName';
 const img1 = "/assets/figma/cf99c09d-c2ae-44e6-81c1-60deb1558194.png";
 const img2 = "/assets/figma/c0cfb1f8-dac3-445f-810a-24bfed3f3aa8.png";
 const img3 = "/assets/figma/7f74f2f8-0293-4373-b097-39559b11aec7.png";
@@ -28,8 +29,8 @@ const imgPlus = "/assets/figma/e2e6e919-6033-4f85-b955-a355c302908b.svg";
 const imgCoins = "/assets/figma/ee4dd912-adbf-47d6-8ce2-970d284bdebb.svg";
 const imgGroup = "/assets/figma/6d3860a6-5ebb-4225-b98c-b83cbf931432.svg";
 
-interface DetailProps { category?: string; size?: string; material?: string; name: string; imageUrl: string; series: string; quantity: number; price: string; owned: boolean; onOwned: (value: boolean)=>void; onQuantity: (value: number)=>void; onPrice?: ()=>void; onPriceChange: (value: string)=>void; onSave: ()=>void; }
-export default function Component07({category,size,material,name,imageUrl,series,quantity,price,owned,onOwned,onQuantity,onPriceChange,onSave}: DetailProps) {
+interface DetailProps { category?: string; size?: string; officialPrice?: number; name: string; imageUrl: string; series: string; quantity: number; price: string; owned: boolean; onOwned: (value: boolean)=>void; onQuantity: (value: number)=>void; onPrice?: ()=>void; onPriceChange: (value: string)=>void; onSave: ()=>void; }
+export default function Component07({category,size,officialPrice,name,imageUrl,series,quantity,price,owned,onOwned,onQuantity,onPriceChange,onSave}: DetailProps) {
   return (
     <div className="relative size-full" data-node-id="6301:2243" data-name="07 / 任务档案 · 分层详情与收藏记录">
       <div className="absolute flex h-[829.11px] items-center justify-center left-[24.82px] top-[-12.66px] w-[469.28px]" data-node-id="6301:2244">
@@ -190,7 +191,7 @@ export default function Component07({category,size,material,name,imageUrl,series
           <div className="-translate-y-1/2 absolute flex h-[55.62px] items-center justify-center left-[59.83px] top-[381.01px] w-[214.868px]" data-node-id="6301:2312">
             <div className="flex-none rotate-[-1.04deg]">
               <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:SemiBold'] font-semibold h-[51.751px] justify-center leading-[0] relative text-[35.828px] text-[color:var(--archive-ink,#161811)] w-[213.965px]">
-                <p className="leading-[51.751px]">{name}</p>
+                <ProductName name={name} />
               </div>
             </div>
           </div>
@@ -238,16 +239,16 @@ export default function Component07({category,size,material,name,imageUrl,series
                     <p className="leading-[27.866px]">{series}</p>
                   </div>
                 </div>
-                <div className="[align-content:stretch] flex gap-[19.904px] h-[31.847px] items-center relative shrink-0 w-[407.044px]" data-node-id="6301:2341" data-name="详情字段 / 材质工艺">
+                <div className="[align-content:stretch] flex gap-[19.904px] h-[31.847px] items-center relative shrink-0 w-[407.044px]" data-node-id="6301:2341" data-name="详情字段 / 官方售价">
                   <div className="relative shrink-0 size-[18.909px]" data-node-id="6301:2342" data-name="图标 / layers">
                     <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgLayers} />
                   </div>
                   <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[28.861px] justify-center leading-[0] relative shrink-0 text-[15.923px] text-[color:var(--archive-ink,#161811)] w-[86.584px]" data-node-id="6301:2346">
-                    <p className="leading-[27.866px]">材质工艺</p>
+                    <p className="leading-[27.866px]">官方售价</p>
                   </div>
                   <div className="bg-[var(--archive-line,#c7ab83)] h-[21.895px] opacity-60 relative shrink-0 w-[0.697px]" data-node-id="6301:2347" data-name="竖向分隔" />
                   <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[28.861px] justify-center leading-[0] relative shrink-0 text-[15.923px] text-[color:var(--archive-ink,#161811)] w-[226.91px]" data-node-id="6301:2348">
-                    <p className="leading-[27.866px]">{material || "—"}</p>
+                    <p className="leading-[27.866px]">{typeof officialPrice === "number" && Number.isFinite(officialPrice) ? `¥ ${officialPrice.toLocaleString("zh-CN", { maximumFractionDigits: 2 })}` : "—"}</p>
                   </div>
                 </div>
               </div>

@@ -5,7 +5,7 @@ import type { ArchiveItem } from './ArchivePage';
 
 interface Criteria { open: boolean; category: string; query: string; status: string; sort: string; }
 export function mapGoods(item: CandyGoods): ArchiveItem {
-  return { id: String(item.id), name: item.goods_name, category: item.category, series: item.series_name || '', size: item.size, material: item.material, imageUrl: item.cover_img.img_url || item.cover_img.thumbnail_url, owned: item.own_status === 1, favorite: item.is_collect === true, quantity: item.count, price: String(item.total_value) };
+  return { id: String(item.id), name: item.goods_name, category: item.category, series: item.series_name || '', size: item.size, material: item.material, officialPrice: item.price, imageUrl: item.cover_img.img_url || item.cover_img.thumbnail_url, owned: item.own_status === 1, favorite: item.is_collect === true, quantity: item.count, price: String(item.total_value) };
 }
 export function useCandyArchive(criteria: Criteria, initial?: ArchiveItem[], onLoginRequired?: () => void) {
   const [records,setRecords]=useState<ArchiveItem[]>(initial || []);
@@ -24,7 +24,7 @@ export function useCandyArchive(criteria: Criteria, initial?: ArchiveItem[], onL
     busy.current=true;setLoading(true);setError('');
     const timer=setTimeout(async()=>{
       const query: CandyQuery={ category:criteria.category,keyword:criteria.query,page,sort:criteria.sort==='收藏优先'?'collect_first':criteria.sort==='持有优先'?'own_first':'newest',filter_mode:({'全部':'all','已拥有':'owned','未拥有':'not_owned','已收藏':'collected'} as Record<string,CandyQuery['filter_mode']>)[criteria.status] || 'all' };
-      try {const result=await candyApi.list(query,controller.signal);if(controller.signal.aborted||version!==generation.current)return;pages.current=result.pages;const mapped=result.list.map(mapGoods);setRecords(old=>page===1?mapped:[...old,...mapped.filter(item=>!old.some(x=>x.id===item.id))]);}
+      try {const result=await candyApi.list(query,controller.signal);if(controller.signal.aborted||version!==generation.current)return;pages.current=result.pages;const mapped=result.list.map(mapGoods);setRecords(old=>page===1?mapped:[...old,...mapped.filter(item=>!old.some(x=>x.id===item.id))]);if(page===1)setSelected(current=>current ?? mapped[0] ?? null);}
       catch(reason){if(!controller.signal.aborted&&version===generation.current)setError(reason instanceof Error?reason.message:'加载失败');}
       finally {if(!controller.signal.aborted&&version===generation.current){busy.current=false;setLoading(false);}}
     },250);

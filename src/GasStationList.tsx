@@ -1,9 +1,12 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PitEntrance from './PitEntrance';
-import pitBg from './assets/pit-bg.png';
+import pitBg from './assets/pit-bg-current.png';
 import glitterBullet from './assets/glitter-bullet.png';
 import helmetImg from './assets/helmet.png';
+import detailEmblem from './assets/pit-detail-emblem.png';
+import detailHelmet from './assets/pit-detail-helmet.png';
+import detailGlitter from './assets/pit-detail-glitter.png';
 import osbornTableBg from './assets/osborn-table-bg.png';
 import osbornHand from './assets/osborn-hand.png';
 import './GasStationList.css';
@@ -14,6 +17,7 @@ interface BackendRecordItem {
   id: number;
   category_id: number;
   title: string;
+  short_title: string;
   category_name: string;
   summary?: string | null;
   content: string | null;
@@ -188,7 +192,7 @@ function backendToFrontend(
 
   return {
     id: backendItem.id,
-    shortTitle: backendItem.title.slice(0, 12),
+    shortTitle: backendItem.short_title,
     title: backendItem.title,
     subDesc: backendItem.summary ?? '',
     categoryId: backendItem.category_id,
@@ -643,9 +647,7 @@ const GasStationPage: React.FC = () => {
 
         <span className="pit-record-main">
           <span className="pit-record-title">
-            {collapsed
-              ? item.shortTitle
-              : item.title}
+            {collapsed ? item.shortTitle : item.title}
           </span>
 
           {!collapsed && (
@@ -1314,7 +1316,7 @@ const GasStationPage: React.FC = () => {
                   <div className="pit-detail-top">
                     <img
                       className="pit-detail-top-watermark"
-                      src={osbornTableBg}
+                      src={detailEmblem}
                       alt=""
                       aria-hidden="true"
                     />
@@ -1328,7 +1330,7 @@ const GasStationPage: React.FC = () => {
 
                     <img
                       className="pit-detail-top-emblem"
-                      src={osbornTableBg}
+                      src={detailEmblem}
                       alt=""
                       aria-hidden="true"
                     />
@@ -1366,7 +1368,7 @@ const GasStationPage: React.FC = () => {
                     </p>
                   </div>
 
-                  <div className="pit-detail-content">
+                  <div className="pit-detail-content" key={selectedItem.id}>
                     <div className="pit-detail-columns">
                       <div className="pit-detail-column pit-detail-column--left">
                         {renderDetailBlock(
@@ -1457,15 +1459,12 @@ const GasStationPage: React.FC = () => {
                   }`}
                   aria-hidden="true"
                 >
-                  <img
-                    className="pit-detail-bullet"
-                    src={glitterBullet}
-                    alt=""
-                  />
+                  <div className="pit-detail-bullet"><img src={detailGlitter} alt="" /></div>
+
 
                   <img
                     className="pit-detail-helmet"
-                    src={helmetImg}
+                    src={detailHelmet}
                     alt=""
                   />
                 </div>

@@ -73,6 +73,7 @@ export default function Workspace() {
         (record.handling_status ?? "unknown") === params.get("status")) &&
       [
         record.title,
+        record.short_title,
         record.summary,
         record.content,
         record.event_overview,
@@ -280,6 +281,7 @@ export default function Workspace() {
                   <Link to={`${base}/records/${record.id}`}>{title}</Link>
                 ),
               },
+              { title: "简化标题", dataIndex: "short_title" },
               { title: "分类", dataIndex: "category_name" },
               {
                 title: "处理状态",
@@ -455,6 +457,7 @@ function RecordEditor({
           values: {
             category_id: values.category_id,
             title: values.title.trim(),
+            short_title: values.short_title.trim(),
             summary: values.summary.trim(),
             event_overview: values.event_overview?.trim() || null,
             problem_points: values.problem_points?.trim() || null,
@@ -478,6 +481,19 @@ function RecordEditor({
       )}
       <Form.Item label="标题" name="title" rules={[...required, { max: 200 }]}>
         <Input maxLength={200} showCount />
+      </Form.Item>
+      <Form.Item
+        label="列表简化标题"
+        name="short_title"
+        extra="仅用于列表，1～8个字符；与完整详情标题分别保存。"
+        rules={[{
+          validator: (_, value: unknown) => {
+            const length = typeof value === 'string' ? Array.from(value.trim()).length : 0;
+            return length >= 1 && length <= 8 ? Promise.resolve() : Promise.reject(new Error('简化标题须为1～8个字符（去除首尾空白后）'));
+          },
+        }]}
+      >
+        <Input showCount={{ formatter: ({ value }) => `${Array.from((value ?? '').trim()).length}/8` }} />
       </Form.Item>
       <Form.Item
         label="摘要"

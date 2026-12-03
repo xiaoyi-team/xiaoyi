@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, getAccessToken } from '../../api/client';
@@ -226,7 +227,7 @@ export default function SchoolVotePage() {
   return <main className="school-vote" aria-label="海事高中 · 心意征集簿">
     <div className="school-vote-window" style={{ width: width * scale, height: height * scale }}>
       <div className="school-vote-canvas" data-view={screen} data-mode={mode} data-mobile={mobile} data-has-selection={picked.length > 0 && !pending}
-        style={{ width, height, transform: `scale(${scale})` }} onClick={interact}>
+        style={{ width, height, transform: `scale(${scale})`, "--vote-scale": scale } as CSSProperties} onClick={interact}>
         {screen === 'entrance' ? <Entrance /> : screen === 'list' ? <List activeTab={tab} cards={
           visible.length ? visible.map(vote => <Card key={vote.id} title={vote.title} description={vote.description}
             cutoff={formatDeadline(vote.deadline)} totalVotes={vote.total_votes} participated={vote.has_voted === true}
