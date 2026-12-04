@@ -1662,16 +1662,11 @@ main .wish-box-scene:has(> [role="dialog"] > [data-photo-viewer-background])::be
   }
   .wish-box-timeline [data-timeline-card-title] {
     left: calc(var(--timeline-667-unit) * 10 / var(--timeline-card-fit-divisor));
-    top: calc(var(--timeline-667-unit) * 75.728516 / var(--timeline-card-fit-divisor));
+    top: calc(var(--timeline-667-unit) * 71 / var(--timeline-card-fit-divisor));
     width: calc(var(--timeline-667-unit) * 124 / var(--timeline-card-fit-divisor));
-    height: auto;
+    height: calc(18px / var(--timeline-card-fit-divisor));
     font-size: calc(12px / var(--timeline-card-fit-divisor));
     line-height: calc(18px / var(--timeline-card-fit-divisor));
-    text-box-trim: trim-both;
-    text-box-edge: cap alphabetic;
-  }
-  @supports (text-box-trim: trim-both) and (text-box-edge: cap alphabetic) {
-    .wish-box-timeline [data-timeline-card-title] { overflow: clip visible; }
   }
   .wish-box-timeline [data-timeline-card-date] { display: none; }
 
