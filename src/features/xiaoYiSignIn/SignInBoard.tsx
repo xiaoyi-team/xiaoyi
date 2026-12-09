@@ -411,7 +411,7 @@ function SignInBoard({ titleId, mobile, statView, awardListView, awardClaim, onO
             id: award.award_id,
             days: award.day_count,
             name: award.award_name.trim() ? award.award_name : "奖励名称暂不可用", imageUrl: award.reward_img_url,
-            status: award.is_get ? "已领取" : statView?.kind !== "ready" ? "状态待确认" :
+            status: award.is_get ? "已领取" : statView?.kind !== "ready" ? "待确认" :
               award.day_count <= statView.totalDays ? "待领取" : "未解锁",
           })) : []).map((reward, index) => (
             <li className="sign-in-board__reward" key={reward.id}>

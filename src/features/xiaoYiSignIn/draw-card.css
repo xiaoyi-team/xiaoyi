@@ -10,6 +10,12 @@
   initial-value: 4deg;
 }
 
+@property --draw-touch-radius {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 8.1396px;
+}
+
 @property --draw-card-details-opacity {
   syntax: "<number>";
   inherits: false;
@@ -359,6 +365,10 @@
   animation-name: draw-card-motion;
   transform: rotate(var(--draw-card-angle));
 }
+.draw-card-dialog[data-mobile] .draw-card-scene[data-playing] .draw-card-scene__card {
+  animation-name: draw-card-motion-touch;
+  border-radius: var(--draw-touch-radius);
+}
 .draw-card-scene[data-playing] .draw-card-scene__back-face { animation-name: draw-card-back; }
 .draw-card-scene[data-playing] .draw-card-scene__front-face,
 .draw-card-scene[data-playing] .draw-card-scene__card::after { animation-name: draw-card-front; }
@@ -379,55 +389,116 @@
 
 @keyframes draw-card-motion {
   0%, 25.968673%, 32.563891% {
-    left: var(--draw-initial-x);
-    top: var(--draw-initial-y);
-    width: var(--draw-width);
+    left: 274.94px;
+    top: 126.85px;
+    width: 342.2px;
     --draw-card-angle: 4deg;
     border-radius: var(--draw-back-radius);
     background-color: transparent;
     animation-timing-function: cubic-bezier(.4, 0, .8, .5);
   }
   32.605111% {
-    left: var(--draw-initial-x);
-    top: var(--draw-initial-y);
-    width: var(--draw-width);
+    left: 274.94px;
+    top: 126.85px;
+    width: 342.2px;
     --draw-card-angle: 4deg;
     border-radius: var(--draw-back-radius);
     background-color: transparent;
     animation-timing-function: cubic-bezier(.16, .85, .25, 1);
   }
   61.459192%, 61.500412% {
-    left: var(--draw-out-x);
-    top: var(--draw-out-y);
-    width: var(--draw-width);
+    left: 320.96px;
+    top: 70.8px;
+    width: 342.2px;
     --draw-card-angle: 11.7deg;
     border-radius: var(--draw-back-radius);
     background-color: transparent;
     animation-timing-function: cubic-bezier(.45, 0, .85, .6);
   }
   71.393240%, 71.434460% {
-    left: var(--draw-side-x);
-    top: var(--draw-side-y);
-    width: var(--draw-side-width);
+    left: 434.83px;
+    top: 96.17px;
+    width: 2.36px;
     --draw-card-angle: 0deg;
     border-radius: var(--draw-back-radius);
     background-color: transparent;
   }
   71.475680%, 71.516900% {
-    left: var(--draw-side-x);
-    top: var(--draw-side-y);
-    width: var(--draw-side-width);
+    left: 434.83px;
+    top: 96.17px;
+    width: 2.36px;
     --draw-card-angle: 0deg;
     border-radius: var(--draw-front-radius);
     background-color: #fff8e8;
     animation-timing-function: cubic-bezier(.12, .5, .25, 1);
   }
   85.119538%, 100% {
-    left: var(--draw-out-x);
-    top: var(--draw-out-y);
-    width: var(--draw-width);
+    left: 320.96px;
+    top: 70.8px;
+    width: 342.2px;
     --draw-card-angle: 11.7deg;
     border-radius: var(--draw-front-radius);
+    background-color: #fff8e8;
+  }
+}
+
+@keyframes draw-card-motion-touch {
+  0%, 25.968673%, 32.563891% {
+    left: 92.4px;
+    top: 16.8px;
+    width: 163.845367px;
+    --draw-card-angle: 4deg;
+    border-radius: var(--draw-back-radius);
+    --draw-touch-radius: 8.1396px;
+    background-color: transparent;
+    animation-timing-function: cubic-bezier(.4, 0, .8, .5);
+  }
+  32.605111% {
+    left: 92.4px;
+    top: 16.8px;
+    width: 163.845367px;
+    --draw-card-angle: 4deg;
+    border-radius: var(--draw-back-radius);
+    --draw-touch-radius: 8.1396px;
+    background-color: transparent;
+    animation-timing-function: cubic-bezier(.16, .85, .25, 1);
+  }
+  61.459192%, 61.500412% {
+    left: 105.84px;
+    top: -18.48px;
+    width: 163.845367px;
+    --draw-card-angle: 11.7deg;
+    border-radius: var(--draw-back-radius);
+    --draw-touch-radius: 8.1396px;
+    background-color: transparent;
+    animation-timing-function: cubic-bezier(.45, 0, .85, .6);
+  }
+  71.393240%, 71.434460% {
+    left: 175.56px;
+    top: -5.04px;
+    width: 1.129972px;
+    --draw-card-angle: 0deg;
+    border-radius: var(--draw-back-radius);
+    --draw-touch-radius: 8.1396px;
+    background-color: transparent;
+  }
+  71.475680%, 71.516900% {
+    left: 175.56px;
+    top: -5.04px;
+    width: 1.129972px;
+    --draw-card-angle: 0deg;
+    border-radius: var(--draw-front-radius);
+    --draw-touch-radius: 6.7798076px;
+    background-color: #fff8e8;
+    animation-timing-function: cubic-bezier(.12, .5, .25, 1);
+  }
+  85.119538%, 100% {
+    left: 105.84px;
+    top: -18.48px;
+    width: 163.845367px;
+    --draw-card-angle: 11.7deg;
+    border-radius: var(--draw-front-radius);
+    --draw-touch-radius: 6.7798076px;
     background-color: #fff8e8;
   }
 }
@@ -482,10 +553,12 @@
   /* The existing mobile contour scales with the envelope, in the same coordinates. */
   mask-image: url("../../assets/xiao-yi-sign-in/draw-envelope-mask-mobile.svg");
 }
-.draw-card-dialog[data-mobile] .draw-card-scene__card {
+.draw-card-dialog[data-mobile] .draw-card-scene:not([data-playing]) .draw-card-scene__card {
   left: var(--draw-initial-x);
   top: var(--draw-initial-y);
   width: var(--draw-width);
+}
+.draw-card-dialog[data-mobile] .draw-card-scene__card {
   height: var(--draw-height);
   border-radius: var(--draw-back-radius);
 }
