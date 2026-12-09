@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Link,
   useLocation,
@@ -22,6 +22,7 @@ import {
   Statistic,
   Table,
   Tag,
+  Upload,
 } from "antd";
 import { AdminPageHeader } from "../../../shared/AdminPageHeader";
 import { AdminErrorState } from "../../../shared/AdminErrorState";
@@ -33,6 +34,7 @@ import {
   listGoods,
   removeGoods,
   saveGoods,
+  uploadCover,
   type Goods,
   type GoodsInput,
 } from "../service";
@@ -273,12 +275,12 @@ export default function Workspace() {
               },
               { title: "系列", dataIndex: "series_name" },
               {
-                title: images ? "展示位置 X / Y" : "尺寸 / 材质",
+                title: images ? "展示位置 X / Y" : "尺寸 / 官方售价",
                 key: "properties",
                 render: (_, goods) =>
                   images
                     ? `${goods.cover_img.pos_x} / ${goods.cover_img.pos_y}`
-                    : `${goods.size || "—"} / ${goods.material || "—"}`,
+                    : `${goods.size || "—"} / ${typeof goods.price === 'number' ? `¥ ${goods.price}` : '—'}`,
               },
               {
                 title: "操作",
@@ -360,22 +362,45 @@ function GoodsEditor({
 }) {
   const save = useSave("goods", saveGoods, onDone);
   const [form] = Form.useForm<GoodsInput>();
+  const scope = useAdminQueryScope();
+  const uploadRef = useRef<AbortController | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  useEffect(() => () => uploadRef.current?.abort(), []);
+  async function upload(file: File) {
+    if (uploadRef.current) return false;
+    if (!file.type.startsWith('image/')) { setUploadError('请选择图片文件'); return false; }
+    const controller = new AbortController();
+    uploadRef.current = controller;
+    setUploading(true);
+    setUploadError('');
+    try {
+      const result = await scope.query(controller.signal, signal => uploadCover(file, signal, scope.isCurrent));
+      if (!controller.signal.aborted && scope.isCurrent()) form.setFieldsValue({ cover_img: result });
+    } catch (error) {
+      if (!controller.signal.aborted && scope.isCurrent()) setUploadError(errorMessage(error));
+    } finally {
+      uploadRef.current = null;
+      if (!controller.signal.aborted && scope.isCurrent()) setUploading(false);
+    }
+    return false;
+  }
   const cover = Form.useWatch(["cover_img", "img_url"], form);
   useEffect(() => {
-    onBusy(save.isPending);
+    onBusy(save.isPending || uploading);
     return () => onBusy(false);
-  }, [onBusy, save.isPending]);
+  }, [onBusy, save.isPending, uploading]);
   return (
     <Form
       form={form}
       layout="vertical"
-      disabled={save.isPending}
+      disabled={save.isPending || uploading}
       initialValues={
         goods ?? {
           category: "徽章",
           series_name: "",
           size: "",
-          material: "",
+          price: 0,
           sort_time: new Date().toISOString(),
           cover_img: {
             img_key: "",
@@ -417,8 +442,8 @@ function GoodsEditor({
         <Form.Item label="尺寸" name="size">
           <Input />
         </Form.Item>
-        <Form.Item label="材质" name="material">
-          <Input />
+        <Form.Item label="官方售价（元）" name="price" rules={[{ required: true, message: '请填写官方售价' }, { type: 'number', min: 0, message: '官方售价不能小于0' }]}>
+          <InputNumber min={0} precision={2} step={0.01} prefix="¥" className="w-full" />
         </Form.Item>
         <Form.Item
           label="排序时间（含时区 ISO 格式）"
@@ -438,8 +463,12 @@ function GoodsEditor({
       </div>
       <Card size="small" title="封面图片" className="mb-4">
         <p className="mb-3 text-slate-500">
-          填写已上传图片的地址与资源 Key；不修改已有用户的收藏记录。
+          选择图片上传后自动填写图片信息；点击“保存商品”后生效。
         </p>
+        <Upload accept="image/*" showUploadList={false} beforeUpload={upload} disabled={save.isPending || uploading}>
+          <Button loading={uploading} disabled={save.isPending || uploading} className="mb-3">{cover ? '更换封面图片' : '选择图片上传'}</Button>
+        </Upload>
+        {uploadError && <Alert type="error" showIcon title={uploadError} className="mb-3" />}
         <Form.Item
           label="图片资源 Key"
           name={["cover_img", "img_key"]}

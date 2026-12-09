@@ -11,7 +11,7 @@ export interface GoodsInput {
   category: string;
   series_name: string;
   size: string;
-  material: string;
+  price: number;
   cover_img: Cover;
   sort_time: string;
 }
@@ -26,6 +26,18 @@ export interface GoodsPage {
   pages: number;
 }
 const core = { baseUrl: "" as const, responseType: "json" as const };
+export async function uploadCover(file: File, signal: AbortSignal, isAuthSessionCurrent: () => boolean): Promise<Cover> {
+  const body = new FormData();
+  body.append('file', file);
+  const result = await apiRequest<Partial<Cover>>('/api/cms/upload/image', {
+    ...core, method: 'POST', body, signal, isAuthSessionCurrent,
+  });
+  if (!result.img_key?.trim() || !result.img_url || !result.thumbnail_url ||
+      !/^https?:\/\//i.test(result.img_url) || !/^https?:\/\//i.test(result.thumbnail_url)) {
+    throw new Error('上传响应缺少有效的图片信息，请重试');
+  }
+  return { img_key: result.img_key, img_url: result.img_url, thumbnail_url: result.thumbnail_url, pos_x: 50, pos_y: 50 };
+}
 export async function listGoods(
   params: { keyword: string; category?: string; page: number },
   signal: AbortSignal,
