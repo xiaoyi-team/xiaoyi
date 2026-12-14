@@ -41,7 +41,7 @@ import {
 import { errorMessage, useSave } from "../useWorkspace";
 
 const base = "/admin/candy";
-const categories = ["徽章", "纸片", "礼盒", "亚克力", "挂件", "摆件", "其他"];
+const categories = ["徽章", "纸片", "礼盒", "亚克力", "挂件", "立牌/摆件", "纪念卡组", "毛绒", "色纸", "实用", "收藏卡组", "谷美", "其他"];
 const entries = [
   { to: "import", label: "批量导入与模板", text: "下载模板并批量导入官谷资料" },
   { to: "goods", label: "官谷图鉴", text: "搜索、查看与维护全部商品" },

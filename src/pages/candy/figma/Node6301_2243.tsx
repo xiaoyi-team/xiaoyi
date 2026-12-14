@@ -165,7 +165,7 @@ export default function Component07({category,size,officialPrice,name,imageUrl,s
           <div className="absolute flex items-center justify-center left-[81.6px] size-[210.473px] top-[98.29px]" data-node-id="6301:2286">
             <div className="flex-none rotate-[-0.97deg]">
               <div className="relative size-[207.005px]" data-name="展示商品图 / 困兽a1 · 独立可替换">
-                {imageUrl?.trim() && <img key={imageUrl} onError={event => { event.currentTarget.style.display = 'none'; }} alt="" className="absolute inset-0 max-w-none object-contain pointer-events-none size-full" src={imageUrl} />}
+                {imageUrl?.trim() && <img key={imageUrl} onError={event => { event.currentTarget.style.display = 'none'; }} alt="" className="absolute inset-0 max-w-none object-contain pointer-events-none size-full" style={{ transform: "scale(2.1)", transformOrigin: "center" }} src={imageUrl} />}
               </div>
             </div>
           </div>

@@ -15,7 +15,8 @@ import { FiSearch } from 'react-icons/fi';
 import MobileFrame from './figma/Node7020_3108';
 import MobileHeading from './figma/Node7020_3128';
 import MobileTabs from './figma/Node7020_4319';
-import MobileCategories from './figma/Node7020_4851';
+import CategoryRail from './CategoryRail';
+import { candyCategories } from './categories';
 import Sort from './figma/Node6448_3038';
 import './garage-candy.css';
 
@@ -42,7 +43,7 @@ export default function ArchivePage({ items, onBack, onLoginRequired, initialOpe
   function categoryClick(event: React.MouseEvent) {
     const button = (event.target as HTMLElement).closest('button');
     const text = button?.dataset.name?.split(" / ")[1];
-    if (text && ['徽章','纸片','礼盒','亚克力','挂件','摆件','其他'].includes(text)) setCategory(text);
+    if (text && candyCategories.includes(text)) setCategory(text);
   }
   return <ZoomViewport><main className="relative h-full overflow-hidden bg-[#050d0f]">
     <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage: 'url(/assets/figma/8f682889-ca65-48de-af8d-9bbbb8f7ef41.png)'}} />
@@ -54,7 +55,7 @@ export default function ArchivePage({ items, onBack, onLoginRequired, initialOpe
       <button aria-label="关闭档案，返回入口" className="absolute inset-0" onClick={()=>setOpen(false)} />
       <section aria-label="官谷图鉴" className="candy-archive-panel relative top-[18px] ml-auto hidden h-[1081px] w-[1457px] min-[1024px]:block">
         <div className="pointer-events-none absolute inset-0"><div className="absolute inset-0"><Frame /></div><div className="absolute left-0 top-0 h-[171.178px] w-[1441.077px]"><Heading /></div></div>
-        <div className="absolute left-[104.498px] top-[97.531px] h-[71.656px] w-[1311.698px]" onClick={categoryClick}><Categories selectedCategory={category} /></div>
+        <div className="absolute left-[104.498px] top-[97.531px] h-[71.656px] w-[1311.698px]" onClick={categoryClick}><div className="candy-legacy-categories"><Categories selectedCategory={category} /></div><CategoryRail selectedCategory={category} /></div>
         <input aria-label="搜索谷子名称、系列、角色" value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜索谷子名称、系列、角色…" className="absolute left-[1020px] top-[121px] h-[28px] w-[208px] bg-[#050d0f] text-[13.933px]" />
         <div className="absolute left-[1253px] top-[111.46px] z-20"><Sort value={sort as "默认排序" | "收藏优先" | "持有优先"} propValue={sortOpen?'展开':'收起'} onToggle={()=>setSortOpen(v=>!v)} onChange={value=>{setSort(value);setSortOpen(false);}} /></div>
         <div className="absolute left-[16.919px] top-[189.092px] h-[692.672px] w-[82.603px]" onClick={statusClick}><Tabs selected={status} /></div>
@@ -68,7 +69,7 @@ export default function ArchivePage({ items, onBack, onLoginRequired, initialOpe
         <div className="pointer-events-none absolute inset-0 z-0"><div className="absolute inset-0"><MobileFrame /></div><div className="absolute left-0 top-0 h-[59.392px] w-[500px]"><MobileHeading /></div><div className="absolute left-0 top-0 h-[59.392px] w-[500px]"><MobileNote /></div></div>
         <div className="absolute left-[5.871px] top-[42.5px] h-[240px] w-[28.66px]" onClick={statusClick}><MobileTabs selected={status} /></div>
         <div aria-hidden="true" className="pointer-events-none absolute left-[36.525px] top-[40.5px] z-10 h-[43px] w-[462px] bg-[#050b0d]" />
-        <div className="absolute left-[37.525px] top-[40.5px] z-10 h-[43px] w-[313px] overflow-x-auto" onClick={categoryClick}><MobileCategories selectedCategory={category} /></div>
+        <div className="absolute left-[37.525px] top-[40.5px] z-10 h-[43px] w-[313px] overflow-x-auto" onClick={categoryClick}><CategoryRail selectedCategory={category} mobile /></div>
         <button aria-label="展开移动搜索" onClick={()=>setMobileSearchOpen(true)} className="absolute left-[365.525px] top-[45.5px] z-10 flex h-[31px] w-[31px] items-center justify-center rounded-[13.104px] border border-[#293841] bg-[#050d0f]"><FiSearch size={11.395}/></button>
         <div className="absolute left-[405px] top-[49px] z-20 origin-top-left scale-[0.57]"><Sort value={sort as "默认排序"|"收藏优先"|"持有优先"} propValue={sortOpen?'展开':'收起'} onToggle={()=>setSortOpen(v=>!v)} onChange={value=>{setSort(value);setSortOpen(false);}} /></div>
         {mobileSearchOpen && <div className="absolute left-[120.097px] top-[40.5px] z-30 h-[41px] w-[276.429px] rounded-[6.143px] bg-[#050b0d]">
@@ -101,7 +102,7 @@ function ItemGrid({items,onSelect,onFavorite,mobile,loading,error}:ItemGridProps
   {items.map(item=><div key={item.id} className={`relative text-[#161811] ${mobile?'h-[77.273px] w-[85px]':'h-[179.139px] w-[197.053px]'}`}>
     <CardArtwork />
     <button aria-label={`查看${item.name}`} onClick={()=>onSelect(item)} onDoubleClick={()=>onFavorite(item)} className="absolute inset-0 w-full">
-      {item.imageUrl?.trim() && <img key={item.imageUrl} onError={event => { event.currentTarget.style.display = 'none'; }} src={item.imageUrl} alt="" className="absolute left-[18.69%] top-[8.33%] h-[68.89%] w-[62.63%] object-contain"/>}<span className={`absolute left-1/2 top-[88.33%] -translate-x-1/2 -translate-y-1/2 w-[88%] truncate font-semibold ${mobile ? 'text-[8.5px] leading-[13.67px]' : 'text-[19.81px] leading-[31.695px]'}`}>{item.name}</span>
+      {item.imageUrl?.trim() && <span className="absolute left-[4%] top-[9%] h-[72%] w-[92%] overflow-hidden"><img key={item.imageUrl} onError={event => { event.currentTarget.style.display = 'none'; }} src={item.imageUrl} alt="" className="h-full w-full scale-[1.9] object-contain"/></span>}<span className={`absolute left-1/2 top-[88.33%] -translate-x-1/2 -translate-y-1/2 w-[88%] truncate font-semibold ${mobile ? 'text-[8.5px] leading-[13.67px]' : 'text-[19.81px] leading-[31.695px]'}`}>{item.name}</span>
     </button>
     <button aria-label={`${item.favorite?'取消收藏':'收藏'}${item.name}`} aria-pressed={item.favorite} onClick={()=>onFavorite(item)} className={`absolute bottom-[12%] left-[4%] z-10 flex items-center justify-center ${mobile?'h-[27px] w-[27px]':'h-[32px] w-[32px]'}`}>{item.favorite?<FaHeart size={mobile?9.444:16} color="#ff4a19"/>:<FaRegHeart size={mobile?9.444:16} color="#ff4a19"/>}</button>
   </div>)}
