@@ -352,6 +352,7 @@ const GasStationPage: React.FC = () => {
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  // 记录最近一次打开的维权详情，方便从完整列表返回详情视图。
 
   useEffect(() => {
     return () => {
@@ -557,6 +558,17 @@ const GasStationPage: React.FC = () => {
     setDetailVisible(false);
     setMobileSearchOpen(false);
     setPage('splash');
+  };
+
+  // 详情页点击左上角返回：回到完整维权列表；
+  // 完整列表页点击左上角返回：回到开屏页。
+  const handleHeaderBack = () => {
+    if (selectedItem) {
+      backToList();
+      return;
+    }
+
+    backToSplash();
   };
 
   const toggleBGM = () => {
@@ -859,9 +871,9 @@ const GasStationPage: React.FC = () => {
               <button data-return-feedback
                 type="button"
                 className="pit-back"
-                onClick={backToSplash}
-                aria-label="返回开屏主页"
-                title="返回开屏主页"
+                onClick={handleHeaderBack}
+                aria-label={selectedItem ? '返回完整列表' : '返回开屏主页'}
+                title={selectedItem ? '返回完整列表' : '返回开屏主页'}
               >
                 <svg
                   viewBox="0 0 55 52"
