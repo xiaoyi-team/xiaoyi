@@ -34,7 +34,7 @@ function WishBoxHome({
   onEntranceReady,
   inactive,
 }: WishBoxHomeProps) {
-  const { backgroundProps, entranceProps, pending, showBackground } = useSceneBackground();
+  const { backgroundProps, entranceProps, pending } = useSceneBackground();
 
   useEffect(() => {
     if (!pending && !inactive) onEntranceReady();
@@ -48,7 +48,7 @@ function WishBoxHome({
       aria-hidden={inactive}
     >
       <div className="wish-box-home-slot relative">
-        <div className="wish-box-home-canvas" style={showBackground ? undefined : { backgroundColor: "#272e2a" }}>
+        <div className="wish-box-home-canvas">
           <img
             {...backgroundProps}
             src={sceneBackgrounds["/wish-box"]}

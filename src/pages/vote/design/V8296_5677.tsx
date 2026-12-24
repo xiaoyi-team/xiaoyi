@@ -6,10 +6,9 @@ const imgImg82811 = '/assets/figma/4b0fd9f2-8526-410b-84fe-a8c27364f0d6.png';
 const imgFrame13 = new URL('./art/36070bc0-d1e6-481c-86f0-66578b7dafdc.svg', import.meta.url).href;
 
 export default function Component() {
-  const { backgroundProps, entranceProps, showBackground } = useSceneBackground(true);
+  const { backgroundProps, entranceProps } = useSceneBackground(true);
   return (
-    <div className="bg-white relative h-full w-full" data-node-id="8296:5677" data-name="投票底图"
-      style={showBackground ? undefined : { backgroundColor: "#1f2b42" }}>
+    <div className="bg-white relative h-full w-full" data-node-id="8296:5677" data-name="投票底图">
       <div className="absolute h-[1080px] left-0 top-0 w-[1920px]" data-node-id="8296:5676" data-name="1110_2 1">
         <img {...backgroundProps} alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none h-full w-full" src={img111021} />
       </div>

@@ -200,7 +200,7 @@ function XiaoYiPage() {
               {...entranceProps}
               className="xiao-yi-page__sign-in"
               type="button"
-              disabled={profileRefreshing}
+              disabled={!signInWordmarkReady || profileRefreshing}
               aria-label="打开每日逸签"
               aria-haspopup="dialog"
               aria-expanded={signInOpen || guestLoginOpen}
@@ -248,11 +248,6 @@ function XiaoYiPage() {
                 draggable={false}
                 onLoad={() => setSignInWordmarkReady(true)}
               />
-              {!signInWordmarkReady && (
-                <span className="xiao-yi-page__wordmark xiao-yi-page__wordmark-placeholder" aria-hidden="true">
-                  每日逸签
-                </span>
-              )}
             </button>
           </div>
         </div>

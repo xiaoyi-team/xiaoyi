@@ -7,10 +7,9 @@ const imgFrame13 = "/assets/figma/8eafc205-c7ab-4313-80f8-dc109d8d98a5.svg";
 const imgFrame = "/assets/figma/b0cc76b0-de2a-4c1d-96b4-9a61222daa95.svg";
 
 export default function Component() {
-  const { backgroundProps, entranceProps, showBackground } = useSceneBackground("(min-width: 1024px)");
+  const { backgroundProps, entranceProps } = useSceneBackground("(min-width: 1024px)");
   return (
-    <div className="candy-entrance-scene bg-white relative size-full" data-node-id="5750:22893" data-name="网页端"
-      style={showBackground ? undefined : { backgroundColor: "#050d0f" }}>
+    <div className="candy-entrance-scene bg-white relative size-full" data-node-id="5750:22893" data-name="网页端">
       <div className="absolute h-[1080px] left-0 top-0 w-[1920px]" data-node-id="5756:22897" data-name="9">
         <img {...backgroundProps} alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={sceneBackgrounds["/candy"]} />
       </div>

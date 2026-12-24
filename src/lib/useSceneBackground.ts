@@ -1,7 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 export const PC_SCENE_MEDIA = "(width > 1024px)";
-const BACKGROUND_WAIT_LIMIT = 12_000;
 type Status = "pending" | "ready" | "unavailable";
 
 export function useSceneBackground(onDesktop: string | boolean = PC_SCENE_MEDIA) {
@@ -25,12 +24,9 @@ export function useSceneBackground(onDesktop: string | boolean = PC_SCENE_MEDIA)
     if (!enabled || !image) return;
 
     let observing = true;
-    // Bound the wait for controls. A slow image can still appear once decoded.
-    const timeout = window.setTimeout(() => settle("unavailable"), BACKGROUND_WAIT_LIMIT);
 
     function settle(status: Status) {
       if (!observing) return;
-      window.clearTimeout(timeout);
       setState({ enabled, status });
     }
 
@@ -55,7 +51,6 @@ export function useSceneBackground(onDesktop: string | boolean = PC_SCENE_MEDIA)
 
     return () => {
       observing = false;
-      window.clearTimeout(timeout);
       image.removeEventListener("load", handleLoad);
       image.removeEventListener("error", handleError);
     };
