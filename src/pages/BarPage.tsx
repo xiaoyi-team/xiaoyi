@@ -1,4 +1,5 @@
-import background from '../assets/bar/source/background/pc-background.png'
+import { sceneBackgrounds } from '../lib/scene-backgrounds'
+import { useSceneBackground } from '../lib/useSceneBackground'
 import touchBackground from '../assets/bar/source/background/touch-background.png'
 import CalculatorEntrance from '../features/bar/CalculatorEntrance'
 import CalculatorPanel from '../features/bar/CalculatorPanel'
@@ -179,20 +180,21 @@ function CalculatorSession({ isTouchViewport, onClose }: { isTouchViewport: bool
 export default function BarPage() {
   const [open, setOpen] = useState(false)
   const isTouchViewport = useSyncExternalStore(subscribeToTouchViewport, getTouchViewportSnapshot, getTouchViewportServerSnapshot)
+  const { backgroundProps, entranceProps } = useSceneBackground(!isTouchViewport)
   return (
     <main className="bar-page" aria-label="杂草酒吧">
       <div className="bar-scene">
         <picture className="bar-scene__background">
           <source media="(max-width: 1024px)" srcSet={touchBackground} />
-          <img src={background} alt="" />
+          <img {...backgroundProps} src={sceneBackgrounds['/bar']} alt="" />
         </picture>
-        <div inert={open ? true : undefined}>
-          {!open && <Link data-return-feedback className="bar-back" to="/home" aria-label="返回首页">
-            <svg className="bar-back__icon" viewBox="0 0 74 64" fill="none" aria-hidden="true">
-              <path d="M48 17L31 31.7027L48 46.4054M65 17L48 31.7027L65 46.4054" stroke="white" strokeWidth="4" strokeLinecap="round" />
-            </svg>
-            <span>返回</span>
-          </Link>}
+        {!open && <Link data-return-feedback className="bar-back" to="/home" aria-label="返回首页">
+          <svg className="bar-back__icon" viewBox="0 0 74 64" fill="none" aria-hidden="true">
+            <path d="M48 17L31 31.7027L48 46.4054M65 17L48 31.7027L65 46.4054" stroke="white" strokeWidth="4" strokeLinecap="round" />
+          </svg>
+          <span>返回</span>
+        </Link>}
+        <div {...entranceProps} inert={open || entranceProps.inert}>
           <CalculatorEntrance onOpen={() => setOpen(true)} />
         </div>
         {open && <CalculatorSession isTouchViewport={isTouchViewport} onClose={() => setOpen(false)} /> }

@@ -1,5 +1,8 @@
-import { useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { preload } from "react-dom";
 import { Link } from "react-router-dom";
+import { sceneBackgrounds } from "../../../lib/scene-backgrounds";
+import { PC_SCENE_MEDIA } from "../../../lib/useSceneBackground";
 import DesktopMapArtwork from "./DesktopMapArtwork";
 import MobileMapArtwork from "./MobileMapArtwork";
 
@@ -12,8 +15,34 @@ const entries = [
   { name: "海事高中", to: "/school-vote", x: 1356, y: 291, width: 547, height: 249 },
 ] as const;
 
+const PRELOAD_INTENT_DELAY = 200;
+type ScenePath = (typeof entries)[number]["to"];
+
 export default function HomeMap({ mobile }: { mobile: boolean }) {
   const [active, setActive] = useState<string | null>(null);
+  const preloadIntent = useRef<{ path: ScenePath; timeout: number } | null>(null);
+
+  const cancelPreload = useCallback(() => {
+    window.clearTimeout(preloadIntent.current?.timeout);
+    preloadIntent.current = null;
+  }, []);
+
+  useEffect(() => cancelPreload, [cancelPreload, mobile]);
+
+  function schedulePreload(path: ScenePath) {
+    if (mobile || preloadIntent.current?.path === path) return;
+    cancelPreload();
+    const timeout = window.setTimeout(() => {
+      if (window.matchMedia(PC_SCENE_MEDIA).matches) {
+        preload(sceneBackgrounds[path], { as: "image", fetchPriority: "low" });
+      }
+    }, PRELOAD_INTENT_DELAY);
+    preloadIntent.current = { path, timeout };
+  }
+
+  function cancelEntryPreload(path: ScenePath) {
+    if (preloadIntent.current?.path === path) cancelPreload();
+  }
 
   function activate(event: MouseEvent<HTMLAnchorElement>, name: string) {
     if (mobile && active !== name && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
@@ -35,9 +64,21 @@ export default function HomeMap({ mobile }: { mobile: boolean }) {
           style={{ left: `${entry.x / 1920 * 100}%`, top: `${entry.y / 1080 * 100}%`,
             width: `${entry.width / 1920 * 100}%`, height: `${entry.height / 1080 * 100}%` }}
           onPointerEnter={event => { if (event.pointerType === "mouse") setActive(entry.name); }}
-          onPointerLeave={event => { if (event.pointerType === "mouse") setActive(null); }}
-          onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setActive(entry.name); }}
-          onBlur={() => setActive(null)} onClick={event => activate(event, entry.name)} />
+          onPointerMove={event => { if (event.pointerType === "mouse") schedulePreload(entry.to); }}
+          onPointerLeave={event => {
+            if (event.pointerType !== "mouse") return;
+            setActive(null);
+            cancelEntryPreload(entry.to);
+          }}
+          onFocus={event => {
+            if (!event.currentTarget.matches(":focus-visible")) return;
+            setActive(entry.name);
+            schedulePreload(entry.to);
+          }}
+          onBlur={() => {
+            setActive(null);
+            cancelEntryPreload(entry.to);
+          }} onClick={event => activate(event, entry.name)} />
       ))}
     </nav>
   );

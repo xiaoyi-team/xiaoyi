@@ -172,17 +172,17 @@
   transform: scale(.42);
   transform-origin: top left;
 }
-.school-vote-entrance-label:focus-visible p:first-child {
-  outline: 3px solid white;
-  outline-offset: 4px;
-}
-.school-vote-entrance-label::after {
-  content: "";
+.school-vote-entrance-label {
   position: absolute;
   left: 815px;
   top: 735px;
   width: 510px;
   height: 125px;
+  touch-action: manipulation;
+}
+.school-vote-canvas .school-vote-entrance-label:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
 }
 .school-vote [data-vote-entry][data-participated="true"] [data-name="装饰 / list-button-marks"] {
   display: none;
@@ -223,7 +223,7 @@
   pointer-events: none;
 }
 
-.school-vote-wordmark { position: absolute; left: 821px; top: 724px; width: 345px; height: 134px; transform-origin: 50% 50%; transition: transform 180ms ease-out 0ms; pointer-events: none; }
+.school-vote-wordmark { position: absolute; left: 821px; top: 724px; width: 345px; height: 134px; text-align: center; transform-origin: 50% 50%; transition: transform 180ms ease-out 0ms; pointer-events: none; }
 .school-vote-wordmark__origin { position: absolute; left: -821px; top: -724px; }
 .school-vote-entry-board {
   position: absolute;
@@ -237,10 +237,10 @@
   transform-origin: 64.63% 76.25%;
   transition: transform 180ms ease-out;
 }
-.school-vote-entrance-label:active .school-vote-entry-board,
-.school-vote-entrance-label:focus-visible .school-vote-entry-board { transform: scale(1.06); }
+.school-vote-entrance-label:active ~ .school-vote-entry-board,
+.school-vote-entrance-label:focus-visible ~ .school-vote-entry-board { transform: scale(1.06); }
 @media (hover: hover) and (pointer: fine) {
-  .school-vote-entrance-label:hover .school-vote-entry-board { transform: scale(1.06); }
+  .school-vote-entrance-label:hover ~ .school-vote-entry-board { transform: scale(1.06); }
 }
 @media (prefers-reduced-motion: reduce) {
   .school-vote-entry-board { transition: none; }
@@ -251,10 +251,9 @@
   width: 1588.095px;
   height: 892.857px;
 }
-.school-vote-entrance-label { touch-action: manipulation; }
-.school-vote-entrance-label:active .school-vote-wordmark,
-.school-vote-entrance-label:focus-visible .school-vote-wordmark { transform: scale(1.06); }
+.school-vote-entrance-label:active ~ .school-vote-wordmark,
+.school-vote-entrance-label:focus-visible ~ .school-vote-wordmark { transform: scale(1.06); }
 .school-vote .school-vote-back[data-return-feedback]:active,
 .school-vote .school-vote-back[data-return-feedback]:focus-visible { scale: 1.06; }
-@media (hover: hover) and (pointer: fine) { .school-vote-entrance-label:hover .school-vote-wordmark { transform: scale(1.06); } }
+@media (hover: hover) and (pointer: fine) { .school-vote-entrance-label:hover ~ .school-vote-wordmark { transform: scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .school-vote-wordmark { transition: none; } }

@@ -161,6 +161,18 @@
   height: 105.97753143310547px;
 }
 
+.xiao-yi-page__wordmark-placeholder {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 0.4em;
+  background: #33271e;
+  color: #f5dda0;
+  font-size: 36px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
 .xiao-yi-page__sign-in:focus-visible .xiao-yi-page__calendar {
   transform: scale(1.06);
 }
@@ -246,6 +258,10 @@
     left: calc(100cqw * 44.160621643066406 / 667);
     width: calc(100cqw * 125.80313873291016 / 667);
     height: calc(100cqw * 50.886661529541016 / 667);
+  }
+
+  .xiao-yi-page__wordmark-placeholder {
+    font-size: 20px;
   }
 
   .xiao-yi-page__sign-in[aria-expanded="false"]:is(:active, [data-pressed]) .xiao-yi-page__calendar {

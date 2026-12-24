@@ -1,25 +1,30 @@
-const img111021 = new URL('./art/0091a317-b255-4af6-b63b-bd9ff0b635a6.png', import.meta.url).href;
+import { sceneBackgrounds } from '../../../lib/scene-backgrounds';
+import { useSceneBackground } from '../../../lib/useSceneBackground';
+
+const img111021 = sceneBackgrounds['/school-vote'];
 const imgImg82811 = '/assets/figma/4b0fd9f2-8526-410b-84fe-a8c27364f0d6.png';
 const imgFrame13 = new URL('./art/36070bc0-d1e6-481c-86f0-66578b7dafdc.svg', import.meta.url).href;
 
 export default function Component() {
+  const { backgroundProps, entranceProps, showBackground } = useSceneBackground(true);
   return (
-    <div className="bg-white relative h-full w-full" data-node-id="8296:5677" data-name="投票底图">
+    <div className="bg-white relative h-full w-full" data-node-id="8296:5677" data-name="投票底图"
+      style={showBackground ? undefined : { backgroundColor: "#1f2b42" }}>
       <div className="absolute h-[1080px] left-0 top-0 w-[1920px]" data-node-id="8296:5676" data-name="1110_2 1">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none h-full w-full" src={img111021} />
+        <img {...backgroundProps} alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none h-full w-full" src={img111021} />
       </div>
-      <WishbookEntranceLabel />
+      <div {...entranceProps}><WishbookEntranceLabel /></div>
     </div>
   );
 }
 
 export function WishbookEntranceLabel() {
   return (
-      <button type="button" aria-label="打开心意征集簿" className="school-vote-entrance-label absolute contents cursor-pointer left-[821px] top-[724px]" data-node-id="8564:6466" data-name="心意征集簿 字牌">
-        <img className="school-vote-entry-board" src={img111021} alt="" aria-hidden="true" />
-        <div className="school-vote-wordmark">
-          <div className="school-vote-wordmark__origin">
-
+    <>
+      <button type="button" aria-label="打开心意征集簿" className="school-vote-entrance-label cursor-pointer" data-node-id="8564:6466" data-name="心意征集簿 字牌" />
+      <img className="school-vote-entry-board" src={img111021} alt="" aria-hidden="true" />
+      <div className="school-vote-wordmark" aria-hidden="true">
+        <div className="school-vote-wordmark__origin">
           <div className="absolute h-[19px] left-[830px] top-[780px] w-[128px]" data-node-id="8564:6467">
             <img alt="" className="absolute block inset-0 max-w-none h-full w-full" src={imgFrame13} />
           </div>
@@ -39,8 +44,8 @@ export function WishbookEntranceLabel() {
           <p className="[word-break:break-word] absolute font-['Noto_Serif_SC:Regular'] font-normal h-[40px] leading-[36px] left-[978px] text-[#f4f4f4] text-[20px] [text-shadow:1px_2px_7.3px_rgba(0,0,0,0.39)] top-[818px] w-[155px]" data-node-id="8564:6597">
             The Wishbook
           </p>
-          </div>
         </div>
-      </button>
+      </div>
+    </>
   );
 }

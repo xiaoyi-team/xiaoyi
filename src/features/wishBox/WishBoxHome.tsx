@@ -1,10 +1,11 @@
-import type { Ref } from "react";
+import { useEffect, type Ref } from "react";
 import { Link } from "react-router";
 import AnnouncementBoard from "./AnnouncementBoard";
 import type { AnnouncementViewData } from "./announcementSample";
 import backDoubleChevron from "../../assets/wish-box/back-double-chevron.svg";
 import backTouch from "../../assets/wish-box/announcement-back-touch.svg";
-import gardenBackground from "../../assets/wish-box/wish-box-home-background.png";
+import { sceneBackgrounds } from "../../lib/scene-backgrounds";
+import { useSceneBackground } from "../../lib/useSceneBackground";
 import wishlandSign from "../../assets/wish-box/wishland-sign.png";
 import announcementSign from "../../assets/wish-box/announcement-hint-sign.png";
 import mobileHatchLeft from "../../assets/wish-box/mobile-wishland-hatch-left.svg";
@@ -19,6 +20,7 @@ type WishBoxHomeProps = {
   announcementButtonRef: Ref<HTMLButtonElement>;
   onOpenTimeline: () => void;
   wishlandButtonRef: Ref<HTMLButtonElement>;
+  onEntranceReady: () => void;
   inactive: boolean;
 };
 
@@ -29,8 +31,15 @@ function WishBoxHome({
   announcementButtonRef,
   onOpenTimeline,
   wishlandButtonRef,
+  onEntranceReady,
   inactive,
 }: WishBoxHomeProps) {
+  const { backgroundProps, entranceProps, pending, showBackground } = useSceneBackground();
+
+  useEffect(() => {
+    if (!pending && !inactive) onEntranceReady();
+  }, [pending, inactive, onEntranceReady]);
+
   return (
     <section
       className="wish-box-home absolute inset-0 grid place-items-center"
@@ -39,16 +48,17 @@ function WishBoxHome({
       aria-hidden={inactive}
     >
       <div className="wish-box-home-slot relative">
-        <div className="wish-box-home-canvas">
+        <div className="wish-box-home-canvas" style={showBackground ? undefined : { backgroundColor: "#272e2a" }}>
           <img
-            src={gardenBackground}
+            {...backgroundProps}
+            src={sceneBackgrounds["/wish-box"]}
             alt=""
             aria-hidden="true"
             draggable={false}
             className="wish-box-home-background pointer-events-none absolute left-0 top-0 w-full object-contain"
           />
 
-          <h1 className="wish-box-home-sign absolute">
+          <h1 {...entranceProps} className="wish-box-home-sign absolute">
             <button
               ref={wishlandButtonRef}
               type="button"
@@ -90,12 +100,12 @@ function WishBoxHome({
             </button>
           </h1>
 
-          <div className="wish-box-home-announcement-sign" aria-hidden="true">
+          <div {...entranceProps} className="wish-box-home-announcement-sign" aria-hidden="true">
             <img src={announcementSign} alt="" draggable={false} />
             <span>点击下方查看最新公告</span>
           </div>
 
-          <div className="wish-box-home-announcement absolute">
+          <div {...entranceProps} className="wish-box-home-announcement absolute">
             <div
               aria-hidden="true"
               className="wish-box-home-announcement-preview pointer-events-none absolute left-0 top-0 aspect-video"

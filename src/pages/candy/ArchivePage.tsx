@@ -1,4 +1,5 @@
 import { useState, type MouseEvent, type FocusEvent } from 'react';
+import { sceneBackgrounds } from '../../lib/scene-backgrounds';
 import { useCandyArchive } from './useCandyArchive';
 import { FaHeart, FaRegHeart } from 'react-icons/fa';
 import ZoomViewport from './ZoomViewport';
@@ -46,7 +47,7 @@ export default function ArchivePage({ items, onBack, onLoginRequired, initialOpe
     if (text && candyCategories.includes(text)) setCategory(text);
   }
   return <ZoomViewport><main className="relative h-full overflow-hidden bg-[#050d0f]">
-    <div className="absolute inset-0 bg-cover bg-center" style={{backgroundImage: 'url(/assets/figma/8f682889-ca65-48de-af8d-9bbbb8f7ef41.png)'}} />
+    <div className={`absolute inset-0 bg-cover bg-center${open ? '' : ' min-[1024px]:hidden'}`} style={{backgroundImage: `url(${sceneBackgrounds['/candy']})`}} />
     {storageError && <p role="alert" className="absolute bottom-0 z-50 bg-[#050d0f] p-2">{storageError}</p>}
     {!open ? <>
       <div className="hidden min-[1024px]:block relative h-[1080px] w-[1920px]" onClick={event => { const button=(event.target as HTMLElement).closest('button'); if(button?.dataset.name?.includes('打开图鉴')) setOpen(true); if(button?.dataset.name?.includes('返回花园')) onBack?.(); }}><DesktopEntrance /></div>

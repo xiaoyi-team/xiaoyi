@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router";
+import { createBrowserRouter, Link, Navigate } from "react-router";
 import { lazy, Suspense } from "react";
 
 import { AdminEntry } from "../features/admin/AdminEntry";
@@ -14,6 +14,48 @@ import PolicyPage from "../pages/PolicyPage";
 const CandyPage = lazy(() => import("../pages/CandyPage"));
 const SchoolVotePage = lazy(() => import("../pages/vote/SchoolVotePage"));
 const XiaoYiPage = lazy(() => import("../pages/XiaoYiPage"));
+
+function SceneRouteBack() {
+  return (
+    <Link
+      to="/home"
+      data-return-feedback
+      className="absolute left-4 top-4 inline-flex min-h-11 items-center rounded-md px-3 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      返回首页
+    </Link>
+  );
+}
+
+function SceneRouteLoading() {
+  return (
+    <main aria-label="场景加载" className="relative grid min-h-dvh place-items-center bg-black text-white">
+      <SceneRouteBack />
+      <p role="status" className="text-white/80">正在加载场景…</p>
+    </main>
+  );
+}
+
+function SceneRouteError() {
+  return (
+    <main aria-labelledby="scene-route-error-title" className="relative grid min-h-dvh place-items-center bg-black px-6 py-16 text-white">
+      <SceneRouteBack />
+      <div className="max-w-md text-center">
+        <div role="alert">
+          <h1 id="scene-route-error-title" className="text-xl font-semibold">场景加载失败</h1>
+          <p className="mt-3 text-sm text-white/80">网络异常或场景资源加载中断，请检查网络后重试。</p>
+        </div>
+        <button
+          type="button"
+          className="mt-6 inline-flex min-h-11 items-center rounded-md border border-white/40 px-4 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+          onClick={() => window.location.reload()}
+        >
+          重新加载
+        </button>
+      </div>
+    </main>
+  );
+}
 
 function TeamHomePage() {
   return (
@@ -60,24 +102,27 @@ const router = createBrowserRouter([
   },
   {
     path: "/school-vote",
+    errorElement: <SceneRouteError />,
     element: (
-      <Suspense fallback={null}>
+      <Suspense fallback={<SceneRouteLoading />}>
         <SchoolVotePage />
       </Suspense>
     ),
   },
   {
     path: "/xiaoyi",
+    errorElement: <SceneRouteError />,
     element: (
-      <Suspense fallback={null}>
+      <Suspense fallback={<SceneRouteLoading />}>
         <XiaoYiPage />
       </Suspense>
     ),
   },
   {
     path: "/candy",
+    errorElement: <SceneRouteError />,
     element: (
-      <Suspense fallback={null}>
+      <Suspense fallback={<SceneRouteLoading />}>
         <CandyPage />
       </Suspense>
     ),

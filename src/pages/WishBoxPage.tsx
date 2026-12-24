@@ -92,12 +92,11 @@ function WishBoxPage() {
     setTimelineScrollIntent((current) => current?.id === id ? null : current);
   }, []);
 
-  useEffect(() => {
-    if (currentView === "home" && restoreWishlandFocusRef.current) {
-      wishlandButtonRef.current?.focus();
-      restoreWishlandFocusRef.current = false;
-    }
-  }, [currentView]);
+  const restoreWishlandFocus = useCallback(() => {
+    if (!restoreWishlandFocusRef.current) return;
+    restoreWishlandFocusRef.current = false;
+    if (document.activeElement === document.body) wishlandButtonRef.current?.focus();
+  }, []);
 
   useLayoutEffect(() => {
     announcementOpenRef.current = announcementOpen;
@@ -228,6 +227,7 @@ function WishBoxPage() {
           announcementButtonRef={announcementButtonRef}
           onOpenTimeline={openTimeline}
           wishlandButtonRef={wishlandButtonRef}
+          onEntranceReady={restoreWishlandFocus}
           inactive={announcementOpen}
         />
       ) : null}

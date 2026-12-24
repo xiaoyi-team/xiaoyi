@@ -71,12 +71,15 @@ function SignInOverlay({ rewardAnchorRef, sceneRef, touchSceneScale, open, point
   const titleId = useId();
   const viewportBoardScale = useSyncExternalStore(subscribeToViewport, readSignInBoardScale);
   const [sceneBounds, setSceneBounds] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  const [hasOpened, setHasOpened] = useState(open);
   const boardScale = sceneRef && viewportBoardScale !== null && sceneBounds
     ? sceneBounds.width / 1920 : viewportBoardScale;
   const mobile = viewportBoardScale === null;
   const touchScale = mobile ? touchSceneScale ?? null : null;
   const pcSceneBounds = mobile ? null : sceneBounds;
   const activeDrawResult = open && onDismissDraw ? drawResult : null;
+
+  if (open && !hasOpened) setHasOpened(true);
 
   useLayoutEffect(() => {
     const scene = sceneRef?.current;
@@ -199,7 +202,7 @@ function SignInOverlay({ rewardAnchorRef, sceneRef, touchSceneScale, open, point
                 : touchScale !== null ? { transform: `scale(${touchScale})` } : undefined
             }
           >
-            <SignInBoard titleId={titleId} mobile={boardScale === null} statView={statView} awardListView={awardListView} awardClaim={awardClaim} onOpenAward={onOpenAward} quoteView={quoteView} quoteResult={quoteResult} calendar={calendar} signIn={signIn} />
+            {hasOpened && <SignInBoard titleId={titleId} mobile={boardScale === null} statView={statView} awardListView={awardListView} awardClaim={awardClaim} onOpenAward={onOpenAward} quoteView={quoteView} quoteResult={quoteResult} calendar={calendar} signIn={signIn} />}
           </div>
         </div>
         {children}

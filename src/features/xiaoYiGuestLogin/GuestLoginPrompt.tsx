@@ -31,11 +31,14 @@ function GuestLoginPrompt({ open, onClose, onLogin, touchSceneScale, pcSceneScal
   const dialogRef = useRef<HTMLDialogElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [surfaceHeight, setSurfaceHeight] = useState<number>();
+  const [hasOpened, setHasOpened] = useState(open);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const backdropPressRef = useRef(false);
   const closeRequestedRef = useRef(false);
   const titleId = useId();
   const descriptionId = useId();
+
+  if (open && !hasOpened) setHasOpened(true);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -125,8 +128,10 @@ function GuestLoginPrompt({ open, onClose, onLogin, touchSceneScale, pcSceneScal
         <div className="guest-login-prompt__decoration" aria-hidden="true">
           <div className="guest-login-prompt__paper" />
           <div className="guest-login-prompt__inner-border" />
-          <img className="guest-login-prompt__seal" src={seal} alt="" />
-          <img className="guest-login-prompt__iris" src={iris} alt="" />
+          {hasOpened && <>
+            <img className="guest-login-prompt__seal" src={seal} alt="" />
+            <img className="guest-login-prompt__iris" src={iris} alt="" />
+          </>}
         </div>
         <div className="guest-login-prompt__scroll">
           <div className="guest-login-prompt__content">

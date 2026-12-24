@@ -13,7 +13,6 @@ import { useHomeAnnouncements } from "../features/home/hooks/useHomeAnnouncement
 import { useAnnouncementPopupStatus } from "../features/home/hooks/useAnnouncementPopupStatus";
 import { announcementSeenKey, announcementVersion, latestPopupAnnouncement, readAnnouncementVersions } from "../features/home/announcementVersions";
 import "../features/home/home-page.css";
-import "../fonts/noto-serif-sc.css";
 import "../fonts/cormorant-garamond.css";
 
 function HomePage() {

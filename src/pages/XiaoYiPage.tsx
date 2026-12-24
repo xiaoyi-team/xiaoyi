@@ -1,11 +1,12 @@
 import RewardNotice from "../features/xiaoYiSignIn/RewardNotice";
 import { useSignInAwardGet } from "../features/xiaoYiSignIn/useSignInAwardGet";
 import { useSignInAwardList } from "../features/xiaoYiSignIn/useSignInAwardList";
-import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import { useAuth } from "../auth/AuthContext";
 import { useGoLogin } from "../auth/navigation";
-import atticBackground from "../assets/xiao-yi-scene/attic-background.png";
+import { sceneBackgrounds } from "../lib/scene-backgrounds";
+import { useSceneBackground } from "../lib/useSceneBackground";
 import backArrow from "../assets/xiao-yi-scene/back-arrow.svg";
 import signInCalendar from "../assets/xiao-yi-scene/sign-in-calendar.png";
 import signInWordmark from "../assets/xiao-yi-scene/sign-in-wordmark.png";
@@ -27,6 +28,7 @@ const TOUCH_SCENE_WIDTH = 667;
 const TOUCH_SCENE_HEIGHT = 375;
 
 function XiaoYiPage() {
+  const { backgroundProps, entranceProps } = useSceneBackground();
   const { initializing, isAuthenticated, user, refreshUser } = useAuth();
   const goLogin = useGoLogin();
   const statView = useSignInStat();
@@ -43,6 +45,10 @@ function XiaoYiPage() {
   const [sceneScale, setSceneScale] = useState(0);
   const [touchSceneScale, setTouchSceneScale] = useState(0);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [signInWordmarkReady, setSignInWordmarkReady] = useState(false);
+  const readCachedSignInWordmark = useCallback((image: HTMLImageElement | null) => {
+    if (image?.complete && image.naturalWidth > 0) setSignInWordmarkReady(true);
+  }, []);
   const [pointerOpenedSignIn, setPointerOpenedSignIn] = useState(false);
   const authSession = useMemo(() => ({ initializing, isAuthenticated, user }), [initializing, isAuthenticated, user]);
   const [openAward, setOpenAward] = useState<{ owner: typeof authSession; id: number } | null>(null);
@@ -177,19 +183,21 @@ function XiaoYiPage() {
           <div className="xiao-yi-page__scene">
             {/* Figma 1510:2868 extends 1px below the 1920 × 1080 scene. */}
             <img
+              {...backgroundProps}
               className="xiao-yi-page__background"
-              src={atticBackground}
+              src={sceneBackgrounds["/xiaoyi"]}
               width={3344}
               height={1882}
               alt=""
               draggable={false}
             />
-            <XiaoYiCharacter />
+            <div {...entranceProps}><XiaoYiCharacter /></div>
             <Link data-return-feedback className="xiao-yi-page__back" to="/home" aria-label="返回首页">
               <img src={backArrow} width={74} height={64} alt="" draggable={false} />
               <span>返回</span>
             </Link>
             <button
+              {...entranceProps}
               className="xiao-yi-page__sign-in"
               type="button"
               disabled={profileRefreshing}
@@ -229,7 +237,22 @@ function XiaoYiPage() {
               }}
             >
               <img className="xiao-yi-page__calendar" src={signInCalendar} width={83} height={104} alt="" draggable={false} />
-              <img className="xiao-yi-page__wordmark" src={signInWordmark} width={262} height={108} alt="" draggable={false} />
+              <img
+                ref={readCachedSignInWordmark}
+                className="xiao-yi-page__wordmark"
+                data-scene-hidden={!signInWordmarkReady || undefined}
+                src={signInWordmark}
+                width={262}
+                height={108}
+                alt=""
+                draggable={false}
+                onLoad={() => setSignInWordmarkReady(true)}
+              />
+              {!signInWordmarkReady && (
+                <span className="xiao-yi-page__wordmark xiao-yi-page__wordmark-placeholder" aria-hidden="true">
+                  每日逸签
+                </span>
+              )}
             </button>
           </div>
         </div>

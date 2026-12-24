@@ -8,7 +8,6 @@ import openVideo from "../../assets/opening/gate-open.mp4";
 import title from "../../assets/opening/title.svg";
 import shadow from "../../assets/opening/title-shadow.svg";
 import { shouldShowOpening } from "./entryPolicy";
-import "../../fonts/noto-serif-sc.css";
 import "./opening.css";
 
 const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;

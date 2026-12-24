@@ -3,6 +3,10 @@
 @import "./fonts/noto-serif-sc.css";
 @import "./return-feedback.css";
 
+[data-scene-hidden] {
+  visibility: hidden;
+}
+
 :root {
   --interface-font: "Noto Serif SC", "Songti SC", SimSun, serif;
 }
