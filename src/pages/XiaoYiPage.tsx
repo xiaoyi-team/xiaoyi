@@ -14,6 +14,7 @@ import signInCalendar from "../assets/xiao-yi-scene/sign-in-calendar.png";
 import signInWordmark from "../assets/xiao-yi-scene/sign-in-wordmark.png";
 import GuestLoginPrompt from "../features/xiaoYiGuestLogin/GuestLoginPrompt";
 import SignInOverlay from "../features/xiaoYiSignIn/SignInOverlay";
+import { useSignInArtworkPreload } from "../features/xiaoYiSignIn/useSignInArtworkPreload";
 import { useSignInCalendar } from "../features/xiaoYiSignIn/useSignInCalendar";
 import { useSignInQuote, type SignInQuoteView } from "../features/xiaoYiSignIn/useSignInQuote";
 import type { SignInQuote } from "../features/xiaoYiSignIn/sign-in-quote";
@@ -27,7 +28,7 @@ import "./xiao-yi-page.css";
 const { width: SCENE_WIDTH, height: SCENE_HEIGHT } = desktopCanvas;
 
 function XiaoYiPage() {
-  const { pending, backgroundProps, entranceProps } = useSceneBackground(sceneBackgrounds["/xiaoyi"]);
+  const { pending, showBackground, backgroundProps, entranceProps } = useSceneBackground(sceneBackgrounds["/xiaoyi"]);
   useRouteSceneLoading(pending);
   const { initializing, isAuthenticated, user, refreshUser } = useAuth();
   const goLogin = useGoLogin();
@@ -45,6 +46,9 @@ function XiaoYiPage() {
   const [sceneScale, setSceneScale] = useState(0);
   const [touchSceneScale, setTouchSceneScale] = useState(0);
   const [signInOpen, setSignInOpen] = useState(false);
+  const signInOpenedRef = useRef(false);
+  const [characterReady, setCharacterReady] = useState(false);
+  const markCharacterReady = useCallback(() => setCharacterReady(true), []);
   const [signInWordmarkReady, setSignInWordmarkReady] = useState(false);
   const readCachedSignInWordmark = useCallback((image: HTMLImageElement | null) => {
     if (image?.complete && image.naturalWidth > 0) setSignInWordmarkReady(true);
@@ -87,6 +91,12 @@ function XiaoYiPage() {
   const [profileRefreshing, setProfileRefreshing] = useState(false);
   // A touch hold does not consistently retain the native :active pseudo-class.
   const [signInPressed, setSignInPressed] = useState(false);
+
+  useSignInArtworkPreload(
+    showBackground && characterReady && sceneScale > 0 && signInWordmarkReady
+      && !initializing && isAuthenticated && user !== null && !signInOpen,
+    signInOpenedRef,
+  );
 
   async function submitForDraw() {
     const date = getBeijingDate(new Date());
@@ -185,7 +195,7 @@ function XiaoYiPage() {
               alt=""
               draggable={false}
             />
-            <div {...entranceProps}><XiaoYiCharacter /></div>
+            <div {...entranceProps}><XiaoYiCharacter onReady={markCharacterReady} /></div>
             <Link data-return-feedback data-scene-hidden={pending || undefined} inert={pending || undefined} className="xiao-yi-page__back" to="/home" aria-label="返回首页">
               <img src={backArrow} width={74} height={64} alt="" draggable={false} />
               <span>返回</span>
@@ -227,6 +237,7 @@ function XiaoYiPage() {
 
                 dispatchDate({ type: "refresh-today", date: getBeijingDate(new Date()) });
                 setPointerOpenedSignIn(event.detail > 0);
+                signInOpenedRef.current = true;
                 setSignInOpen(true);
               }}
             >

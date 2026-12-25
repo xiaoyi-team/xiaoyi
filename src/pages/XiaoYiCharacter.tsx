@@ -49,7 +49,7 @@ type DragGesture = {
   limits: { left: number; right: number; top: number; bottom: number };
 };
 
-export default function XiaoYiCharacter() {
+export default function XiaoYiCharacter({ onReady }: { onReady: () => void }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<SpinePlayer | null>(null);
   const playingRef = useRef(false);
@@ -247,6 +247,7 @@ export default function XiaoYiCharacter() {
         success(loadedPlayer) {
           playerRef.current = loadedPlayer;
           setReady(true);
+          onReady();
           const animations = loadedPlayer.skeleton?.data.animations ?? [];
           const idle = animations.find(animation => animation.name === idleAnimation)
             ?? animations.find(animation => animation.name.startsWith("idle"));
@@ -275,7 +276,7 @@ export default function XiaoYiCharacter() {
       if (holdTimerRef.current !== null) clearTimeout(holdTimerRef.current);
       player.dispose();
     };
-  }, []);
+  }, [onReady]);
 
   return (
     <button type="button" className="xiao-yi-page__character" aria-label="与萧逸互动"

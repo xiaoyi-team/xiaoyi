@@ -9,33 +9,28 @@ import type { SignInStatView } from "./useSignInStat";
 import type { SignInQuoteView } from "./useSignInQuote";
 import type { useSignInAdd } from "./useSignInAdd";
 import { SIGN_IN_QUOTE_PENDING_MESSAGE } from "./DrawCardOverlay";
+import {
+  calendarPaper, coverFold, coverLeft, coverRight, iris, photoCover,
+  quotePaper, rewardsPaper, rewardsPaperMobile, titlePaper,
+} from "./sign-in-critical-artwork";
 import bindingHole from "../../assets/xiao-yi-sign-in/binding-hole.svg";
 import bindingRing from "../../assets/xiao-yi-sign-in/binding-ring.svg";
 import bottomFlourish from "../../assets/xiao-yi-sign-in/bottom-flourish.svg";
 import calendarArrows from "../../assets/xiao-yi-sign-in/calendar-arrows.svg";
-import calendarPaper from "../../assets/xiao-yi-sign-in/calendar-paper.png";
-import coverFold from "../../assets/xiao-yi-sign-in/cover-fold.png";
-import coverLeft from "../../assets/xiao-yi-sign-in/cover-left.png";
-import coverRight from "../../assets/xiao-yi-sign-in/cover-right.png";
 import gift30 from "../../assets/xiao-yi-sign-in/gift-30.png";
 import gift111 from "../../assets/xiao-yi-sign-in/gift-111.png";
 import gift365 from "../../assets/xiao-yi-sign-in/gift-365.png";
 import giftIcon from "../../assets/xiao-yi-sign-in/gift-icon.svg";
-import iris from "../../assets/xiao-yi-sign-in/iris.png";
 import paperclip from "../../assets/xiao-yi-sign-in/paperclip.svg";
-import photoCover from "../../assets/xiao-yi-sign-in/photo-cover.png";
 import photoDog from "../../assets/xiao-yi-sign-in/photo-dog.png";
 import photoRace from "../../assets/xiao-yi-sign-in/photo-race.png";
 import plantLines from "../../assets/xiao-yi-sign-in/plant-lines.svg";
 import progressDot from "../../assets/xiao-yi-sign-in/progress-dot.svg";
 import quoteLabelPaper from "../../assets/xiao-yi-sign-in/quote-label-paper.png";
-import quotePaper from "../../assets/xiao-yi-sign-in/quote-paper.png";
 import rewardPlaceholderPc from "../../assets/xiao-yi-sign-in/reward-placeholder-pc.png";
 import rewardPlaceholderTouch from "../../assets/xiao-yi-sign-in/reward-placeholder-touch.png";
 
 import rewardRivet from "../../assets/xiao-yi-sign-in/reward-rivet.svg";
-import rewardsPaper from "../../assets/xiao-yi-sign-in/rewards-paper.png";
-import rewardsPaperMobile from "../../assets/xiao-yi-sign-in/rewards-paper-mobile.png";
 import seal from "../../assets/xiao-yi-sign-in/seal.svg";
 import selectedDateRing from "../../assets/xiao-yi-sign-in/selected-date-ring.svg";
 import signInStamp from "../../assets/xiao-yi-sign-in/sign-in-stamp.svg";
@@ -46,7 +41,6 @@ import starGold from "../../assets/xiao-yi-sign-in/star-gold.svg";
 import starGoldLarge from "../../assets/xiao-yi-sign-in/star-gold-large.svg";
 import starGoldRewards from "../../assets/xiao-yi-sign-in/star-gold-rewards.svg";
 import starGoldToday from "../../assets/xiao-yi-sign-in/star-gold-today.svg";
-import titlePaper from "../../assets/xiao-yi-sign-in/title-paper.png";
 import titlePin from "../../assets/xiao-yi-sign-in/title-pin.svg";
 import titleStar from "../../assets/xiao-yi-sign-in/title-star.svg";
 import todayBlueCircle from "../../assets/xiao-yi-sign-in/today-blue-circle.svg";
