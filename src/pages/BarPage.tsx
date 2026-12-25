@@ -16,7 +16,8 @@ import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } 
 import { Link } from 'react-router'
 import '../features/bar/BarPage.css'
 
-const touchViewport = window.matchMedia('(max-width: 1024px)')
+const touchViewportMedia = '(max-width: 1024px)'
+const touchViewport = window.matchMedia(touchViewportMedia)
 const subscribeToTouchViewport = (onChange: () => void) => {
   touchViewport.addEventListener('change', onChange)
   return () => touchViewport.removeEventListener('change', onChange)
@@ -180,12 +181,14 @@ function CalculatorSession({ isTouchViewport, onClose }: { isTouchViewport: bool
 export default function BarPage() {
   const [open, setOpen] = useState(false)
   const isTouchViewport = useSyncExternalStore(subscribeToTouchViewport, getTouchViewportSnapshot, getTouchViewportServerSnapshot)
-  const { backgroundProps, entranceProps } = useSceneBackground(!isTouchViewport)
+  const { backgroundProps, entranceProps } = useSceneBackground(
+    isTouchViewport ? touchBackground : sceneBackgrounds['/bar'],
+  )
   return (
     <main className="bar-page" aria-label="杂草酒吧">
       <div className="bar-scene">
         <picture className="bar-scene__background">
-          <source media="(max-width: 1024px)" srcSet={touchBackground} />
+          <source media={touchViewportMedia} srcSet={touchBackground} />
           <img {...backgroundProps} src={sceneBackgrounds['/bar']} alt="" />
         </picture>
         {!open && <Link data-return-feedback className="bar-back" to="/home" aria-label="返回首页">

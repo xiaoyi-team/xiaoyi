@@ -34,7 +34,7 @@ function WishBoxHome({
   onEntranceReady,
   inactive,
 }: WishBoxHomeProps) {
-  const { backgroundProps, entranceProps, pending } = useSceneBackground();
+  const { backgroundProps, entranceProps, pending } = useSceneBackground(sceneBackgrounds["/wish-box"]);
 
   useEffect(() => {
     if (!pending && !inactive) onEntranceReady();

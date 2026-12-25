@@ -9,7 +9,7 @@ import { DesktopPitSign, MobilePitSign } from './PitEntranceSigns';
 
 export default function PitEntrance({ mobile, onEnter }: { mobile: boolean; onEnter: () => void }) {
   const navigate = useNavigate();
-  const { backgroundProps, entranceProps } = useSceneBackground(!mobile);
+  const { backgroundProps, entranceProps } = useSceneBackground(sceneBackgrounds['/pit-signal']);
 
   return (
     <div className="pit-entrance-artboard">

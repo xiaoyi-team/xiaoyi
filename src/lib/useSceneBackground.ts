@@ -1,50 +1,43 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 export const PC_SCENE_MEDIA = "(width > 1024px)";
 type Status = "pending" | "ready" | "unavailable";
 
-export function useSceneBackground(onDesktop: string | boolean = PC_SCENE_MEDIA) {
-  const media = useMemo(
-    () => typeof onDesktop === "string" ? window.matchMedia(onDesktop) : null,
-    [onDesktop],
-  );
-  const subscribe = useCallback((listener: () => void) => {
-    media?.addEventListener("change", listener);
-    return () => media?.removeEventListener("change", listener);
-  }, [media]);
-  const enabled = useSyncExternalStore(subscribe, () => media?.matches ?? (onDesktop === true));
+export function useSceneBackground(source: string | null) {
   const imageRef = useRef<HTMLImageElement>(null);
-  const [state, setState] = useState<{ enabled: boolean; status: Status }>({ enabled, status: "pending" });
+  const [state, setState] = useState<{ source: string | null; status: Status }>({ source, status: "pending" });
 
-  // A responsive source may have changed while coordination was disabled.
-  if (state.enabled !== enabled) setState({ enabled, status: "pending" });
+  if (state.source !== source) setState({ source, status: "pending" });
 
   useLayoutEffect(() => {
     const image = imageRef.current;
-    if (!enabled || !image) return;
+    if (!source || !image) return;
 
+    const expectedSrc = new URL(source, image.baseURI).href;
     let observing = true;
+    let decoding = false;
 
     function settle(status: Status) {
       if (!observing) return;
-      setState({ enabled, status });
+      setState({ source, status });
     }
 
     function handleError() {
-      settle("unavailable");
+      if (!image?.currentSrc || image.currentSrc === expectedSrc) settle("unavailable");
     }
 
     const handleLoad = () => {
-      // A picture can briefly report the Touch source during a resize to PC.
-      if (image.currentSrc !== image.src) return;
+      // A picture can still report the previous candidate during a resize.
+      if (decoding || image.currentSrc !== expectedSrc) return;
+      decoding = true;
       void image.decode().then(() => {
-        if (image.currentSrc === image.src) settle("ready");
+        if (image.currentSrc === expectedSrc) settle("ready");
       }, handleError);
     };
 
     image.addEventListener("load", handleLoad);
     image.addEventListener("error", handleError);
-    if (image.complete && image.currentSrc === image.src) {
+    if (image.complete && image.currentSrc === expectedSrc) {
       if (image.naturalWidth > 0) handleLoad();
       else handleError();
     }
@@ -54,11 +47,11 @@ export function useSceneBackground(onDesktop: string | boolean = PC_SCENE_MEDIA)
       image.removeEventListener("load", handleLoad);
       image.removeEventListener("error", handleError);
     };
-  }, [enabled]);
+  }, [source]);
 
-  const status = state.enabled === enabled ? state.status : "pending";
-  const pending = enabled && status === "pending";
-  const showBackground = !enabled || status === "ready";
+  const status = state.source === source ? state.status : "pending";
+  const pending = source !== null && status === "pending";
+  const showBackground = source === null || status === "ready";
 
   return {
     pending,

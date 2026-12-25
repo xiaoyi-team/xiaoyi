@@ -28,7 +28,7 @@ const TOUCH_SCENE_WIDTH = 667;
 const TOUCH_SCENE_HEIGHT = 375;
 
 function XiaoYiPage() {
-  const { backgroundProps, entranceProps } = useSceneBackground();
+  const { backgroundProps, entranceProps } = useSceneBackground(sceneBackgrounds["/xiaoyi"]);
   const { initializing, isAuthenticated, user, refreshUser } = useAuth();
   const goLogin = useGoLogin();
   const statView = useSignInStat();
