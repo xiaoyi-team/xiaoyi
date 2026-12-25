@@ -1,4 +1,6 @@
 import { sceneBackgrounds } from '../lib/scene-backgrounds'
+import SceneLoading from '../components/SceneLoading'
+import { useLoadingReturnFocus } from '../lib/useLoadingReturnFocus'
 import { useSceneBackground } from '../lib/useSceneBackground'
 import touchBackground from '../assets/bar/source/background/touch-background.png'
 import CalculatorEntrance from '../features/bar/CalculatorEntrance'
@@ -181,9 +183,10 @@ function CalculatorSession({ isTouchViewport, onClose }: { isTouchViewport: bool
 export default function BarPage() {
   const [open, setOpen] = useState(false)
   const isTouchViewport = useSyncExternalStore(subscribeToTouchViewport, getTouchViewportSnapshot, getTouchViewportServerSnapshot)
-  const { backgroundProps, entranceProps } = useSceneBackground(
+  const { pending, backgroundProps, entranceProps } = useSceneBackground(
     isTouchViewport ? touchBackground : sceneBackgrounds['/bar'],
   )
+  const backRef = useLoadingReturnFocus(pending, '.bar-back')
   return (
     <main className="bar-page" aria-label="杂草酒吧">
       <div className="bar-scene">
@@ -191,7 +194,7 @@ export default function BarPage() {
           <source media={touchViewportMedia} srcSet={touchBackground} />
           <img {...backgroundProps} src={sceneBackgrounds['/bar']} alt="" />
         </picture>
-        {!open && <Link data-return-feedback className="bar-back" to="/home" aria-label="返回首页">
+        {!open && <Link data-return-feedback data-scene-hidden={pending || undefined} inert={pending || undefined} className="bar-back" to="/home" aria-label="返回首页">
           <svg className="bar-back__icon" viewBox="0 0 74 64" fill="none" aria-hidden="true">
             <path d="M48 17L31 31.7027L48 46.4054M65 17L48 31.7027L65 46.4054" stroke="white" strokeWidth="4" strokeLinecap="round" />
           </svg>
@@ -201,6 +204,7 @@ export default function BarPage() {
           <CalculatorEntrance onOpen={() => setOpen(true)} />
         </div>
         {open && <CalculatorSession isTouchViewport={isTouchViewport} onClose={() => setOpen(false)} /> }
+        {pending && <SceneLoading backRef={backRef} />}
       </div>
     </main>
   )

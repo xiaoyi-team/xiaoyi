@@ -7,6 +7,8 @@ import { useAuth } from "../auth/AuthContext";
 import { useGoLogin } from "../auth/navigation";
 import { sceneBackgrounds } from "../lib/scene-backgrounds";
 import { useSceneBackground } from "../lib/useSceneBackground";
+import { desktopCanvas, fitScene, touchCanvas } from "../lib/sceneCanvas";
+import { useRouteSceneLoading } from "../lib/useRouteSceneLoading";
 import backArrow from "../assets/xiao-yi-scene/back-arrow.svg";
 import signInCalendar from "../assets/xiao-yi-scene/sign-in-calendar.png";
 import signInWordmark from "../assets/xiao-yi-scene/sign-in-wordmark.png";
@@ -22,13 +24,11 @@ import { createSignInDateState, getBeijingDate, getNextBeijingMidnight, signInDa
 import XiaoYiCharacter from "./XiaoYiCharacter";
 import "./xiao-yi-page.css";
 
-const SCENE_WIDTH = 1920;
-const SCENE_HEIGHT = 1080;
-const TOUCH_SCENE_WIDTH = 667;
-const TOUCH_SCENE_HEIGHT = 375;
+const { width: SCENE_WIDTH, height: SCENE_HEIGHT } = desktopCanvas;
 
 function XiaoYiPage() {
-  const { backgroundProps, entranceProps } = useSceneBackground(sceneBackgrounds["/xiaoyi"]);
+  const { pending, backgroundProps, entranceProps } = useSceneBackground(sceneBackgrounds["/xiaoyi"]);
+  useRouteSceneLoading(pending);
   const { initializing, isAuthenticated, user, refreshUser } = useAuth();
   const goLogin = useGoLogin();
   const statView = useSignInStat();
@@ -151,15 +151,9 @@ function XiaoYiPage() {
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
 
-      const scale = Math.min(
-        entry.contentRect.width / SCENE_WIDTH,
-        entry.contentRect.height / SCENE_HEIGHT,
-      );
-      setSceneScale(scale);
-      setTouchSceneScale(Math.min(
-        entry.contentRect.width / TOUCH_SCENE_WIDTH,
-        entry.contentRect.height / TOUCH_SCENE_HEIGHT,
-      ));
+      const { width, height } = entry.contentRect;
+      setSceneScale(fitScene(width, height, desktopCanvas));
+      setTouchSceneScale(fitScene(width, height, touchCanvas));
     });
 
     observer.observe(viewport);
@@ -167,7 +161,7 @@ function XiaoYiPage() {
   }, []);
 
   return (
-    <main className="xiao-yi-page" aria-label="萧逸家">
+    <main className="xiao-yi-page" aria-label="萧逸家" data-scene-hidden={pending || undefined} inert={pending || undefined}>
       <div className="xiao-yi-page__viewport" ref={viewportRef}>
         <div
           className="xiao-yi-page__slot"
@@ -192,7 +186,7 @@ function XiaoYiPage() {
               draggable={false}
             />
             <div {...entranceProps}><XiaoYiCharacter /></div>
-            <Link data-return-feedback className="xiao-yi-page__back" to="/home" aria-label="返回首页">
+            <Link data-return-feedback data-scene-hidden={pending || undefined} inert={pending || undefined} className="xiao-yi-page__back" to="/home" aria-label="返回首页">
               <img src={backArrow} width={74} height={64} alt="" draggable={false} />
               <span>返回</span>
             </Link>

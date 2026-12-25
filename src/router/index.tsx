@@ -1,5 +1,6 @@
 import { createBrowserRouter, Link, Navigate } from "react-router";
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
+import LazySceneLoading from "./LazySceneLoading";
 
 import { AdminEntry } from "../features/admin/AdminEntry";
 import HomePage from "../pages/HomePage";
@@ -24,15 +25,6 @@ function SceneRouteBack() {
     >
       返回首页
     </Link>
-  );
-}
-
-function SceneRouteLoading() {
-  return (
-    <main aria-label="场景加载" className="relative grid min-h-dvh place-items-center bg-black text-white">
-      <SceneRouteBack />
-      <p role="status" className="text-white/80">正在加载场景…</p>
-    </main>
   );
 }
 
@@ -104,27 +96,27 @@ const router = createBrowserRouter([
     path: "/school-vote",
     errorElement: <SceneRouteError />,
     element: (
-      <Suspense fallback={<SceneRouteLoading />}>
+      <LazySceneLoading key="vote" scene="vote">
         <SchoolVotePage />
-      </Suspense>
+      </LazySceneLoading>
     ),
   },
   {
     path: "/xiaoyi",
     errorElement: <SceneRouteError />,
     element: (
-      <Suspense fallback={<SceneRouteLoading />}>
+      <LazySceneLoading key="xiaoyi" scene="xiaoyi">
         <XiaoYiPage />
-      </Suspense>
+      </LazySceneLoading>
     ),
   },
   {
     path: "/candy",
     errorElement: <SceneRouteError />,
     element: (
-      <Suspense fallback={<SceneRouteLoading />}>
+      <LazySceneLoading key="candy" scene="candy">
         <CandyPage />
-      </Suspense>
+      </LazySceneLoading>
     ),
   },
   {

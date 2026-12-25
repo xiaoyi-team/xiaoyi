@@ -1,13 +1,14 @@
 import { sceneBackgrounds } from "../../../lib/scene-backgrounds";
-import { useSceneBackground } from "../../../lib/useSceneBackground";
+import type { useSceneBackground } from "../../../lib/useSceneBackground";
 
 const img10 = "/assets/figma/1b369fee-cdb5-4057-8ab3-cc030fb15a0e.png";
 const imgImg82811 = "/assets/figma/4b0fd9f2-8526-410b-84fe-a8c27364f0d6.png";
 const imgFrame13 = "/assets/figma/8eafc205-c7ab-4313-80f8-dc109d8d98a5.svg";
 const imgFrame = "/assets/figma/b0cc76b0-de2a-4c1d-96b4-9a61222daa95.svg";
 
-export default function Component({ active }: { active: boolean }) {
-  const { backgroundProps, entranceProps } = useSceneBackground(active ? sceneBackgrounds["/candy"] : null);
+type EntranceProps = Pick<ReturnType<typeof useSceneBackground>, "backgroundProps" | "entranceProps">;
+
+export default function Component({ backgroundProps, entranceProps }: EntranceProps) {
   return (
     <div className="candy-entrance-scene bg-white relative size-full" data-node-id="5750:22893" data-name="网页端">
       <div className="absolute h-[1080px] left-0 top-0 w-[1920px]" data-node-id="5756:22897" data-name="9">

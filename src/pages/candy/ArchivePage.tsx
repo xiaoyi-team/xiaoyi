@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore, type MouseEvent, type FocusEvent } from 'react';
 import { sceneBackgrounds } from '../../lib/scene-backgrounds';
 import { useSceneBackground } from '../../lib/useSceneBackground';
+import { useRouteSceneLoading } from '../../lib/useRouteSceneLoading';
 import { useCandyArchive } from './useCandyArchive';
 import { FaHeart, FaRegHeart } from 'react-icons/fa';
 import ZoomViewport from './ZoomViewport';
@@ -39,9 +40,12 @@ const isDesktopEntrance = () => desktopEntrance.matches;
 export default function ArchivePage({ items, onBack, onLoginRequired, initialOpen = false, canEdit = () => true }: ArchivePageProps) {
   const [open, setOpen] = useState(initialOpen);
   const desktop = useSyncExternalStore(subscribeToDesktopEntrance, isDesktopEntrance);
-  const { backgroundProps, entranceProps, showBackground } = useSceneBackground(
+  const desktopLoading = useSceneBackground(!open && desktop ? sceneBackgrounds['/candy'] : null);
+  const { pending, backgroundProps, entranceProps, showBackground } = useSceneBackground(
     !open && !desktop ? sceneBackgrounds['/candy'] : null,
   );
+  const backgroundPending = desktop ? desktopLoading.pending : pending;
+  useRouteSceneLoading(backgroundPending);
   const [status, setStatus] = useState('全部');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('徽章');
@@ -58,11 +62,11 @@ export default function ArchivePage({ items, onBack, onLoginRequired, initialOpe
     const text = button?.dataset.name?.split(" / ")[1];
     if (text && candyCategories.includes(text)) setCategory(text);
   }
-  return <ZoomViewport><main className="relative h-full overflow-hidden bg-[#050d0f]">
+  return <ZoomViewport><main className="relative h-full overflow-hidden bg-[#050d0f]" data-scene-hidden={backgroundPending || undefined} inert={backgroundPending || undefined}>
     <div data-scene-hidden={!showBackground || undefined} className={`absolute inset-0 bg-cover bg-center${open ? '' : ' min-[1024px]:hidden'}`} style={{backgroundImage: `url(${sceneBackgrounds['/candy']})`}} />
     {storageError && <p role="alert" className="absolute bottom-0 z-50 bg-[#050d0f] p-2">{storageError}</p>}
     {!open ? <>
-      <div className="hidden min-[1024px]:block relative h-[1080px] w-[1920px]" onClick={event => { const button=(event.target as HTMLElement).closest('button'); if(button?.dataset.name?.includes('打开图鉴')) setOpen(true); if(button?.dataset.name?.includes('返回花园')) onBack?.(); }}><DesktopEntrance active={desktop} /></div>
+      <div className="hidden min-[1024px]:block relative h-[1080px] w-[1920px]" onClick={event => { const button=(event.target as HTMLElement).closest('button'); if(button?.dataset.name?.includes('打开图鉴')) setOpen(true); if(button?.dataset.name?.includes('返回花园')) onBack?.(); }}><DesktopEntrance backgroundProps={desktopLoading.backgroundProps} entranceProps={desktopLoading.entranceProps} /></div>
       <div className="min-[1024px]:hidden relative h-[375px] w-[667px]" onClick={event=>{const name=(event.target as HTMLElement).closest('button')?.dataset.name; if(name?.includes('图鉴'))setOpen(true); if(name?.includes('返回花园'))onBack?.();}}><MobileEntrance backgroundProps={backgroundProps} entranceProps={entranceProps} /></div>
     </> : <>
       <button aria-label="关闭档案，返回入口" className="absolute inset-0" onClick={()=>setOpen(false)} />

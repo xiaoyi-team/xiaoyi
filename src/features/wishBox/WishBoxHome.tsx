@@ -6,6 +6,8 @@ import backDoubleChevron from "../../assets/wish-box/back-double-chevron.svg";
 import backTouch from "../../assets/wish-box/announcement-back-touch.svg";
 import { sceneBackgrounds } from "../../lib/scene-backgrounds";
 import { useSceneBackground } from "../../lib/useSceneBackground";
+import SceneLoading from "../../components/SceneLoading";
+import { useLoadingReturnFocus } from "../../lib/useLoadingReturnFocus";
 import wishlandSign from "../../assets/wish-box/wishland-sign.png";
 import announcementSign from "../../assets/wish-box/announcement-hint-sign.png";
 import mobileHatchLeft from "../../assets/wish-box/mobile-wishland-hatch-left.svg";
@@ -35,6 +37,8 @@ function WishBoxHome({
   inactive,
 }: WishBoxHomeProps) {
   const { backgroundProps, entranceProps, pending } = useSceneBackground(sceneBackgrounds["/wish-box"]);
+  const loading = pending && !inactive;
+  const backRef = useLoadingReturnFocus(loading, ".wish-box-home-return");
 
   useEffect(() => {
     if (!pending && !inactive) onEntranceReady();
@@ -133,6 +137,8 @@ function WishBoxHome({
 
         {!inactive ? (
           <Link data-return-feedback
+            data-scene-hidden={pending || undefined}
+            inert={pending || undefined}
             to="/home"
             aria-label="返回首页"
             className="wish-box-home-return absolute focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -173,6 +179,7 @@ function WishBoxHome({
             </span>
           </Link>
         ) : null}
+        {loading && <SceneLoading backRef={backRef} />}
       </div>
     </section>
   );

@@ -1,12 +1,13 @@
 import { sceneBackgrounds } from '../../../lib/scene-backgrounds';
-import { useSceneBackground } from '../../../lib/useSceneBackground';
+import type { useSceneBackground } from '../../../lib/useSceneBackground';
 
 const img111021 = sceneBackgrounds['/school-vote'];
 const imgImg82811 = '/assets/figma/4b0fd9f2-8526-410b-84fe-a8c27364f0d6.png';
 const imgFrame13 = new URL('./art/36070bc0-d1e6-481c-86f0-66578b7dafdc.svg', import.meta.url).href;
 
-export default function Component() {
-  const { backgroundProps, entranceProps } = useSceneBackground(img111021);
+export type VoteEntranceProps = Pick<ReturnType<typeof useSceneBackground>, 'backgroundProps' | 'entranceProps'>;
+
+export default function Component({ backgroundProps, entranceProps }: VoteEntranceProps) {
   return (
     <div className="bg-white relative h-full w-full" data-node-id="8296:5677" data-name="投票底图">
       <div className="absolute h-[1080px] left-0 top-0 w-[1920px]" data-node-id="8296:5676" data-name="1110_2 1">

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { getCandyCanvas } from '../../lib/sceneCanvas';
 
 interface ZoomViewportProps { children: ReactNode; }
 
@@ -10,11 +11,7 @@ export default function ZoomViewport({ children }: ZoomViewportProps) {
     return () => window.removeEventListener('resize', resize);
   }, []);
   // Preserve the existing 1024px layout breakpoint and Figma canvas dimensions.
-  const desktop = viewport.width >= 1024;
-  const width = desktop ? 1920 : 667;
-  const height = desktop ? 1081 : 375;
-  // Mobile can grow beyond its 667×375 canvas; desktop keeps its existing cap.
-  const scale = Math.min(viewport.width / width, viewport.height / height, desktop ? 1 : Infinity);
+  const { width, height, scale } = getCandyCanvas(viewport.width, viewport.height);
   return <>
     <div className="h-dvh w-full overflow-auto bg-[#050d0f]">
       <div className="relative mx-auto" style={{ width: width * scale, height: height * scale }}>

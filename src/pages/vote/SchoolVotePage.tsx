@@ -3,6 +3,10 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, getAccessToken } from '../../api/client';
 import { useAuth } from '../../auth/AuthContext';
+import { sceneBackgrounds } from '../../lib/scene-backgrounds';
+import { getVoteCanvas } from '../../lib/sceneCanvas';
+import { useRouteSceneLoading } from '../../lib/useRouteSceneLoading';
+import { useSceneBackground } from '../../lib/useSceneBackground';
 import { buildLoginPath } from '../../auth/navigation';
 import backArrow from './design/art/wishbook-back.svg';
 import VoteRows from './VoteRows';
@@ -57,11 +61,13 @@ export default function SchoolVotePage() {
   const loadError = loading ? undefined : load?.error;
   const screen = !active && (view === 'detail' || view === 'result') ? 'list' : view;
   const [size, setSize] = useState(viewSize);
-  const mobile = size.width < 1024;
+  const { width, height, scale, mobile } = getVoteCanvas(size.width, size.height);
   const wideEntrance = view === 'entrance' && !mobile;
-  const width = mobile ? 667 : 1920;
-  const height = mobile ? 375 : 1080;
-  const scale = Math.min(size.width / width, size.height / height);
+  const desktopBackground = useSceneBackground(wideEntrance ? sceneBackgrounds['/school-vote'] : null);
+  const touchBackground = useSceneBackground(view === 'entrance' && mobile ? sceneBackgrounds['/school-vote'] : null);
+  const entranceBackground = mobile ? touchBackground : desktopBackground;
+  const backgroundPending = entranceBackground.pending;
+  useRouteSceneLoading(backgroundPending);
   const variant = mobile ? 1 : 0;
   const Entrance = wideEntrance ? V8296_5677 : V8613_978;
   const List = mobile ? V8574_56 : V8312_8;
@@ -70,9 +76,9 @@ export default function SchoolVotePage() {
     : (mode === 'multi' ? [V8550_116, V8574_210] : [V8547_49, V8574_136])[variant];
 
   useEffect(() => {
-    if (showLoginPrompt && !isLogin && !dialog.current?.open) dialog.current?.showModal();
-    else if ((!showLoginPrompt || isLogin) && dialog.current?.open) dialog.current.close();
-  }, [showLoginPrompt, isLogin]);
+    if (showLoginPrompt && !isLogin && !backgroundPending && !dialog.current?.open) dialog.current?.showModal();
+    else if ((!showLoginPrompt || isLogin || backgroundPending) && dialog.current?.open) dialog.current.close();
+  }, [showLoginPrompt, isLogin, backgroundPending]);
 
   useEffect(() => {
     if (isLoading) return;
@@ -224,11 +230,11 @@ export default function SchoolVotePage() {
     if (tab === 2) return vote.has_voted === true;
     return vote.status === 'ended';
   });
-  return <main className="school-vote" aria-label="海事高中 · 心意征集簿">
+  return <main className="school-vote" aria-label="海事高中 · 心意征集簿" data-scene-hidden={backgroundPending || undefined} inert={backgroundPending || undefined}>
     <div className="school-vote-window" style={{ width: width * scale, height: height * scale }}>
       <div className="school-vote-canvas" data-view={screen} data-mode={mode} data-mobile={mobile} data-has-selection={picked.length > 0 && !pending}
         style={{ width, height, transform: `scale(${scale})`, "--vote-scale": scale } as CSSProperties} onClick={interact}>
-        {screen === 'entrance' ? <Entrance /> : screen === 'list' ? <List activeTab={tab} cards={
+        {screen === 'entrance' ? <Entrance backgroundProps={entranceBackground.backgroundProps} entranceProps={entranceBackground.entranceProps} /> : screen === 'list' ? <List activeTab={tab} cards={
           visible.length ? visible.map(vote => <Card key={vote.id} title={vote.title} description={vote.description}
             cutoff={formatDeadline(vote.deadline)} totalVotes={vote.total_votes} participated={vote.has_voted === true}
             ended={vote.status === 'ended'} guest={!token} onOpen={() => openVote(vote)} />)
@@ -255,7 +261,7 @@ export default function SchoolVotePage() {
         )}
       </div>
     </div>
-    <dialog ref={dialog} onClose={() => setShowLoginPrompt(false)} aria-labelledby="vote-login-title" className="m-auto w-[min(90vw,420px)] rounded-xl border border-[#b99b65] bg-[#f6ead5] p-6 text-[#161811] backdrop:bg-black/60">
+    <dialog ref={dialog} onClose={() => { if (!backgroundPending) setShowLoginPrompt(false); }} aria-labelledby="vote-login-title" className="m-auto w-[min(90vw,420px)] rounded-xl border border-[#b99b65] bg-[#f6ead5] p-6 text-[#161811] backdrop:bg-black/60">
       <h2 id="vote-login-title" className="text-xl font-semibold">请先登录</h2>
       <p className="my-4">登录后可参与投票，也可以查看已参与的投票。</p>
       <div className="flex justify-end gap-3">
