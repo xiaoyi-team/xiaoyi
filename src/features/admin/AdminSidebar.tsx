@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { DownOutlined, GiftOutlined, NotificationOutlined, ShoppingOutlined, ToolOutlined, TrophyOutlined } from "@ant-design/icons";
+import { DownOutlined, GiftOutlined, NotificationOutlined, ShoppingOutlined, TeamOutlined, ToolOutlined, TrophyOutlined } from "@ant-design/icons";
 import { createPortal } from "react-dom";
 import { Link, matchPath, useLocation } from "react-router";
 import brandLogo from "../../assets/admin/title-shadow.svg";
@@ -12,6 +12,7 @@ const groupIcons = {
   candy: ShoppingOutlined,
   pit: ToolOutlined,
   "school-vote": TrophyOutlined,
+  users: TeamOutlined,
 };
 
 interface AdminSidebarProps {
