@@ -3,8 +3,10 @@ import backTouch from "../../assets/wish-box/announcement-back-touch.svg";
 import backDoubleChevron from "../../assets/wish-box/back-double-chevron.svg";
 import AnnouncementBoard from "./AnnouncementBoard";
 import WishBoxLoading from "./WishBoxLoading";
-import gardenBackground from "../../assets/wish-box/wish-box-home-background.png";
+import { sceneBackgrounds } from "../../lib/scene-backgrounds";
 import type { AnnouncementViewData } from "./announcementSample";
+
+const gardenBackground = sceneBackgrounds["/wish-box"];
 
 type AnnouncementViewProps = {
   announcement: AnnouncementViewData | null;
