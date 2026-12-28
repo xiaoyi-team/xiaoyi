@@ -1,5 +1,6 @@
 import calculator from '../../assets/bar/source/entrance/calculator-entrance.png'
-import signatures from '../../assets/bar/source/local-image/entrance-signatures.png'
+
+const signatures = `${import.meta.env.BASE_URL}assets/figma/4b0fd9f2-8526-410b-84fe-a8c27364f0d6.png`
 
 // Exact Line origins from I7681:463;7681:197; second stripe has identical geometry.
 const stripeOrigins = [
