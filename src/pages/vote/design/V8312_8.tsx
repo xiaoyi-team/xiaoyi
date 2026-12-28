@@ -1,10 +1,11 @@
+import { sceneBackgrounds } from '../../../lib/scene-backgrounds';
 import type { VoteListContent } from '../VoteRows';
 const imgGroup = new URL('./art/2b95ad2c-d696-4c14-8500-35f7b5251dfc.svg', import.meta.url).href;
 const imgGroup1 = new URL('./art/3a7221d7-f1b2-49a1-9946-f835047294d0.svg', import.meta.url).href;
 const imgGroup2 = new URL('./art/21210f4f-3056-430e-8ce8-f10922855de9.svg', import.meta.url).href;
 const img = new URL('./art/02fde3b7-331e-4730-81c3-e56e67041d62.png', import.meta.url).href;
 const imgGroup3 = new URL('./art/085c5418-3ffe-4aec-9322-c11afea2943b.svg', import.meta.url).href;
-const img111021 = new URL('./art/0091a317-b255-4af6-b63b-bd9ff0b635a6.png', import.meta.url).href;
+const img111021 = sceneBackgrounds['/school-vote'];
 const img1 = new URL('./art/096a03a8-58f2-4d22-b8ff-d4f611143fea.png', import.meta.url).href;
 const img3 = new URL('./art/1c3f3854-db7d-4917-9e69-81bc887e8ed7.png', import.meta.url).href;
 const imgListTape = new URL('./art/62fc8c74-c47a-4d72-a829-79dd00b939b2.png', import.meta.url).href;

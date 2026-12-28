@@ -2,7 +2,6 @@ import { sceneBackgrounds } from '../lib/scene-backgrounds'
 import SceneLoading from '../components/SceneLoading'
 import { useLoadingReturnFocus } from '../lib/useLoadingReturnFocus'
 import { useSceneBackground } from '../lib/useSceneBackground'
-import touchBackground from '../assets/bar/source/background/touch-background.png'
 import CalculatorEntrance from '../features/bar/CalculatorEntrance'
 import CalculatorPanel from '../features/bar/CalculatorPanel'
 import CalculatorTouchPanel from '../features/bar/CalculatorTouchPanel'
@@ -183,16 +182,15 @@ function CalculatorSession({ isTouchViewport, onClose }: { isTouchViewport: bool
 export default function BarPage() {
   const [open, setOpen] = useState(false)
   const isTouchViewport = useSyncExternalStore(subscribeToTouchViewport, getTouchViewportSnapshot, getTouchViewportServerSnapshot)
-  const { pending, backgroundProps, entranceProps } = useSceneBackground(
-    isTouchViewport ? touchBackground : sceneBackgrounds['/bar'],
-  )
+  const background = sceneBackgrounds['/bar']
+  const { pending, backgroundProps, entranceProps } = useSceneBackground(background)
   const backRef = useLoadingReturnFocus(pending, '.bar-back')
   return (
     <main className="bar-page" aria-label="杂草酒吧">
       <div className="bar-scene">
         <picture className="bar-scene__background">
-          <source media={touchViewportMedia} srcSet={touchBackground} />
-          <img {...backgroundProps} src={sceneBackgrounds['/bar']} alt="" />
+          <source media={touchViewportMedia} srcSet={background} />
+          <img {...backgroundProps} src={background} alt="" />
         </picture>
         {!open && <Link data-return-feedback data-scene-hidden={pending || undefined} inert={pending || undefined} className="bar-back" to="/home" aria-label="返回首页">
           <svg className="bar-back__icon" viewBox="0 0 74 64" fill="none" aria-hidden="true">

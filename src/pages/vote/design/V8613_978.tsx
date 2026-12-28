@@ -1,5 +1,6 @@
+import { sceneBackgrounds } from '../../../lib/scene-backgrounds';
 import { WishbookEntranceLabel, type VoteEntranceProps } from './V8296_5677';
-const img111021 = new URL('./art/0091a317-b255-4af6-b63b-bd9ff0b635a6.png', import.meta.url).href;
+const img111021 = sceneBackgrounds['/school-vote'];
 
 export default function Component({ backgroundProps, entranceProps }: VoteEntranceProps) {
   return (

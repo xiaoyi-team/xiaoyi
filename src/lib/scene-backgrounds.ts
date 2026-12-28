@@ -1,12 +1,13 @@
-import xiaoyi from "../assets/xiao-yi-scene/attic-background.png";
+import xiaoyi from "../assets/xiao-yi-scene/attic-background.webp";
+import candy from "../assets/candy/candy-main-background.webp";
 import wishBox from "../assets/wish-box/wish-box-home-background.webp";
-import bar from "../assets/bar/source/background/pc-background.png";
-import schoolVote from "../pages/vote/design/art/0091a317-b255-4af6-b63b-bd9ff0b635a6.png";
-import pitSignal from "../assets/pit-entrance/desktop-background.png";
+import bar from "../assets/bar/source/background/bar-main-background.webp";
+import schoolVote from "../pages/vote/design/art/school-vote-main-background.webp";
+import pitSignal from "../assets/pit-entrance/pit-main-background.webp";
 
 export const sceneBackgrounds = {
   "/xiaoyi": xiaoyi,
-  "/candy": "/assets/figma/8f682889-ca65-48de-af8d-9bbbb8f7ef41.png",
+  "/candy": candy,
   "/wish-box": wishBox,
   "/bar": bar,
   "/school-vote": schoolVote,

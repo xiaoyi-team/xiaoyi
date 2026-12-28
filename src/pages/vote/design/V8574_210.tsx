@@ -1,5 +1,6 @@
+import { sceneBackgrounds } from '../../../lib/scene-backgrounds';
 import type { VoteFrameContent } from '../VoteRows';
-const img111021 = new URL('./art/0091a317-b255-4af6-b63b-bd9ff0b635a6.png', import.meta.url).href;
+const img111021 = sceneBackgrounds['/school-vote'];
 const img = new URL('./art/096a03a8-58f2-4d22-b8ff-d4f611143fea.png', import.meta.url).href;
 const imgMegaphone = new URL('./art/2345c4da-2162-4645-a749-c8fe61259a7e.png', import.meta.url).href;
 const imgListUnderline = new URL('./art/078681f7-5065-4a6c-bd4a-588ec288fe5d.png', import.meta.url).href;
