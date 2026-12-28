@@ -4,7 +4,7 @@ import locationIcon from "../../assets/wish-box/announcement-location.svg";
 import calendarIcon from "../../assets/wish-box/announcement-calendar.svg";
 import titleStar from "../../assets/wish-box/announcement-title-star.svg";
 import headerDecoration from "../../assets/wish-box/announcement-title-decoration.svg";
-import decoration from "../../assets/wish-box/announcement-board-frame.png";
+import decoration from "../../assets/wish-box/announcement-board-frame.webp";
 import type { AnnouncementViewData } from "./announcementSample";
 
 type AnnouncementBoardProps = {
