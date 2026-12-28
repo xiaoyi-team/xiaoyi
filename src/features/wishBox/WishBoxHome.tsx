@@ -1,4 +1,4 @@
-import { useEffect, type Ref } from "react";
+import { useEffect, useSyncExternalStore, type Ref } from "react";
 import { Link } from "react-router";
 import AnnouncementBoard from "./AnnouncementBoard";
 import type { AnnouncementViewData } from "./announcementSample";
@@ -14,6 +14,15 @@ import mobileHatchLeft from "../../assets/wish-box/mobile-wishland-hatch-left.sv
 import mobileHatchRight from "../../assets/wish-box/mobile-wishland-hatch-right.svg";
 import mobileScript from "../../assets/wish-box/mobile-wishland-script.png";
 import { WISH_BOX_TOUCH_MEDIA } from "./hooks/useWishBoxViewport";
+
+const touchWordmarkMedia = window.matchMedia(WISH_BOX_TOUCH_MEDIA);
+
+function subscribeToTouchWordmark(onChange: () => void) {
+  touchWordmarkMedia.addEventListener("change", onChange);
+  return () => touchWordmarkMedia.removeEventListener("change", onChange);
+}
+
+const isTouchWordmark = () => touchWordmarkMedia.matches;
 
 type WishBoxHomeProps = {
   announcement: AnnouncementViewData | null;
@@ -36,6 +45,7 @@ function WishBoxHome({
   onEntranceReady,
   inactive,
 }: WishBoxHomeProps) {
+  const showTouchWordmark = useSyncExternalStore(subscribeToTouchWordmark, isTouchWordmark);
   const { backgroundProps, entranceProps, pending } = useSceneBackground(sceneBackgrounds["/wish-box"]);
   const loading = pending && !inactive;
   const backRef = useLoadingReturnFocus(loading, ".wish-box-home-return");
@@ -71,27 +81,27 @@ function WishBoxHome({
               className="block h-full w-full cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4c392b]"
             >
               <img
-                src={wishlandSign}
+                src={showTouchWordmark ? undefined : wishlandSign}
                 alt="心愿盒 Wishland"
                 className="wish-box-home-sign-image h-full w-full object-contain"
               />
               <span className="wish-box-home-wordmark" aria-hidden="true">
                 <img
-                  src={mobileHatchLeft}
+                  src={showTouchWordmark ? mobileHatchLeft : undefined}
                   alt=""
                   width={64}
                   height={10}
                   className="wish-box-home-wordmark-hatch-left"
                 />
                 <img
-                  src={mobileHatchRight}
+                  src={showTouchWordmark ? mobileHatchRight : undefined}
                   alt=""
                   width={64}
                   height={10}
                   className="wish-box-home-wordmark-hatch-right"
                 />
                 <img
-                  src={mobileScript}
+                  src={showTouchWordmark ? mobileScript : undefined}
                   alt=""
                   width={62}
                   height={35}
