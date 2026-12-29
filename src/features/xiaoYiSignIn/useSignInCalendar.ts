@@ -1,9 +1,27 @@
 import { useEffect, useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../auth/AuthContext";
 import { getSignInCalendar, isValidSignCalendarMonth, type SignCalendarResponse } from "./sign-in-calendar";
 
-export const CALENDAR_QUERY_PREFIX = ["xiaoYiSignIn", "calendar"] as const;
+import { CALENDAR_QUERY_PREFIX, startSignInRead } from "./sign-in-query-sync";
+
+type CalendarOwner = Pick<ReturnType<typeof useAuth>, "user" | "isIdentityCurrent">;
+
+export function signInCalendarOptions(client: QueryClient, yearMonth: string, owner: CalendarOwner) {
+  return queryOptions({
+    queryKey: [...CALENDAR_QUERY_PREFIX, yearMonth] as const,
+    queryFn: async ({ signal }) => {
+      const check = await startSignInRead(client, signal, owner.isIdentityCurrent);
+      check();
+      const calendar = await getSignInCalendar({ yearMonth }, signal, owner.isIdentityCurrent);
+      check();
+      return { calendar, owner };
+    },
+    staleTime: 60_000,
+    gcTime: 5 * 60_000,
+    retry: false,
+  });
+}
 
 export type SignInCalendarView =
   | { kind: "initializing" }
@@ -26,16 +44,8 @@ export function useSignInCalendar(yearMonth: string): SignInCalendarView {
   const validMonth = isValidSignCalendarMonth(yearMonth);
   const enabled = preparedSession === session && !initializing && isAuthenticated && user !== null && validMonth;
   const query = useQuery({
-    queryKey: [...CALENDAR_QUERY_PREFIX, yearMonth],
-    queryFn: async ({ signal }) => {
-      const calendar = await getSignInCalendar({ yearMonth }, signal, session.isIdentityCurrent);
-      if (!session.isIdentityCurrent() || signal.aborted) throw new DOMException("Aborted", "AbortError");
-      return { calendar, owner: session };
-    },
+    ...signInCalendarOptions(queryClient, yearMonth, session),
     enabled,
-    staleTime: 60_000,
-    gcTime: 5 * 60_000,
-    retry: false,
   });
 
   useEffect(() => {
@@ -61,6 +71,8 @@ export function useSignInCalendar(yearMonth: string): SignInCalendarView {
   // AuthContext has no session id: unknown profiles must wait rather than share data.
   if (!enabled) return { kind: "loading" };
   if (query.isError) return { kind: "error", retry: () => { void query.refetch(); } };
-  if (!query.data || query.data.owner !== session) return { kind: "loading" };
+  if (!query.data || query.data.owner.user !== user || query.data.owner.isIdentityCurrent !== isIdentityCurrent) {
+    return { kind: "loading" };
+  }
   return { kind: "ready", data: query.data.calendar, refreshing: query.isFetching };
 }

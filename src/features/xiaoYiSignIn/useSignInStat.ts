@@ -2,8 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../auth/AuthContext";
 import { getSignInStat } from "./sign-in-stat";
-
-export const STAT_QUERY_KEY = ["xiaoYiSignIn", "stat"] as const;
+import { startSignInRead, STAT_QUERY_KEY } from "./sign-in-query-sync";
 
 export type SignInStatView =
   | { kind: "initializing" }
@@ -26,8 +25,10 @@ export function useSignInStat(): SignInStatView {
   const query = useQuery({
     queryKey: STAT_QUERY_KEY,
     queryFn: async ({ signal }) => {
+      const check = await startSignInRead(queryClient, signal, session.isIdentityCurrent);
+      check();
       const stat = await getSignInStat(signal, session.isIdentityCurrent);
-      if (!session.isIdentityCurrent() || signal.aborted) throw new DOMException("Aborted", "AbortError");
+      check();
       return { stat, owner: session };
     },
     enabled,

@@ -1,4 +1,5 @@
 import { ApiError, apiRequest } from "../../api/client";
+import { withSignInDeadline } from "./sign-in-deadline";
 
 export type SignInQuote = {
   id: number;
@@ -22,15 +23,18 @@ export function isValidSignInQuoteDate(date: string): boolean {
 export async function getSignInQuoteByDate(
   date: string,
   signal: AbortSignal,
+  isCurrent: () => boolean = () => true,
 ): Promise<SignInQuote> {
   if (!isValidSignInQuoteDate(date)) {
     throw new ApiError("语录查询日期必须为有效的YYYY-MM-DD。", 422);
   }
 
-  const response = await apiRequest<unknown>(
+  const response = await withSignInDeadline(signal, 15_000, boundedSignal => apiRequest<unknown>(
     `/api/v1/daily-quotes/by-date?${new URLSearchParams({ date })}`,
-    { method: "GET", signal, baseUrl: "" },
-  );
+    { method: "GET", signal: boundedSignal, baseUrl: "", isAuthSessionCurrent: () => !boundedSignal.aborted && isCurrent(),
+      beforeFetch: () => { if (!isCurrent()) throw new DOMException("语录会话已失效", "AbortError"); } },
+  ));
+  if (!isCurrent() || signal.aborted) throw new DOMException("语录查询已失效", "AbortError");
 
   if (response === null || typeof response !== "object" || Array.isArray(response)) {
     throw new Error("历史语录响应格式不正确。");
@@ -39,7 +43,7 @@ export async function getSignInQuoteByDate(
   const data = response as Record<string, unknown>;
   if (
     !Number.isInteger(data.id) ||
-    typeof data.content !== "string" ||
+    typeof data.content !== "string" || !data.content.trim() ||
     typeof data.quote_date !== "string" ||
     !isValidSignInQuoteDate(data.quote_date) ||
     data.quote_date !== date

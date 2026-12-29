@@ -70,20 +70,34 @@ function XiaoYiPage() {
   } | null>(null);
   const currentDrawRequest = drawRequest?.owner === authSession ? drawRequest : null;
   const drawSubmissionRef = useRef<{ owner: typeof authSession; date: string; operationId: number } | null>(null);
-  const drawResult = signInOpen && currentDrawRequest && signIn.operation?.id === currentDrawRequest.operationId
+  const currentDrawResult = signInOpen && currentDrawRequest && signIn.operation?.id === currentDrawRequest.operationId
     ? signIn.result : null;
+  const retainedDrawQuote = currentDrawResult?.biz_code === "SIGN_001" && currentDrawResult.quote_status === "pending" &&
+    retainedQuotes?.owner === authSession ? retainedQuotes.byDate.get(currentDrawResult.sign_date) : undefined;
+  const drawResult = currentDrawResult && retainedDrawQuote
+    ? { ...currentDrawResult, quote_status: "ready" as const, quote: retainedDrawQuote }
+    : currentDrawResult;
   const selectedSignInResult = selectedDate !== null && signIn.result?.sign_date === selectedDate ? signIn.result : null;
-  const quoteView = useSignInQuote({
-    date: selectedDate,
-    todayDate,
-    enabled: signInOpen && !selectedSignInResult && !currentDrawRequest,
-    calendar: calendarView,
-  });
   const retainedQuote = retainedQuotes?.owner === authSession && selectedDate !== null
     ? retainedQuotes.byDate.get(selectedDate)
     : undefined;
+  const pendingQuote = selectedSignInResult?.quote_status === "pending";
+  const quoteView = useSignInQuote({
+    date: selectedDate,
+    confirmedDate: signIn.result?.sign_date ?? (signIn.status === "verified-signed" ? signIn.operation?.requestDate : undefined),
+    todayDate,
+    enabled: signInOpen && !retainedQuote && !selectedSignInResult?.quote && (!currentDrawRequest || pendingQuote),
+    calendar: calendarView,
+  });
+  let selectedQuoteResult = selectedSignInResult;
+  if (pendingQuote && quoteView.kind === "ready") {
+    selectedQuoteResult = { ...selectedSignInResult, quote_status: "ready", quote: quoteView.data };
+  } else if (pendingQuote && (quoteView.kind === "error" || quoteView.kind === "unauthorized")) {
+    // Use the existing board error/retry path without changing the confirmed sign-in result.
+    selectedQuoteResult = null;
+  }
   const backgroundQuote = currentDrawRequest?.backgroundQuote;
-  const boardQuoteResult = backgroundQuote ? backgroundQuote.result : retainedQuote ? null : selectedSignInResult;
+  const boardQuoteResult = backgroundQuote ? backgroundQuote.result : retainedQuote ? null : selectedQuoteResult;
   const boardQuoteView: SignInQuoteView = backgroundQuote?.view ?? (retainedQuote
     ? { kind: "ready", data: retainedQuote }
     : quoteView);
@@ -293,7 +307,13 @@ function XiaoYiPage() {
         signIn={{ ...signIn, submitSignIn: submitForDraw, authenticated: !initializing && isAuthenticated && user !== null }}
         calendar={{
           view: calendarView, todayDate, yearMonth, selectedDate,
-          onSelectDate: (date) => dispatchDate({ type: "select", date }),
+          onSelectDate: (date) => {
+            if (date === selectedDate && (quoteView.kind === "no-record" || quoteView.kind === "error")) {
+              quoteView.retry();
+              return;
+            }
+            dispatchDate({ type: "select", date });
+          },
           onChangeMonth: (month) => dispatchDate({ type: "month", yearMonth: month }),
           onReturnToday: () => dispatchDate({ type: "return-today", date: getBeijingDate(new Date()) }),
         }}

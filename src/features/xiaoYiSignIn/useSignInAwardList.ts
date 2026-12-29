@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "../../auth/AuthContext";
 import { getSignInAwardList, type SignInAward } from "./sign-in-award-list";
+import { AWARD_LIST_QUERY_KEY, startSignInRead } from "./sign-in-query-sync";
 
-export const AWARD_LIST_QUERY_KEY = ["xiaoYiSignIn", "awardList"] as const;
+export { AWARD_LIST_QUERY_KEY } from "./sign-in-query-sync";
 
 export type SignInAwardListView =
   | { kind: "loading" }
@@ -25,6 +26,8 @@ export function useSignInAwardList(): SignInAwardListView {
   const query = useQuery({
     queryKey: AWARD_LIST_QUERY_KEY,
     queryFn: async ({ signal }) => {
+      const check = await startSignInRead(queryClient, signal, session.isIdentityCurrent);
+      check();
       const markers = new Map<string, string>();
       try {
         if (storagePrefix) {
@@ -38,7 +41,7 @@ export function useSignInAwardList(): SignInAwardListView {
         }
       } catch { /* A storage failure must not prevent reading the list. */ }
       const awards = await getSignInAwardList(signal, session.isIdentityCurrent);
-      if (!session.isIdentityCurrent() || signal.aborted) throw new DOMException("Aborted", "AbortError");
+      check();
       return {
         awards: awards.map(award => {
           if (!storagePrefix) return award;

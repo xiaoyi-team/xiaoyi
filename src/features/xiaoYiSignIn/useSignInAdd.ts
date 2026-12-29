@@ -1,20 +1,20 @@
-import { AWARD_LIST_QUERY_KEY } from "./useSignInAwardList";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { addSignIn, type SignInAddResponse } from "./sign-in-add";
-import { getSignInCalendar } from "./sign-in-calendar";
+import { getSignInCalendar, type SignCalendarResponse } from "./sign-in-calendar";
+import type { SignInStat } from "./sign-in-stat";
 import { getBeijingDate } from "./sign-in-dates";
-import { STAT_QUERY_KEY } from "./useSignInStat";
-import { CALENDAR_QUERY_PREFIX } from "./useSignInCalendar";
+import { signInCalendarOptions } from "./useSignInCalendar";
+import { AWARD_LIST_QUERY_KEY, beginSignInWrite, CALENDAR_QUERY_PREFIX, shareSignInRefresh, STAT_QUERY_KEY } from "./sign-in-query-sync";
 
 export type SignInAddStatus = "idle" | "submitting" | "success" | "pending-verification" |
   "verification-failed" | "failed" | "verified-signed" | "verified-not-signed";
 
 type AuthSession = Pick<ReturnType<typeof useAuth>, "initializing" | "isAuthenticated" | "user" | "isIdentityCurrent">;
 type Operation = { id: number; requestDate: string; settledDate: string | null };
-type RefreshState = { pending: boolean; statError: unknown; calendarError: unknown };
+type RefreshState = { pending: boolean; statError: unknown; calendarError: unknown; awardError: unknown };
 type State = {
   status: SignInAddStatus;
   result: SignInAddResponse | null;
@@ -31,7 +31,7 @@ const REQUEST_TIMEOUT_MS = 15_000;
 function initialState(): State {
   return { status: "idle", result: null, error: null, operation: null,
     verificationError: null, verifying: false,
-    refresh: { pending: false, statError: null, calendarError: null } };
+    refresh: { pending: false, statError: null, calendarError: null, awardError: null } };
 }
 function requiresVerification(status: SignInAddStatus) {
   return status === "pending-verification" || status === "verification-failed";
@@ -66,6 +66,7 @@ export function useSignInAdd(todayDate: string) {
   const sequence = useRef(0);
   const workRef = useRef<Work | null>(null);
   const controllers = useRef(new Set<AbortController>());
+  const writes = useRef(new Set<ReturnType<typeof beginSignInWrite>>());
   const previousOperations = useRef(new Map<number, { operation: Operation; signed: boolean | null; checking: boolean }>());
   const mutation = useMutation({
     mutationKey: ["xiaoYiSignIn", "add"],
@@ -78,11 +79,14 @@ export function useSignInAdd(todayDate: string) {
   useLayoutEffect(() => {
     ownerRef.current = session;
     const activeControllers = controllers.current;
+    const activeWrites = writes.current;
     const oldOperations = previousOperations.current;
     return () => {
       ownerRef.current = null;
       for (const controller of activeControllers) controller.abort();
       activeControllers.clear();
+      for (const finish of activeWrites) finish(undefined, false);
+      activeWrites.clear();
       oldOperations.clear();
       workRef.current = null;
     };
@@ -113,25 +117,35 @@ export function useSignInAdd(todayDate: string) {
     }
   }
 
-  async function invalidate(queryKey: readonly string[], owner: AuthSession): Promise<unknown> {
+  async function refreshQuery(queryKey: readonly string[], owner: AuthSession, clearCached = false, yearMonth?: string): Promise<unknown> {
     if (!isCurrent(owner)) return null;
-    if (queryClient.isFetching({ queryKey, exact: true }) > 0) {
-      // Keep the shared request intact and allow a later normal refetch to sync it.
-      await queryClient.invalidateQueries({ queryKey, exact: true, refetchType: "none" });
-      return new Error("签到数据仍在同步。");
-    }
+    const statDeadline = queryKey === STAT_QUERY_KEY ? new AbortController() : undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const deadline = new Promise<never>((_, reject) => {
       timer = setTimeout(() => {
-        reject(new Error("签到数据同步超时。"));
+        const error = new Error("签到数据同步超时。");
+        reject(error);
+        statDeadline?.abort(error);
       }, REQUEST_TIMEOUT_MS);
     });
     try {
       await Promise.race([
-        queryClient.invalidateQueries(
-          { queryKey, exact: true, refetchType: "active" },
-          { throwOnError: true, cancelRefetch: false },
-        ),
+        shareSignInRefresh(queryClient, queryKey, () => isCurrent(owner), async () => {
+          const filter = { queryKey, exact: true } as const;
+          const options = { throwOnError: true, cancelRefetch: false } as const;
+          const refresh = clearCached
+            ? queryClient.resetQueries(filter, options)
+            : queryClient.invalidateQueries({ ...filter, refetchType: "active" }, options);
+          if (yearMonth) {
+            // If the user switched months during the POST, the write month may have no observer.
+            await Promise.all([refresh, queryClient.fetchQuery(signInCalendarOptions(queryClient, yearMonth, owner))]);
+          } else {
+            await refresh;
+            if (queryClient.getQueryData(queryKey) === undefined || queryClient.getQueryState(queryKey)?.fetchStatus === "paused") {
+              throw new Error("签到数据未同步。");
+            }
+          }
+        }, { owner, signal: statDeadline?.signal }),
         deadline,
       ]);
       return null;
@@ -142,15 +156,16 @@ export function useSignInAdd(todayDate: string) {
     }
   }
 
-  async function refreshData(date: string, owner: AuthSession, operationId: number, refreshAwards = false) {
+  async function refreshData(date: string, owner: AuthSession, operationId: number, clearCached = false) {
     if (!isCurrent(owner)) return;
-    if (isActive(owner, operationId)) publish(owner, { ...readState(), refresh: { pending: true, statError: null, calendarError: null } });
-    if (refreshAwards) void invalidate(AWARD_LIST_QUERY_KEY, owner);
-    const [statError, calendarError] = await Promise.all([
-      invalidate(STAT_QUERY_KEY, owner),
-      invalidate([...CALENDAR_QUERY_PREFIX, date.slice(0, 7)], owner),
+    if (isActive(owner, operationId)) publish(owner, { ...readState(), refresh: { ...initialState().refresh, pending: true } });
+    const yearMonth = date.slice(0, 7);
+    const [statError, calendarError, awardError] = await Promise.all([
+      refreshQuery(STAT_QUERY_KEY, owner, clearCached),
+      refreshQuery([...CALENDAR_QUERY_PREFIX, yearMonth], owner, clearCached, yearMonth),
+      refreshQuery(AWARD_LIST_QUERY_KEY, owner, clearCached),
     ]);
-    if (isActive(owner, operationId)) publish(owner, { ...readState(), refresh: { pending: false, statError, calendarError } });
+    if (isActive(owner, operationId)) publish(owner, { ...readState(), refresh: { pending: false, statError, calendarError, awardError } });
   }
 
   async function verifyOld(operation: Operation, owner: AuthSession) {
@@ -167,7 +182,7 @@ export function useSignInAdd(todayDate: string) {
       const old = previousOperations.current.get(operation.id);
       if (old && record?.is_signed === true) {
         old.signed = true;
-        void invalidate([...CALENDAR_QUERY_PREFIX, operation.requestDate.slice(0, 7)], owner);
+        void refreshQuery([...CALENDAR_QUERY_PREFIX, operation.requestDate.slice(0, 7)], owner);
       }
     } catch { /* An absent or failed read leaves the old operation unresolved. */ }
     finally {
@@ -210,18 +225,27 @@ export function useSignInAdd(todayDate: string) {
     const work: Work = { owner: session, controller: new AbortController(), operation };
     workRef.current = work;
     controllers.current.add(work.controller);
+    const finishWrite = beginSignInWrite(queryClient);
+    writes.current.add(finishWrite);
     publish(session, { ...initialState(), status: "submitting", operation });
     try {
       const result = await withDeadline(work.controller, () => mutation.mutateAsync(work));
       if (!isCurrent(session)) return null;
+      const month = result.sign_date.slice(0, 7);
+      const cachedStat = queryClient.getQueryData<{ stat: SignInStat }>(STAT_QUERY_KEY)?.stat;
+      const cachedCalendar = queryClient.getQueryData<{ calendar: SignCalendarResponse }>([...CALENDAR_QUERY_PREFIX, month])?.calendar;
+      const cachedDay = cachedCalendar?.list.find(day => day.day === Number(result.sign_date.slice(-2)));
+      const needsReconciliation = result.biz_code !== "SIGN_001" || cachedDay?.is_signed === false ||
+        (cachedStat !== undefined && (cachedStat.total_days !== result.total_days || cachedStat.continue_days !== result.continue_days));
+      finishWrite(needsReconciliation ? month : undefined);
       const settledOperation = { ...operation, settledDate: getBeijingDate(new Date()) };
       if (isActive(session, id)) {
         publish(session, { ...initialState(), status: "success", result, operation: settledOperation });
-        await refreshData(result.sign_date, session, id, true);
+        if (needsReconciliation) await refreshData(result.sign_date, session, id, true);
         return isActive(session, id) ? result : null;
       }
       previousOperations.current.delete(id);
-      void refreshData(result.sign_date, session, id, true);
+      if (needsReconciliation) void refreshData(result.sign_date, session, id, true);
       return null;
     } catch (error) {
       if (isActive(session, id)) {
@@ -234,6 +258,8 @@ export function useSignInAdd(todayDate: string) {
       }
       return null;
     } finally {
+      finishWrite(undefined, isCurrent(session));
+      writes.current.delete(finishWrite);
       controllers.current.delete(work.controller);
       if (workRef.current === work) workRef.current = null;
     }
@@ -258,13 +284,13 @@ export function useSignInAdd(todayDate: string) {
         const old = previousOperations.current.get(operation.id);
         if (old && record.is_signed) {
           old.signed = true;
-          void invalidate([...CALENDAR_QUERY_PREFIX, operation.requestDate.slice(0, 7)], session);
+          void refreshQuery([...CALENDAR_QUERY_PREFIX, operation.requestDate.slice(0, 7)], session);
         }
         return record.is_signed;
       }
       publish(session, { ...readState(), status: record.is_signed ? "verified-signed" : "verified-not-signed",
         verifying: false, verificationError: null });
-      if (record.is_signed) await refreshData(operation.requestDate, session, operation.id);
+      if (record.is_signed) await refreshData(operation.requestDate, session, operation.id, true);
       return isActive(session, operation.id) ? record.is_signed : null;
     } catch (verificationError) {
       if (isActive(session, operation.id)) publish(session, { ...readState(), status: "verification-failed", verifying: false, verificationError });
@@ -281,7 +307,8 @@ export function useSignInAdd(todayDate: string) {
     const date = current.result?.sign_date ?? (current.status === "verified-signed" ? current.operation?.requestDate : null);
     if (!isCurrent(session) || workRef.current || !date || !current.operation) return false;
     await refreshData(date, session, current.operation.id);
-    return isActive(session, current.operation.id) && !readState().refresh.statError && !readState().refresh.calendarError;
+    const { statError, calendarError, awardError } = readState().refresh;
+    return isActive(session, current.operation.id) && !statError && !calendarError && !awardError;
   }
   function cancelSignIn() { if (workRef.current?.owner === session) workRef.current.controller.abort(); }
   function reset(): boolean {

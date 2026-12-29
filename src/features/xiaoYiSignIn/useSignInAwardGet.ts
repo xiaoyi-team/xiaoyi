@@ -3,14 +3,21 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError, getAuthorizationHeader, hasAuthToken } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { getSignInAward } from "./sign-in-award-get";
+import { AWARD_LIST_FILTER, verifySignInAwardList } from "./sign-in-award-verification";
+import { withSignInDeadline } from "./sign-in-deadline";
 import type { SignInAward } from "./sign-in-award-list";
 import { AWARD_LIST_QUERY_KEY } from "./useSignInAwardList";
 
 type Status = "idle" | "pending" | "verifying" | "unresolved" | "success" | "error";
 type Outcome = { status: Status; message: string };
-type Work = { awardId: number; controller: AbortController; onUnauthorizedResponse: () => void; isCurrent: () => boolean };
+type Work = {
+  awardId: number;
+  controller: AbortController;
+  verification: AbortController;
+  onUnauthorizedResponse: () => void;
+  isCurrent: () => boolean;
+};
 const UNAUTHORIZED_PREFIX = "401:";
-const AWARD_FILTER = { queryKey: AWARD_LIST_QUERY_KEY, exact: true } as const;
 const IDLE: Outcome = { status: "idle", message: "" };
 
 export function useSignInAwardGet() {
@@ -29,7 +36,9 @@ export function useSignInAwardGet() {
   const { mutateAsync } = useMutation({
     mutationKey: ["xiaoYiSignIn", "awardGet"],
     mutationFn: ({ awardId, controller, onUnauthorizedResponse, isCurrent }: Work) =>
-      getSignInAward(awardId, controller.signal, onUnauthorizedResponse, isCurrent),
+      withSignInDeadline(controller.signal, 15_000, signal => getSignInAward(
+        awardId, signal, onUnauthorizedResponse, () => !signal.aborted && isCurrent(),
+      )),
     retry: false,
     networkMode: "always",
     gcTime: 0,
@@ -40,6 +49,7 @@ export function useSignInAwardGet() {
     return () => {
       activeOwner.current = null;
       workRef.current?.controller.abort();
+      workRef.current?.verification.abort();
       workRef.current = null;
     };
   }, [owner]);
@@ -72,13 +82,21 @@ export function useSignInAwardGet() {
     if (verifyOnly !== needsVerification(awardId)) return;
     const authorization = getAuthorizationHeader();
     const pendingMarker = String(crypto.getRandomValues(new Uint32Array(4)));
-    const expectedMarker = verifyOnly ? localStorage.getItem(key) : pendingMarker;
+    let expectedMarker = pendingMarker;
+    if (verifyOnly) {
+      try {
+        const marker = localStorage.getItem(key);
+        if (marker === null) return;
+        expectedMarker = marker;
+      } catch { return; }
+    }
     const clearMarker = () => {
       if (localStorage.getItem(key) === expectedMarker) localStorage.removeItem(key);
     };
     const work: Work = {
       awardId,
       controller: new AbortController(),
+      verification: new AbortController(),
       isCurrent: () => isCurrent(),
       onUnauthorizedResponse: () => {
         try {
@@ -99,11 +117,12 @@ export function useSignInAwardGet() {
     const confirmClaim = (message: string) => {
       if (!isCurrent() || localStorage.getItem(key) !== expectedMarker) return false;
       localStorage.setItem(key, `confirmed:${pendingMarker}`);
+      void queryClient.cancelQueries(AWARD_LIST_FILTER);
       queryClient.setQueryData<{ awards: SignInAward[]; owner: typeof owner }>(AWARD_LIST_QUERY_KEY, data =>
         data?.owner.user === owner.user ? { ...data, awards: data.awards.map(award =>
           award.award_id === awardId ? { ...award, is_get: true } : award) } : data);
       show("success", message);
-      void queryClient.invalidateQueries(AWARD_FILTER).catch(() => {});
+      void queryClient.invalidateQueries(AWARD_LIST_FILTER).catch(() => {});
       return true;
     };
 
@@ -118,7 +137,6 @@ export function useSignInAwardGet() {
           return;
         }
         show("pending", "正在领取奖励…");
-        const timeout = window.setTimeout(() => work.controller.abort(), 15000);
         try {
           await mutateAsync(work);
           if (confirmClaim("奖励已领取。")) return;
@@ -146,23 +164,16 @@ export function useSignInAwardGet() {
             }
             message = error.status > 0 ? error.message + " " : "";
           }
-        } finally {
-          window.clearTimeout(timeout);
         }
       }
 
       if (!isCurrent()) return;
       show("verifying", message + "正在核实领取状态…");
-      // Cancel an earlier list read so verification waits for a new server response.
-      await queryClient.cancelQueries(AWARD_FILTER);
+      const data = await verifySignInAwardList<{ awards: SignInAward[]; owner: typeof owner }>(
+        queryClient, work.verification.signal, isCurrent,
+      );
       if (!isCurrent()) return;
-      const previousUpdateCount = queryClient.getQueryState(AWARD_LIST_QUERY_KEY)?.dataUpdateCount ?? 0;
-      await queryClient.invalidateQueries({ ...AWARD_FILTER, refetchType: "active" }, { throwOnError: true });
-      if (!isCurrent()) return;
-      const data = queryClient.getQueryData<{ awards: SignInAward[]; owner: typeof owner }>(AWARD_LIST_QUERY_KEY);
-      const queryState = queryClient.getQueryState(AWARD_LIST_QUERY_KEY);
-      const award = queryState && queryState.dataUpdateCount > previousUpdateCount &&
-        !queryState.isInvalidated && hasAuthToken() && data?.owner.user === owner.user
+      const award = hasAuthToken() && data?.owner.user === owner.user && data.owner.isIdentityCurrent === owner.isIdentityCurrent
         ? data.awards.find((entry) => entry.award_id === awardId) : undefined;
       if (award?.is_get === true) {
         clearMarker();

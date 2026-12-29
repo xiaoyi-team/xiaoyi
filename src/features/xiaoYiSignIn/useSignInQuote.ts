@@ -19,7 +19,7 @@ export type SignInQuoteView =
   | { kind: "not-signed" }
   | { kind: "today-not-signed" }
   | { kind: "future" }
-  | { kind: "no-record" }
+  | { kind: "no-record"; retry: () => void }
   | { kind: "ready"; data: SignInQuote }
   | { kind: "invalid-date" }
   | { kind: "unauthorized" }
@@ -27,21 +27,23 @@ export type SignInQuoteView =
 
 type UseSignInQuoteOptions = {
   date: string | null;
+  confirmedDate?: string;
   todayDate: string;
   enabled: boolean;
   calendar: SignInCalendarView;
 };
 
-export function useSignInQuote({ date, todayDate, enabled: boardOpen, calendar }: UseSignInQuoteOptions): SignInQuoteView {
-  const { initializing, isAuthenticated, user } = useAuth();
+export function useSignInQuote({ date, confirmedDate, todayDate, enabled: boardOpen, calendar }: UseSignInQuoteOptions): SignInQuoteView {
+  const { initializing, isAuthenticated, user, isIdentityCurrent } = useAuth();
   const queryClient = useQueryClient();
   const session = useMemo(
-    () => ({ initializing, isAuthenticated, user }),
-    [initializing, isAuthenticated, user],
+    () => ({ initializing, isAuthenticated, user, isIdentityCurrent }),
+    [initializing, isAuthenticated, user, isIdentityCurrent],
   );
   const [preparedSession, setPreparedSession] = useState<typeof session | null>(null);
   const validDate = date !== null && isValidSignInQuoteDate(date);
   const isFutureDate = validDate && date > todayDate;
+  const directlyConfirmed = validDate && date === confirmedDate;
   const selectedMonth = validDate ? date?.slice(0, 7) : undefined;
   const selectedDay = validDate && date !== null ? Number(date.slice(-2)) : null;
   const matchingCalendar = selectedMonth !== undefined && calendar.kind === "ready" &&
@@ -52,14 +54,14 @@ export function useSignInQuote({ date, todayDate, enabled: boardOpen, calendar }
     : undefined;
   const isSigned = typeof calendarRecord?.is_signed === "boolean" ? calendarRecord.is_signed : null;
   const queryKey = [...QUOTE_QUERY_PREFIX, date ?? "no-date"] as const;
-  const queryEnabled = boardOpen && validDate && !isFutureDate &&
-    matchingCalendar && isSigned === true && preparedSession === session &&
+  const queryEnabled = boardOpen && validDate && (directlyConfirmed || (!isFutureDate && matchingCalendar && isSigned === true)) &&
+    preparedSession === session &&
     !initializing && isAuthenticated && user !== null;
 
   const query = useQuery({
     queryKey,
     queryFn: async ({ signal }) => ({
-      quote: await getSignInQuoteByDate(date!, signal),
+      quote: await getSignInQuoteByDate(date!, signal, session.isIdentityCurrent),
       owner: session,
     }),
     enabled: queryEnabled,
@@ -92,26 +94,29 @@ export function useSignInQuote({ date, todayDate, enabled: boardOpen, calendar }
 
   if (!boardOpen || date === null) return { kind: "idle" };
   if (!validDate) return { kind: "invalid-date" };
-  if (isFutureDate) return { kind: "future" };
+  if (isFutureDate && !directlyConfirmed) return { kind: "future" };
   if (initializing) return { kind: "initializing" };
   if (!isAuthenticated) return { kind: "guest" };
   if (user === null) return { kind: "profile-unavailable" };
-  if (calendar.kind === "error") return { kind: "calendar-error" };
-  if (calendar.kind === "initializing" || calendar.kind === "loading" ||
-    (calendar.kind === "ready" && calendar.refreshing)) return { kind: "calendar-loading" };
-  if (calendar.kind !== "ready" || !matchingCalendar || calendarRecord === undefined) {
-    return { kind: "calendar-unavailable" };
+  if (!directlyConfirmed) {
+    if (calendar.kind === "error") return { kind: "calendar-error" };
+    if (calendar.kind === "initializing" || calendar.kind === "loading" ||
+      (calendar.kind === "ready" && calendar.refreshing)) return { kind: "calendar-loading" };
+    if (calendar.kind !== "ready" || !matchingCalendar || calendarRecord === undefined) return { kind: "calendar-unavailable" };
+    if (isSigned === false) return { kind: date === todayDate ? "today-not-signed" : "not-signed" };
+    if (isSigned !== true) return { kind: "calendar-unavailable" };
   }
-  if (isSigned === false) return { kind: date === todayDate ? "today-not-signed" : "not-signed" };
-  if (isSigned !== true) return { kind: "calendar-unavailable" };
   if (!queryEnabled) return { kind: "loading" };
+  if (query.data?.owner === session) return { kind: "ready", data: query.data.quote };
   if (query.isError) {
     const status = query.error instanceof ApiError ? query.error.status : 0;
-    if (status === 404) return { kind: "no-record" };
+    const retry = () => {
+      if (session.isIdentityCurrent()) void query.refetch({ cancelRefetch: false });
+    };
+    if (status === 404) return { kind: "no-record", retry };
     if (status === 401) return { kind: "unauthorized" };
     if (status === 422) return { kind: "invalid-date" };
-    return { kind: "error", retry: () => { void query.refetch(); } };
+    return { kind: "error", retry };
   }
-  if (!query.data || query.data.owner !== session) return { kind: "loading" };
-  return { kind: "ready", data: query.data.quote };
+  return { kind: "loading" };
 }

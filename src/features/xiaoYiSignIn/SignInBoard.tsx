@@ -201,7 +201,7 @@ function SignInBoard({ titleId, mobile, statView, awardListView, awardClaim, onO
       void signIn.verifyPendingSignIn();
       return;
     }
-    if (signIn.status !== "success" && (signIn.refresh.statError || signIn.refresh.calendarError)) {
+    if (signIn.refresh.statError || signIn.refresh.calendarError || signIn.refresh.awardError) {
       void signIn.refreshSignInData();
       return;
     }
