@@ -13,8 +13,9 @@ export default function ZoomViewport({ children }: ZoomViewportProps) {
   // Preserve the existing 1024px layout breakpoint and Figma canvas dimensions.
   const { width, height, scale } = getCandyCanvas(viewport.width, viewport.height);
   return <>
-    <div className="h-dvh w-full overflow-auto bg-[#050d0f]">
-      <div className="relative mx-auto" style={{ width: width * scale, height: height * scale }}>
+    <div className="grid h-dvh w-full place-items-center overflow-auto bg-[#050d0f]">
+      <div className="relative" style={{ width: width * scale, height: height * scale }}>
+
         <div style={{ width, height, transform: `scale(${scale})`, transformOrigin: 'top left' }}>{children}</div>
       </div>
     </div>

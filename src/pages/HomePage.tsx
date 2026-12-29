@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import AnnouncementBar from "../features/home/components/AnnouncementBar";
 import AnnouncementPopup from "../features/home/components/AnnouncementPopup";
 import HomeMap from "../features/home/components/HomeMap";
+import AccountEntry from "../features/home/components/AccountEntry";
 import { useRecordAnnouncementRead } from "../features/home/hooks/useRecordAnnouncementRead";
 import type { Announcement } from "../features/home/types";
 import { getAccessToken } from "../api/client";
@@ -104,6 +105,7 @@ function HomePage() {
       <div className="home-page__window" style={{ width: width * scale, height: height * scale }}>
       <div className="home-page__scene" data-mobile={mobile} style={{
         width, height, transform: `scale(${scale})`,
+        ...{ "--home-scene-scale": scale },
       }}>
       <div
         ref={homeContentRef}
@@ -120,6 +122,7 @@ function HomePage() {
           <AnnouncementBar onOpenAnnouncement={setDetailAnnouncement} />
         </div>
         <HomeMap mobile={mobile} />
+        <AccountEntry />
         {canOpenAdmin && (
           <Link className="absolute left-4 top-4 z-10 rounded border border-[#344f7d] bg-white px-3 py-2 text-xl text-[#344f7d] hover:bg-[#edf2f8] focus-visible:outline-2 focus-visible:outline-offset-2" to="/admin">
             管理后台

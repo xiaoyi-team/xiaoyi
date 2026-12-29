@@ -1,10 +1,14 @@
 import { apiRequest } from "../../../../api/client";
+import { CancelledError } from "@tanstack/react-query";
+import { validateNickname } from "../../../../auth/nickname";
 
 export type UserStatsSortBy = "register_time" | "sign_day";
 
 export interface AdminUserStatItem {
   user_id: number;
   uid: string;
+  nickname?: string | null;
+  nickname_remain?: number;
   register_time: string | null;
   sign_day: number;
   badge_count: number;
@@ -23,6 +27,7 @@ export interface UserStatsQuery {
   page: number;
   page_size: number;
   sortBy: UserStatsSortBy;
+  keyword?: string;
 }
 
 export async function listUserStats(
@@ -35,6 +40,7 @@ export async function listUserStats(
     page_size: String(params.page_size),
     sortBy: params.sortBy,
   });
+  if (params.keyword?.trim()) query.set("keyword", params.keyword.trim());
   const result = await apiRequest<AdminUserStatPageOut>(`/api/cms/admin/user_stat_list?${query}`, {
     baseUrl: "",
     method: "GET",
@@ -55,4 +61,39 @@ export async function listUserStats(
   }
 
   return result;
+}
+
+export interface AdminNicknameChange {
+  user_id: number;
+  uid: string;
+  new_nickname: string;
+  reason?: string;
+}
+
+export async function changeAdminNickname(
+  input: AdminNicknameChange,
+  signal: AbortSignal,
+  isAuthSessionCurrent: () => boolean,
+): Promise<void> {
+  const nickname = validateNickname(input.new_nickname);
+  if (!Number.isSafeInteger(input.user_id) || input.user_id < 1 || !input.uid.trim()) {
+    throw new Error("目标用户信息无效，请刷新列表后重试。");
+  }
+  const result = await apiRequest<unknown>("/api/cms/admin/nickname/change", {
+    baseUrl: "", method: "POST", responseType: "json", signal,
+    isAuthSessionCurrent,
+    beforeFetch: () => {
+      if (signal.aborted || !isAuthSessionCurrent()) throw new CancelledError();
+    },
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ user_id: input.user_id, uid: input.uid,
+      new_nickname: nickname, ...(input.reason?.trim() ? { reason: input.reason.trim() } : {}) }),
+  });
+  if (result && typeof result === "object" && (
+    ("success" in result && result.success === false)
+    || ("code" in result && typeof result.code === "number" && result.code >= 400)
+  )) {
+    throw new Error("msg" in result && typeof result.msg === "string"
+      ? result.msg : "管理员改名未成功，请刷新列表核对后重试。");
+  }
 }

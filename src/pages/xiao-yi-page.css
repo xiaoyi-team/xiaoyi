@@ -271,3 +271,78 @@
   }
 }
 @media (prefers-reduced-motion: reduce) { .xiao-yi-page__wordmark { transition: none; } }
+
+.xiao-yi-page__character:not([data-dragging]) {
+  /* Landing animation updates the position with requestAnimationFrame. */
+  transition: none;
+}
+.xiao-yi-page__character[data-dragging]::before { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .xiao-yi-page__character:not([data-dragging]) { transition: none; }
+}
+
+/* Keep scene controls above the character. */
+.xiao-yi-page__back, .xiao-yi-page__sign-in { z-index: 4; }
+
+.xiao-yi-page__dialogue {
+  position: absolute;
+  z-index: 6;
+  width: max-content;
+  max-width: min(calc(20em + 76px), calc(100% - 16px));
+  max-height: 26%;
+  overflow-y: auto;
+  transform: translate(-50%, -100%);
+  padding: 12px 54px 12px 18px;
+  border: 2px solid #000;
+  border-radius: 10px;
+  background: #fff;
+  color: #000;
+  font: 24px/1.6 sans-serif;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 12%);
+  opacity: 1;
+  transition: opacity 250ms ease;
+}
+.xiao-yi-page__dialogue[data-fading] { opacity: 0; pointer-events: none; }
+.xiao-yi-page__dialogue-close { position:absolute; right:14px; top:10px; display:grid; place-items:center; box-sizing:border-box; min-width:0; min-height:0; width:28px; height:28px; margin:0; padding:0; overflow:hidden; border-radius:50%; background:transparent; color:black; border:0; cursor:pointer; font:24px/1 sans-serif; }
+.xiao-yi-page__dialogue-close:focus-visible { outline:2px solid #000; outline-offset:-2px; }
+.xiao-yi-page__dialogue-review { position: absolute; left: 2%; top: 12%; max-width: 620px; z-index: 12; padding: 14px; border: 1px solid black; border-radius: 8px; background: white; color: black; font: 18px/1.5 sans-serif; }
+.xiao-yi-page__dialogue-review p { margin: 6px 0 0; }
+.xiao-yi-page__dialogue-review button { border: 1px solid black; border-radius: 4px; padding: 6px 10px; margin: 4px 4px 0 0; cursor: pointer; background: white; color: black; }
+.xiao-yi-page__dialogue-review button[aria-pressed="true"] { background: black; color: white; }
+.xiao-yi-page__dialogue-review button:disabled { opacity: .45; cursor: default; }
+@media (max-width: 1024px) {
+  .xiao-yi-page__dialogue { max-width:min(calc(20em + 44px), calc(100% - 16px)); padding:8px 32px 8px 10px; border-width:1px; border-radius:6px; font-size:11px; }
+  .xiao-yi-page__dialogue-close { right:9px; top:5px; width:16px; height:16px; font-size:16px; }
+  .xiao-yi-page__dialogue-review { padding: 6px; max-width: 315px; font-size: 10px; }
+  .xiao-yi-page__dialogue-review button { padding: 4px 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .xiao-yi-page__dialogue { transition: none; } }
+
+.xiao-yi-page__occlusion-layer { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+
+/* Above the measured head normally; beside it when vertical space is limited. */
+.xiao-yi-page__dialogue[data-beside] { transform: none; }
+
+/* Speech balloon: white body, rounded right edge, outlined tail toward the actor. */
+.xiao-yi-page__dialogue { border-radius: 8px 46px 46px 8px; overflow: visible; max-height: none; }
+.xiao-yi-page__dialogue-text { display:block; max-width:20em; max-height:8em; overflow-y:auto; white-space:pre-wrap; line-break:anywhere; }
+.xiao-yi-page__dialogue::before, .xiao-yi-page__dialogue::after { content: ''; position: absolute; width: 26px; height: 18px; left: 48%; bottom: -17px; background: black; clip-path: polygon(0 0,100% 0,0 100%); pointer-events: none; }
+.xiao-yi-page__dialogue::after { width: 22px; height: 14px; left: calc(48% + 2px); bottom: -13px; background: white; }
+.xiao-yi-page__dialogue[data-side="right"]::before { left: -25px; top: 14px; bottom: auto; transform: rotate(90deg); }
+.xiao-yi-page__dialogue[data-side="right"]::after { left: -21px; top: 16px; bottom: auto; transform: rotate(90deg); }
+.xiao-yi-page__dialogue[data-side="left"]::before { left: auto; right: -25px; top: 14px; bottom: auto; transform: rotate(-90deg); }
+.xiao-yi-page__dialogue[data-side="left"]::after { left: auto; right: -21px; top: 16px; bottom: auto; transform: rotate(-90deg); }
+@media(max-width:1024px) {
+ .xiao-yi-page__dialogue { border-radius: 5px 24px 24px 5px; }
+ .xiao-yi-page__dialogue-text { max-height:8em; }
+ .xiao-yi-page__dialogue::before, .xiao-yi-page__dialogue::after { scale: .5; transform-origin: top left; }
+ .xiao-yi-page__dialogue::before { bottom: -17px; }
+ .xiao-yi-page__dialogue::after { bottom: -14px; left: calc(48% + 1px); }
+}
+
+/* Reserve tail height above the measured head: only the tip approaches the hair. */
+.xiao-yi-page__dialogue:not([data-beside]) { margin-top: -18px; }
+@media(max-width:1024px) { .xiao-yi-page__dialogue:not([data-beside]) { margin-top: -9px; } }

@@ -102,6 +102,15 @@ const router = createBrowserRouter([
     ),
   },
   {
+    path: "/xiaoyi-showcase",
+    errorElement: <SceneRouteError />,
+    element: (
+      <LazySceneLoading key="xiaoyi-showcase" scene="xiaoyi">
+        <XiaoYiPage />
+      </LazySceneLoading>
+    ),
+  },
+  {
     path: "/xiaoyi",
     errorElement: <SceneRouteError />,
     element: (

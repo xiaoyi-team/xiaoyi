@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ConfigProvider, Select, Table, type TableProps } from "antd";
+import { Button, ConfigProvider, Input, Select, Table, type TableProps } from "antd";
+import NicknameEditor from "./NicknameEditor";
 import { ApiError } from "../../../../../api/client";
 import { useAdminQueryScope } from "../../../query/useAdminQueryScope";
 import { AdminEmptyState } from "../../../shared/AdminEmptyState";
@@ -19,9 +20,13 @@ const sortOptions: { label: string; value: UserStatsSortBy }[] = [
   { label: "累计签到天数从高到低", value: "sign_day" },
 ];
 
-const columns: TableProps<AdminUserStatItem>["columns"] = [
+const columns: NonNullable<TableProps<AdminUserStatItem>["columns"]> = [
   { title: "用户ID", dataIndex: "user_id" },
   { title: "登录UID", dataIndex: "uid" },
+  { title: "昵称", dataIndex: "nickname", width: 180, ellipsis: true,
+    render: (value: AdminUserStatItem["nickname"]) => value || "—" },
+  { title: "剩余自主改名次数", dataIndex: "nickname_remain",
+    render: (value: AdminUserStatItem["nickname_remain"]) => value ?? "—" },
   {
     title: "注册时间",
     dataIndex: "register_time",
@@ -34,6 +39,8 @@ const columns: TableProps<AdminUserStatItem>["columns"] = [
 ];
 
 export default function UserStatsPage() {
+  const [keyword, setKeyword] = useState("");
+  const [editing, setEditing] = useState<AdminUserStatItem | null>(null);
   const [params, setParams] = useState<UserStatsQuery>({
     page: 1,
     page_size: 20,
@@ -54,12 +61,23 @@ export default function UserStatsPage() {
   const retry = status === 400 || status === 401 || status === 403
     ? undefined
     : () => { void query.refetch(); };
+  const editableColumns: TableProps<AdminUserStatItem>["columns"] = [...columns, {
+    title: "操作", key: "actions", width: 110,
+    render: (_value, row) => <Button type="link" onClick={() => setEditing(row)}>修改昵称</Button>,
+  }];
 
   return (
     <section className="space-y-5">
       <AdminPageHeader
         title="用户统计"
         actions={
+          <div className="flex w-full flex-wrap gap-3">
+            <Input.Search aria-label="按UID或昵称搜索" placeholder="搜索 UID 或昵称" allowClear
+              className="w-full sm:w-72" value={keyword} onChange={event => {
+                const value = event.target.value;
+                setKeyword(value);
+                if (!value) setParams(current => ({ ...current, page: 1, keyword: undefined }));
+              }} onSearch={value => setParams(current => ({ ...current, page: 1, keyword: value.trim() || undefined }))} />
           <ConfigProvider theme={{ components: { Select: {
             optionSelectedBg: "#EAF0FA",
             optionSelectedColor: "#365783",
@@ -74,6 +92,7 @@ export default function UserStatsPage() {
               onChange={(sortBy) => setParams((current) => ({ ...current, page: 1, sortBy }))}
             />
           </ConfigProvider>
+          </div>
         }
       />
       {query.isPending ? (
@@ -83,9 +102,9 @@ export default function UserStatsPage() {
       ) : (
         <Table<AdminUserStatItem>
           rowKey="user_id"
-          columns={columns}
+          columns={editableColumns}
           dataSource={query.data.list}
-          scroll={{ x: 850 }}
+          scroll={{ x: 1200 }}
           pagination={query.data.pages > 0 ? {
             current: query.data.page,
             pageSize: query.data.page_size,
@@ -97,6 +116,7 @@ export default function UserStatsPage() {
           locale={{ emptyText: <AdminEmptyState title="暂无用户统计" /> }}
         />
       )}
+      {editing && <NicknameEditor key={editing.user_id} target={editing} onClose={() => setEditing(null)} />}
     </section>
   );
 }

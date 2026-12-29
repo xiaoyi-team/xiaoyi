@@ -1,4 +1,6 @@
 import ProductName from '../ProductName';
+import { formatOfficialPrice } from '../candy-api';
+import ProductArtwork from '../ProductArtwork';
 const img1 = "/assets/figma/cf99c09d-c2ae-44e6-81c1-60deb1558194.png";
 const img2 = "/assets/figma/c0cfb1f8-dac3-445f-810a-24bfed3f3aa8.png";
 const img3 = "/assets/figma/7f74f2f8-0293-4373-b097-39559b11aec7.png";
@@ -29,8 +31,8 @@ const imgPlus = "/assets/figma/e2e6e919-6033-4f85-b955-a355c302908b.svg";
 const imgCoins = "/assets/figma/ee4dd912-adbf-47d6-8ce2-970d284bdebb.svg";
 const imgGroup = "/assets/figma/6d3860a6-5ebb-4225-b98c-b83cbf931432.svg";
 
-interface DetailProps { category?: string; size?: string; officialPrice?: number; name: string; imageUrl: string; series: string; quantity: number; price: string; owned: boolean; onOwned: (value: boolean)=>void; onQuantity: (value: number)=>void; onPrice?: ()=>void; onPriceChange: (value: string)=>void; onSave: ()=>void; }
-export default function Component07({category,size,officialPrice,name,imageUrl,series,quantity,price,owned,onOwned,onQuantity,onPriceChange,onSave}: DetailProps) {
+interface DetailProps { category?: string; size?: string; officialPrice?: number | string; name: string; imageUrl: string; series: string; quantity: number; price: string; owned: boolean; onOwned: (value: boolean)=>void; onQuantity: (value: number)=>void; onPrice?: ()=>void; onPriceChange: (value: string)=>void; onSave: ()=>void; posX?: number; posY?: number; scale?: number; }
+export default function Component07({category,size,officialPrice,name,imageUrl,series,quantity,price,owned,onOwned,onQuantity,onPriceChange,onSave,posX,posY,scale}: DetailProps) {
   return (
     <div className="relative size-full" data-node-id="6301:2243" data-name="07 / 任务档案 · 分层详情与收藏记录">
       <div className="absolute flex h-[829.11px] items-center justify-center left-[24.82px] top-[-12.66px] w-[469.28px]" data-node-id="6301:2244">
@@ -156,22 +158,31 @@ export default function Component07({category,size,officialPrice,name,imageUrl,s
             </div>
           </div>
           <div className="absolute flex items-center justify-center left-[78.57px] size-[216.545px] top-[95.25px]" data-node-id="6301:2284">
-            <div className="flex-none rotate-[-0.97deg]">
+            <div className="size-full flex-none rotate-[-0.97deg]">
               <div className="relative size-[212.977px]" data-name="金色罗盘锚徽章 1">
                 <img alt="" className="absolute inset-0 max-w-none object-cover opacity-30 pointer-events-none size-full" src={img10} />
               </div>
             </div>
           </div>
-          <div className="absolute flex items-center justify-center left-[81.6px] size-[210.473px] top-[98.29px]" data-node-id="6301:2286">
-            <div className="flex-none rotate-[-0.97deg]">
-              <div className="relative size-[207.005px]" data-name="展示商品图 / 困兽a1 · 独立可替换">
-                {imageUrl?.trim() && <img key={imageUrl} onError={event => { event.currentTarget.style.display = 'none'; }} alt="" className="absolute inset-0 max-w-none object-contain pointer-events-none size-full" style={{ transform: "scale(2.1)", transformOrigin: "center" }} src={imageUrl} />}
-              </div>
+          <div className="absolute flex items-center justify-center left-[21.836px] size-[330px] top-[38.526px]" data-node-id="6301:2286">
+            <div className="size-full flex-none rotate-[-0.97deg]">
+              {imageUrl?.trim() && (
+                <ProductArtwork
+                  src={imageUrl}
+                  round={category === '徽章'}
+                  fit="cover"
+                  posX={posX}
+                  posY={posY}
+                  scale={scale}
+                  boxClassName="relative size-full"
+                  onError={(event: React.SyntheticEvent<HTMLImageElement>) => { event.currentTarget.style.display = 'none'; }}
+                />
+              )}
             </div>
           </div>
         </div>
         <div className="absolute flex items-center justify-center left-[-1.8px] size-[142.677px] top-[53.05px]" data-node-id="6301:2287">
-          <div className="flex-none rotate-[-0.97deg]">
+          <div className="size-full flex-none rotate-[-0.97deg]">
             <div className="relative size-[140.326px]" data-name="ChatGPT 图像 2026年10月26日 07_51_29 2">
               <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgChatGpt202610260751292} />
             </div>
@@ -224,7 +235,7 @@ export default function Component07({category,size,officialPrice,name,imageUrl,s
                   </div>
                   <div className="bg-[var(--archive-line,#c7ab83)] h-[21.895px] opacity-60 relative shrink-0 w-[0.697px]" data-node-id="6301:2331" data-name="竖向分隔" />
                   <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[28.861px] justify-center leading-[0] relative shrink-0 text-[15.923px] text-[color:var(--archive-ink,#161811)] w-[226.91px]" data-node-id="6301:2332">
-                    <p className="leading-[27.866px]">{size || "—"}</p>
+                    <p className="whitespace-pre-line break-words leading-[27.866px]">{size || "—"}</p>
                   </div>
                 </div>
                 <div className="[align-content:stretch] flex gap-[19.904px] h-[31.847px] items-center relative shrink-0 w-[407.044px]" data-node-id="6301:2333" data-name="详情字段 / 系列作品">
@@ -248,7 +259,7 @@ export default function Component07({category,size,officialPrice,name,imageUrl,s
                   </div>
                   <div className="bg-[var(--archive-line,#c7ab83)] h-[21.895px] opacity-60 relative shrink-0 w-[0.697px]" data-node-id="6301:2347" data-name="竖向分隔" />
                   <div className="[word-break:break-word] flex flex-col font-['Noto_Serif_SC:Medium'] font-medium h-[28.861px] justify-center leading-[0] relative shrink-0 text-[15.923px] text-[color:var(--archive-ink,#161811)] w-[226.91px]" data-node-id="6301:2348">
-                    <p className="leading-[27.866px]">{typeof officialPrice === "number" && Number.isFinite(officialPrice) ? `¥ ${officialPrice.toLocaleString("zh-CN", { maximumFractionDigits: 2 })}` : "—"}</p>
+                    <p className="leading-[27.866px]">{formatOfficialPrice(officialPrice)}</p>
                   </div>
                 </div>
               </div>
@@ -402,7 +413,7 @@ export default function Component07({category,size,officialPrice,name,imageUrl,s
           </div>
         </div>
         <div className="absolute flex items-center justify-center left-[226.1px] size-[118.391px] top-[227.77px]" data-node-id="6301:2373">
-          <div className="flex-none rotate-[-0.97deg]">
+          <div className="size-full flex-none rotate-[-0.97deg]">
             <div className="relative size-[116.441px]" data-name="蓝金星盘鸢尾角饰 1">
               <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={img12} />
             </div>

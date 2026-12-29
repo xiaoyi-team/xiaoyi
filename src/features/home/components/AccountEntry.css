@@ -1,0 +1,108 @@
+.account-entry { position:absolute; z-index:4; font:20px/1.6 "Noto Serif SC",serif; }
+.account-entry *, .account-modal *, .account-toast { box-sizing:border-box; }
+.account-entry button { cursor:pointer; }
+.account-entry button:disabled,.account-modal button:disabled { cursor:default; opacity:.5; }
+.account-entry__trigger { display:flex; align-items:center; justify-content:flex-end; }
+.account-entry__trigger > span:first-child { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.account-entry__arrow { flex:none; transition:transform 190ms ease; }
+.account-entry__arrow[data-open="true"] { transform:rotate(180deg); }
+.account-bubble { position:absolute; opacity:0; transform:translateY(10px); visibility:hidden; transition:opacity 190ms ease,transform 190ms ease,visibility 190ms; }
+.account-bubble[data-open="true"] { opacity:1; transform:translateY(0); visibility:visible; }
+.account-bubble h2 { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.account-bubble__tail { display:none; position:absolute; pointer-events:none; background:url('../../../assets/home/account/bubble-tail.svg') center/100% 100% no-repeat; }
+.account-bubble[data-editing="true"]::before,.account-bubble[data-editing="true"] .account-bubble__decor { display:none; }
+.account-actions { display:flex; }
+.account-entry__status { position:absolute; bottom:330px; right:0; max-width:348px; padding:6px 10px; border-radius:8px; background:#f8faff; color:#344f7d; font-size:14px; overflow-wrap:anywhere; }
+.account-entry__status:empty { display:none; }
+.account-toast { position:absolute; z-index:5; top:50%; left:50%; transform:translate(-50%,-50%); display:grid; place-items:center; width:230px; height:64px; color:#fff; background:linear-gradient(#41507a,#243050 55%,#1e2840); border:1px solid #8193b6; border-radius:14px; box-shadow:0 4px 10px #28396138; font:18px/1.4 "Noto Serif SC",serif; }
+.account-toast::after { content:''; pointer-events:none; position:absolute; inset:0; background:url('/figma-auth/login-button-shine.svg') center/cover no-repeat; }
+.account-toast:empty { display:none; }
+.account-modal { position:fixed; inset:0; margin:auto; max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); overflow:auto; color:#344f7d; font:16px/1.7 "Noto Serif SC",serif; }
+.account-modal--login { width:100vw; height:100dvh; max-width:none; max-height:none; padding:0; border:0; border-radius:0; background:transparent; }
+.account-modal--login .figma-auth-page { background:transparent; }
+
+ .account-entry { right:48px; bottom:40px; width:392px; color:#293a5a; }
+ .account-entry__trigger { margin-left:auto; width:fit-content; min-width:175px; max-width:100%; height:48px; padding:5px 63px 5px 46px; gap:0; font:16.5px/1.4 "Noto Serif SC",serif; border:1px solid rgb(255 255 255 / 88%); border-radius:24px; background:linear-gradient(120deg,#fff,#f1f4fa 48%,#dde4f3); box-shadow:inset 0 0 0 3px #c9d3e6; position:relative; }
+ .account-entry__trigger::before { content:''; position:absolute; left:8px; bottom:0; width:42px; height:45px; opacity:.4; background:url('/figma-auth/login-bottom-right.png') center bottom/54px 54px no-repeat; pointer-events:none; }
+ .account-entry__trigger > span:first-child { flex:1; text-align:center; }
+ .account-entry__arrow { position:absolute; right:16px; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:rgb(255 255 255 / 65%); color:#647a9e; }
+ .account-bubble { right:0; bottom:66px; width:348px; height:254px; padding:20px 26px 16px; border:1px solid rgb(255 255 255 / 88%); border-radius:18px; background:linear-gradient(130deg,#fff 4%,#f1f4fa 48%,#dde4f3); box-shadow:0 8px 24px #1f2e4d33,inset 0 0 0 3px #c4cee4; }
+ .account-bubble::before { content:''; position:absolute; pointer-events:none; left:0; top:0; width:72px; height:85px; background:url('/figma-auth/login-top-left.png') center/contain no-repeat; opacity:.48; }
+ .account-bubble::after { content:''; position:absolute; pointer-events:none; right:8px; bottom:0; width:78px; height:106px; background:url('/figma-auth/login-bottom-right.png') center bottom/112px 112px no-repeat; opacity:.42; }
+ .account-bubble--guest { width:172px; height:74px; padding:0; }
+ .account-bubble--guest::before { display:none; }
+ .account-bubble--guest::after { right:3px; width:56px; height:68px; background-size:76px 76px; }
+ .account-bubble__login { position:relative; z-index:1; display:flex; justify-content:center; align-items:center; gap:12px; width:100%; height:100%; font-size:22px; color:inherit; background:transparent; border:0; }
+ .account-bubble__decor { position:absolute; right:54px; top:55px; width:66px; height:24px; background:url('../../../assets/home/account/star-trail.svg') center/contain no-repeat; opacity:.9; pointer-events:none; }
+ .account-inline-form { position:relative; z-index:1; }
+ .account-bubble .account-bubble__name { margin:0 45px 12px 43px; height:36px; line-height:36px; font-size:26px; font-weight:600; }
+ .account-bubble__edit { position:absolute; right:-13px; top:-7px; display:grid; place-items:center; width:44px; height:44px; border:1px solid #c3cee4; border-radius:50%; background:#f9fbff; font-size:27px; color:#425d8b; box-shadow:0 2px 7px #1f2e4d20; }
+ .account-inline-form__row { display:grid; grid-template-columns:60px minmax(0,1fr); align-items:center; min-height:52px; gap:12px; font-size:20px; color:#657b9d; }
+ .account-inline-form__row:first-child { padding-right:22px; }
+ .account-inline-form__value { color:#293a5a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+ .account-inline-form input { width:100%; min-width:0; height:42px; padding:5px 9px; border:1px solid #c2cde3; border-radius:8px; background:rgb(255 255 255 / 86%); color:#293a5a; font:20px/1.4 'Noto Serif SC',serif; }
+ .account-birthday { display:flex; align-items:center; gap:4px; width:100%; min-width:0; height:42px; padding:5px 9px; border:1px solid #c2cde3; border-radius:8px; background:rgb(255 255 255 / 86%); color:#293a5a; }
+ .account-birthday button { display:flex; align-items:center; gap:6px; min-width:0; height:100%; padding:0 3px; border:0; border-radius:3px; background:transparent; color:inherit; white-space:nowrap; font:20px/1.4 'Noto Serif SC',serif; cursor:pointer; }
+ .account-birthday button:focus-visible { outline:2px solid #647a9e; outline-offset:2px; }
+ .account-birthday__arrow { flex:none; width:6px; height:6px; border-right:1.4px solid #657b9d; border-bottom:1.4px solid #657b9d; transform:rotate(45deg); margin-bottom:3px; }
+ .account-date-popover { position:fixed; inset:auto; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; overflow:visible; visibility:hidden; }
+ .account-date-popover::before { content:''; position:absolute; z-index:1; left:var(--account-picker-arrow-left,16px); width:8px; height:8px; background:#fff; transform:rotate(45deg); pointer-events:none; }
+ .account-date-popover[data-side="above"]::before { bottom:-4px; }
+ .account-date-popover[data-side="below"]::before { top:-4px; }
+ .account-date-popover .figma-auth-picker-overlay { position:static; display:block; width:100%; height:auto; padding:0; background:transparent; overflow:visible; }
+ .account-date-popover .figma-auth-picker { height:auto !important; min-height:0 !important; max-height:var(--account-picker-max-height,9999px) !important; margin:0; transform:scale(var(--account-picker-scale,1)); transform-origin:top left; overflow:auto; overscroll-behavior:contain; }
+ .account-date-popover .figma-auth-picker-heading { position:sticky; top:0; z-index:1; background:#fff; }
+ .account-inline-form__cancel { position:absolute; bottom:-10px; right:0; border:0; background:transparent; color:#647a9e; font-size:12px; }
+ .account-bubble__logout { position:absolute; left:24px; right:24px; bottom:17px; z-index:1; display:flex; align-items:center; justify-content:center; gap:12px; height:48px; padding-top:10px; border:0; border-top:1px solid #c5cee1; background:transparent; color:#354c76; font-size:22px; }
+ .account-bubble__edit svg { width:24px; height:24px; }
+ .account-bubble__logout svg,.account-bubble__login svg { flex:none; width:24px; height:24px; }
+ .account-entry__arrow svg { width:18px; height:18px; }
+ .account-modal:not(.account-modal--login) { box-sizing:border-box; width:560px; height:314px; padding:0; border-radius:24px; border:1px solid rgb(255 255 255 / 88%); background:linear-gradient(130deg,#fff,#f1f4fa 48%,#dde4f3); box-shadow:0 8px 24px #1f2e4d33,inset 0 0 0 4px #c4cee4; }
+ .account-modal:not(.account-modal--login)::before { content:''; position:absolute; inset:0; opacity:.48; background:url('/figma-auth/login-top-left.png') left top/95px 105px no-repeat,url('/figma-auth/login-bottom-left.png') left -4px bottom -4px/112px 112px no-repeat; pointer-events:none; }
+ .account-modal:not(.account-modal--login)::after { content:''; position:absolute; right:12px; bottom:0; width:86px; height:130px; opacity:.42; background:url('/figma-auth/login-bottom-right.png') center bottom/138px 138px no-repeat; pointer-events:none; }
+ .account-modal::backdrop { background:rgb(31 46 77 / 28%); }
+ .account-modal__star { position:absolute; top:43px; right:95px; width:102px; height:32px; background:url('../../../assets/home/account/star-trail.svg') center/contain no-repeat; pointer-events:none; opacity:.9; }
+ .account-confirm { position:relative; display:flex; flex-direction:column; min-height:100%; padding:28px 36px 34px; text-align:center; }
+ .account-confirm h2 { margin:0 0 20px; font-size:30px; line-height:1.4; font-weight:600; color:#293a5a; }
+ .account-confirm__question { font-size:20px; line-height:1.5; color:#293a5a; }
+ .account-confirm__hint { margin-top:12px; font-size:17px; color:#7589ad; line-height:1.7; }
+ .account-confirm .account-actions { position:relative; z-index:1; justify-content:stretch; gap:16px; margin-top:auto; padding-top:20px; }
+ .account-confirm .account-actions button { flex:1; height:50px; border-radius:8px; background:#f7f9fd; border:1px solid #c3cee4; color:#293a5a; font:20px/1.4 'Noto Serif SC',serif; }
+ .account-confirm .account-actions button:last-child { position:relative; overflow:hidden; color:#fff; border-color:#344664; background:linear-gradient(#425276,#1f2940); box-shadow:0 5px 10px #1f2e4d33; }
+
+.account-confirm .account-actions button:last-child::after { content:''; position:absolute; inset:0; pointer-events:none; background:url('/figma-auth/login-button-shine.svg') center/100% 100% no-repeat; opacity:.9; }
+.home-page__scene[data-mobile="true"] .account-entry {
+ right:max(16px,calc((env(safe-area-inset-right) + 12px) / var(--home-scene-scale,1)));
+ bottom:max(16px,calc((env(safe-area-inset-bottom) + 12px) / var(--home-scene-scale,1)));
+ width:333.2px;
+}
+.home-page__scene[data-mobile="true"] .account-entry__trigger { min-width:161px; height:44.16px; padding:4.6px 57.96px 4.6px 45.2px; border-width:.92px; border-radius:22.08px; font-size:14px; box-shadow:inset 0 0 0 2.76px #c9d3e6; }
+.home-page__scene[data-mobile="true"] .account-entry__trigger::before { left:7.36px; width:38.64px; height:41.4px; background-size:49.68px 49.68px; }
+.home-page__scene[data-mobile="true"] .account-entry__arrow { right:14.72px; width:27.6px; height:27.6px; }
+.home-page__scene[data-mobile="true"] .account-entry__arrow svg { width:16.56px; height:16.56px; }
+.home-page__scene[data-mobile="true"] .account-bubble { bottom:56px; width:295.8px; height:215.9px; padding:17px 22.1px 13.6px; border-width:.85px; border-radius:15.3px; box-shadow:0 6.8px 20.4px #1f2e4d33,inset 0 0 0 2.55px #c4cee4; }
+.home-page__scene[data-mobile="true"] .account-bubble__tail { display:block; bottom:-9px; right:20px; width:17px; height:10px; }
+.home-page__scene[data-mobile="true"] .account-bubble::before { width:61.2px; height:72.25px; }
+.home-page__scene[data-mobile="true"] .account-bubble::after { right:6.8px; width:66.3px; height:90.1px; background-size:95.2px 95.2px; }
+.home-page__scene[data-mobile="true"] .account-bubble__decor { right:45.9px; top:46.75px; width:56.1px; height:20.4px; }
+.home-page__scene[data-mobile="true"] .account-inline-form { width:calc(100% / .85); transform:scale(.85); transform-origin:top left; }
+.home-page__scene[data-mobile="true"] .account-bubble__logout { left:20.4px; right:20.4px; bottom:14.45px; height:40.8px; padding-top:8.5px; gap:10.2px; font-size:18.7px; }
+.home-page__scene[data-mobile="true"] .account-bubble__logout svg,.home-page__scene[data-mobile="true"] .account-bubble__login svg { width:20.4px; height:20.4px; }
+.home-page__scene[data-mobile="true"] .account-bubble--guest { width:146.2px; height:62.9px; padding:0; }
+.home-page__scene[data-mobile="true"] .account-bubble--guest::after { right:2.55px; width:47.6px; height:57.8px; background-size:64.6px 64.6px; }
+.home-page__scene[data-mobile="true"] .account-bubble__login { gap:10.2px; font-size:18.7px; }
+.home-page__scene[data-mobile="true"] .account-entry__status { bottom:281px; max-width:295.8px; font-size:12px; }
+.home-page__scene[data-mobile="true"] .account-toast { width:184px; height:51.2px; border-radius:11.2px; font-size:14.4px; }
+@media (max-width:1023px) {
+ .account-modal:not(.account-modal--login) { width:470.4px; height:263.76px; max-width:none; max-height:none; border-width:.84px; border-radius:20.16px; transform:scale(var(--account-dialog-scale,1)); transform-origin:center; }
+ .account-confirm { padding:23.52px 30.24px 28.56px; }
+ .account-confirm h2 { margin-bottom:16.8px; font-size:25.2px; }
+ .account-confirm__question { font-size:16.8px; }
+ .account-confirm__hint { margin-top:10.08px; font-size:14.28px; }
+ .account-confirm .account-actions { gap:13.44px; padding-top:16.8px; }
+ .account-confirm .account-actions button { height:42px; border-radius:6.72px; font-size:16.8px; }
+ .account-modal:not(.account-modal--login)::before { background-size:79.8px 88.2px,94.08px 94.08px; }
+ .account-modal__star { top:36.12px; right:79.8px; width:85.68px; height:26.88px; }
+ .account-modal:not(.account-modal--login)::after { right:10.08px; width:72.24px; height:109.2px; background-size:115.92px 115.92px; }
+}
+@media (prefers-reduced-motion:reduce) { .account-bubble,.account-entry__arrow { transition:none; } }

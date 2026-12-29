@@ -1,3 +1,4 @@
+import { NICKNAME_RULE_TEXT, validateNickname } from "../auth/nickname";
 import {
   useCallback,
   useEffect,
@@ -573,16 +574,18 @@ function ForgotSuccessDialog({
    月份、日期、密保问题选择弹窗
    ============================================================ */
 
-function Picker({
+export function Picker({
   type,
   month,
   onChoose,
   onClose,
+  modal = true,
 }: {
   type: Exclude<PickerType, null>;
   month: number | null;
   onChoose: (value: string) => void;
   onClose: () => void;
+  modal?: boolean;
 }) {
   const questionIndex =
     type === "q1"
@@ -650,7 +653,7 @@ function Picker({
             : undefined
         }
         role="dialog"
-        aria-modal="true"
+        aria-modal={modal || undefined}
         aria-label={title}
       >
         <div className="figma-auth-picker-heading">
@@ -1050,8 +1053,9 @@ const forgotRequestVersionRef = useRef(0);
   }, [mode, refreshCaptcha, initializing, enteredAuthenticated, isAuthenticated]);
 
   useEffect(() => {
+    const requestVersion = captchaRequestVersion;
     return () => {
-      ++captchaRequestVersion.current;
+      ++requestVersion.current;
       if (captchaUrlRef.current) {
         URL.revokeObjectURL(
           captchaUrlRef.current
@@ -1216,8 +1220,6 @@ const forgotRequestVersionRef = useRef(0);
       }
     }, [
       dialog,
-      navigate,
-      redirectPath,
       finishEntry,
       onComplete,
     ]);
@@ -1535,13 +1537,14 @@ const forgotRequestVersionRef = useRef(0);
     }
 
     try {
+      validateNickname(nickname);
       validateBirthday(birthday);
 
       setLoading(true);
 
       await setupProfileApi({
-        nickname:
-          nickname.trim(),
+        nickname,
+
         birthday,
       });
 
@@ -2604,11 +2607,12 @@ const handleForgotStepTwo = async (
                       event.target.value
                     );
                   }}
-                  placeholder="请输入网站昵称"
+                  placeholder="1—16个中文、英文或数字"
+                  title={NICKNAME_RULE_TEXT}
                 />
 
                 <p className="figma-auth-hint">
-                  首次设置不计入修改次数。
+                  {NICKNAME_RULE_TEXT}首次设置不计入修改次数。
                 </p>
 
                 <p className="figma-auth-hint">

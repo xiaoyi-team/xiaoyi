@@ -45,6 +45,7 @@ function LoadingCanvas({ scene, backRef }: { scene: Scene; backRef: Ref<HTMLButt
       : { ...xiaoCanvas, scale: fitScene(width, height, xiaoCanvas) };
   const canvasWidth = canvas.width * canvas.scale;
   const canvasHeight = canvas.height * canvas.scale;
+  const slotHeight = scene === "candy" ? candyCanvas.height * candyCanvas.scale : canvasHeight;
 
   return (
     <div ref={viewport} className="fixed inset-0 z-30 h-dvh" style={{ backgroundColor: sceneSurround[scene] }}>
@@ -53,7 +54,7 @@ function LoadingCanvas({ scene, backRef }: { scene: Scene; backRef: Ref<HTMLButt
           width: canvasWidth,
           height: canvasHeight,
           left: (width - canvasWidth) / 2,
-          top: scene === "candy" ? 0 : (height - canvasHeight) / 2,
+          top: (height - slotHeight) / 2,
         }} />
       )}
     </div>

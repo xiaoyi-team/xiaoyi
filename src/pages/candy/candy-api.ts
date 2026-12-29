@@ -5,6 +5,8 @@ export interface CandyCover {
   thumbnail_url: string;
   pos_x: number;
   pos_y: number;
+  /** 图在正方形框内的放大倍数，1 = 恰好铺满；缺省按 1 处理。 */
+  scale?: number;
 }
 export interface CandyGoods {
   id: number;
@@ -20,7 +22,7 @@ export interface CandyGoods {
   count: number;
   total_value: number;
   /** 官方单价，与用户记录的购入总价值 total_value 分开。 */
-  price?: number;
+  price?: number | string;
 }
 export interface CandyPage {
   list: CandyGoods[];
@@ -70,6 +72,21 @@ export class CandyApiError extends Error {
     this.name = "CandyApiError";
     this.status = status;
   }
+}
+
+export function formatOfficialPrice(value: number | string | null | undefined): string {
+  if (value === null || value === undefined || value === '') return '—';
+
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return `¥ ${value.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`;
+  }
+
+  const text = String(value).trim();
+  if (/^\d+(\.\d+)?$/.test(text)) {
+    return `¥ ${Number(text).toLocaleString('zh-CN', { maximumFractionDigits: 2 })}`;
+  }
+
+  return text; // 文字内容原样显示，不加 ¥
 }
 
 /** Token stays with the host login module; never bake credentials into source/env. */

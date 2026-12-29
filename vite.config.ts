@@ -7,6 +7,10 @@ export default defineConfig({
 
   server: {
     proxy: {
+      "^/api/v1/character-dialogues/random(?:[?]|$)": {
+        target: "http://115.159.121.83",
+        changeOrigin: true,
+      },
       "^/api/v1/announcements(?:[/?]|$)": {
         target: "http://115.159.121.83",
         changeOrigin: true,

@@ -68,6 +68,15 @@
       "priority": 52
     },
     {
+      "id": "character-dialogues",
+      "path": "/api/v1/character-dialogues/random",
+      "match": "exact",
+      "service": "gateway",
+      "rewrite": "preserve",
+      "preserveApiPrefix": true,
+      "priority": 53
+    },
+    {
       "id": "core-api",
       "path": "/api/:path*",
       "match": "prefix",

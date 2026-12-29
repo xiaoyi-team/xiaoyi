@@ -19,11 +19,12 @@ import MobileFrame from './figma/Node7020_3108';
 import MobileHeading from './figma/Node7020_3128';
 import MobileTabs from './figma/Node7020_4319';
 import CategoryRail from './CategoryRail';
-import { candyCategories } from './categories';
+import { candyCategories, ALL_CATEGORY } from './categories';
 import Sort from './figma/Node6448_3038';
 import './garage-candy.css';
+import ProductArtwork from './ProductArtwork';
 
-export interface ArchiveItem { id: string; name: string; category: string; series: string; imageUrl: string; owned: boolean; favorite: boolean; quantity: number; price: string; officialPrice?: number; size?: string; material?: string; }
+export interface ArchiveItem { id: string; name: string; category: string; series: string; imageUrl: string; owned: boolean; favorite: boolean; quantity: number; price: string; officialPrice?: number | string; size?: string; material?: string; posX?: number; posY?: number; scale?: number; }
 interface ArchivePageProps { items?: ArchiveItem[]; onBack?: () => void; onLoginRequired?: () => void; initialOpen?: boolean; canEdit?: () => boolean; }
 
 const desktopEntrance = window.matchMedia('(min-width: 1024px)');
@@ -48,7 +49,7 @@ export default function ArchivePage({ items, onBack, onLoginRequired, initialOpe
   useRouteSceneLoading(backgroundPending);
   const [status, setStatus] = useState('全部');
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('徽章');
+  const [category, setCategory] = useState(ALL_CATEGORY);
   const [mobileSearchOpen,setMobileSearchOpen]=useState(false);
   const [sortOpen, setSortOpen] = useState(false);
   const [sort, setSort] = useState('默认排序');
@@ -60,7 +61,7 @@ export default function ArchivePage({ items, onBack, onLoginRequired, initialOpe
   function categoryClick(event: React.MouseEvent) {
     const button = (event.target as HTMLElement).closest('button');
     const text = button?.dataset.name?.split(" / ")[1];
-    if (text && candyCategories.includes(text)) setCategory(text);
+    if (text && (text === ALL_CATEGORY || candyCategories.includes(text))) setCategory(text);
   }
   return <ZoomViewport><main className="relative h-full overflow-hidden bg-[#050d0f]" data-scene-hidden={backgroundPending || undefined} inert={backgroundPending || undefined}>
     <div data-scene-hidden={!showBackground || undefined} className={`absolute inset-0 bg-cover bg-center${open ? '' : ' min-[1024px]:hidden'}`} style={{backgroundImage: `url(${sceneBackgrounds['/candy']})`}} />
@@ -119,9 +120,31 @@ function ItemGrid({items,onSelect,onFavorite,mobile,loading,error}:ItemGridProps
   {items.map(item=><div key={item.id} className={`relative text-[#161811] ${mobile?'h-[77.273px] w-[85px]':'h-[179.139px] w-[197.053px]'}`}>
     <CardArtwork />
     <button aria-label={`查看${item.name}`} onClick={()=>onSelect(item)} onDoubleClick={()=>onFavorite(item)} className="absolute inset-0 w-full">
-      {item.imageUrl?.trim() && <span className="absolute left-[4%] top-[9%] h-[72%] w-[92%] overflow-hidden"><img key={item.imageUrl} onError={event => { event.currentTarget.style.display = 'none'; }} src={item.imageUrl} alt="" className="h-full w-full scale-[1.9] object-contain"/></span>}<span className={`absolute left-1/2 top-[88.33%] -translate-x-1/2 -translate-y-1/2 w-[88%] truncate font-semibold ${mobile ? 'text-[8.5px] leading-[13.67px]' : 'text-[19.81px] leading-[31.695px]'}`}>{item.name}</span>
+      {item.imageUrl?.trim() && (
+        <div className={`absolute left-1/2 -translate-x-1/2 ${mobile ? 'top-[2px] size-[50px]' : 'top-[6px] size-[124px]'}`}>
+        <ProductArtwork
+            src={item.imageUrl}
+            round={item.category === '徽章'}
+            posX={item.posX}
+            posY={item.posY}
+            scale={item.scale}
+            boxClassName="size-full"
+            onError={event => { event.currentTarget.style.display = 'none'; }}
+              />
+        </div>
+      )}
+      <div className={`absolute bottom-[3%] right-[6%] z-10 flex flex-col items-end text-right ${mobile ? 'left-[28px]' : 'left-[40px]'}`}>
+        {item.series && (
+          <span className={`w-full truncate text-right font-normal text-[#8a7a5c] ${mobile ? 'text-[6px] leading-[8px]' : 'text-[11px] leading-[15px]'}`}>
+            {item.series}
+          </span>
+        )}
+        <span className={`w-full truncate text-right font-semibold ${mobile ? 'text-[8.5px] leading-[11px]' : 'text-[18px] leading-[24px]'}`}>
+          {item.name}
+        </span>
+      </div>
     </button>
-    <button aria-label={`${item.favorite?'取消收藏':'收藏'}${item.name}`} aria-pressed={item.favorite} onClick={()=>onFavorite(item)} className={`absolute bottom-[12%] left-[4%] z-10 flex items-center justify-center ${mobile?'h-[27px] w-[27px]':'h-[32px] w-[32px]'}`}>{item.favorite?<FaHeart size={mobile?9.444:16} color="#ff4a19"/>:<FaRegHeart size={mobile?9.444:16} color="#ff4a19"/>}</button>
+    <button aria-label={`${item.favorite?'取消收藏':'收藏'}${item.name}`} aria-pressed={item.favorite} onClick={()=>onFavorite(item)} className={`absolute bottom-[3%] left-[4%] z-10 flex items-start justify-center ${mobile ? `w-[27px] pt-px ${item.series ? 'h-[19px]' : 'h-[11px]'}` : `w-[32px] pt-[2px] ${item.series ? 'h-[39px]' : 'h-[24px]'}`}`}>{item.favorite?<FaHeart size={mobile?9.444:16} color="#ff4a19"/>:<FaRegHeart size={mobile?9.444:16} color="#ff4a19"/>}</button>
   </div>)}
   {items.length === 0 && !loading && !error && <p role="status" className={`col-span-full py-6 text-center text-[#51452e] ${mobile ? "text-[9px]" : "text-[16px]"}`}>暂无商品数据或没有匹配结果</p>}
 
@@ -130,7 +153,7 @@ function ItemGrid({items,onSelect,onFavorite,mobile,loading,error}:ItemGridProps
 function CardArtwork() {
   return <>
     <img alt="" src="/assets/figma/38eab712-b3c1-4165-996b-6df634acab95.png" className="pointer-events-none absolute max-w-none" style={{left:'-8.08%',top:'-8.89%',width:'116.16%',height:'117.78%'}} />
-    <img alt="" src="/assets/figma/4ea866f9-3e01-433e-8d48-31106f024f53.png" className="pointer-events-none absolute left-[-5.56%] top-[-8.33%] w-[107.08%] max-w-none opacity-[57%]" />
+    <img alt="" src="/assets/figma/4ea866f9-3e01-433e-8d48-31106f024f53.png" className="pointer-events-none absolute left-[-5.56%] top-[-8.33%] w-[107.08%] max-w-none opacity-[28%]" />
     <img alt="" src="/assets/figma/a117c115-25ea-40e9-9d74-372ac6c900e8.svg" className="pointer-events-none absolute left-[2.02%] top-[2.22%] h-[95.56%] w-[95.96%]" />
   </>;
 }
@@ -157,11 +180,11 @@ function RecordEditor({item,mobile,onSave,canEdit}:RecordEditorProps){
   const owned = ownedOverride ?? item.owned;
   const [error,setError]=useState('');
   if (!mobile) return <aside onClickCapture={guardClick} onFocusCapture={guardFocus} className="absolute left-[934.429px] top-[165.206px] h-[887.194px] w-[520.345px]">
-    <DetailArtwork category={item.category} size={item.size} officialPrice={item.officialPrice} onPriceChange={setPrice} name={item.name} imageUrl={item.imageUrl} series={item.series} quantity={quantity} price={price} owned={owned} onOwned={setOwned} onQuantity={setQuantity} onSave={()=>{if(!Number.isSafeInteger(quantity)||quantity<0||!/^\d+(\.\d{1,2})?$/.test(price)){setError('请填写非负整数数量和有效金额');return;}void onSave({...item,quantity,price,owned}).then(()=>{setOwned(null);setError('');}).catch(reason=>setError(reason instanceof Error?reason.message:'保存失败'));}} />
+    <DetailArtwork category={item.category} size={item.size} officialPrice={item.officialPrice} onPriceChange={setPrice} name={item.name} imageUrl={item.imageUrl} series={item.series} quantity={quantity} price={price} owned={owned} onOwned={setOwned} onQuantity={setQuantity} posX={item.posX} posY={item.posY} scale={item.scale} onSave={()=>{if(!Number.isSafeInteger(quantity)||quantity<0||!/^\d+(\.\d{1,2})?$/.test(price)){setError('请填写非负整数数量和有效金额');return;}void onSave({...item,quantity,price,owned}).then(()=>{setOwned(null);setError('');}).catch(reason=>setError(reason instanceof Error?reason.message:'保存失败'));}} />
     {error && <p role="status" className="absolute bottom-[35px] left-[60px] text-[#161811]">{error}</p>}
   </aside>;
   return <aside onClickCapture={guardClick} onFocusCapture={guardFocus} className="absolute left-[319.525px] top-[85.5px] h-[269px] w-[179px] overflow-hidden">
-    <MobileDetailArtwork category={item.category} size={item.size} officialPrice={item.officialPrice} name={item.name} imageUrl={item.imageUrl} series={item.series} quantity={quantity} price={price} owned={owned} onOwned={setOwned} onQuantity={setQuantity} onPriceChange={setPrice} onSave={()=>{if(!/^\d+(\.\d{1,2})?$/.test(price)){setError('请填写有效金额');return;}void onSave({...item,quantity,price,owned}).then(()=>{setOwned(null);setError('');}).catch(reason=>setError(reason instanceof Error?reason.message:'保存失败'));}} />
+    <MobileDetailArtwork category={item.category} size={item.size} officialPrice={item.officialPrice} name={item.name} imageUrl={item.imageUrl} series={item.series} quantity={quantity} price={price} owned={owned} onOwned={setOwned} onQuantity={setQuantity} onPriceChange={setPrice} posX={item.posX} posY={item.posY} scale={item.scale} onSave={()=>{if(!/^\d+(\.\d{1,2})?$/.test(price)){setError('请填写有效金额');return;}void onSave({...item,quantity,price,owned}).then(()=>{setOwned(null);setError('');}).catch(reason=>setError(reason instanceof Error?reason.message:'保存失败'));}} />
     {error && <p role="status" className="absolute bottom-0 bg-[#f2e5cc] text-[8px] text-[#161811]">{error}</p>}
     {/* save input {id:item.id,owned,quantity,price}; output {record,updatedAt}; host integration required */}
   </aside>;

@@ -30,6 +30,10 @@
       "destination": "http://115.159.121.83/api/v1/cms/votes/:path*"
     },
     {
+      "source": "/api/v1/character-dialogues/random",
+      "destination": "http://115.159.121.83/api/v1/character-dialogues/random"
+    },
+    {
       "source": "/api/:path*",
       "destination": "http://115.159.121.83:8001/:path*"
     },

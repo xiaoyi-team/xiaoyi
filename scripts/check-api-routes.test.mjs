@@ -60,6 +60,7 @@ test("Vite matching follows first match and exposes overly broad prefixes", () =
 test("a Vite configuration that follows the contract passes both checks", () => {
   const gateway = { target: "http://115.159.121.83", changeOrigin: true };
   const proxy = {
+    "^/api/v1/character-dialogues/random(?:[?]|$)": gateway,
     "^/api/v1/announcements(?:[/?]|$)": gateway,
     "^/api/v1/rights-records(?:[?]|$)": gateway,
     "^/api/v1/votes(?:[?]|$)": gateway,

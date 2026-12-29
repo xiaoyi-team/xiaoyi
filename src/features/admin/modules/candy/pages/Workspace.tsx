@@ -29,12 +29,14 @@ import { AdminErrorState } from "../../../shared/AdminErrorState";
 import { AdminLoadingState } from "../../../shared/AdminLoadingState";
 import { AdminEmptyState } from "../../../shared/AdminEmptyState";
 import { useAdminQueryScope } from "../../../query/useAdminQueryScope";
+import { SquareCropEditor } from "../SquareCropEditor";
 import {
   getGoods,
   listGoods,
   removeGoods,
   saveGoods,
   uploadCover,
+  type Cover,
   type Goods,
   type GoodsInput,
 } from "../service";
@@ -265,7 +267,7 @@ export default function Workspace() {
                 title: "名称",
                 dataIndex: "goods_name",
                 render: (name, goods) => (
-                  <Link to={`${base}/goods/${goods.id}`}>{name}</Link>
+                  <Link to={`${base}/goods/${goods.id}${location.search}`}>{name}</Link>
                 ),
               },
               {
@@ -287,7 +289,7 @@ export default function Workspace() {
                 key: "action",
                 render: (_, goods) => (
                   <Space>
-                    <Link to={`${base}/goods/${goods.id}`}>编辑</Link>
+                    <Link to={`${base}/goods/${goods.id}${location.search}`}>编辑</Link>
                     <Popconfirm
                       title="删除这件谷子？"
                       description="删除会级联删除用户持有记录，无法撤销。"
@@ -318,7 +320,7 @@ export default function Workspace() {
           footer={null}
           width={800}
           onCancel={() => {
-            if (!busy) navigate(`${base}/goods`);
+            if (!busy) navigate(`${base}/goods${location.search}`);
           }}
           destroyOnHidden
         >
@@ -341,7 +343,7 @@ export default function Workspace() {
               onBusy={setBusy}
               onDone={() => {
                 setBusy(false);
-                navigate(`${base}/goods`);
+                navigate(`${base}/goods${location.search}`);
               }}
             />
           )}
@@ -386,6 +388,7 @@ function GoodsEditor({
     return false;
   }
   const cover = Form.useWatch(["cover_img", "img_url"], form);
+  const coverValue = Form.useWatch("cover_img", form) as Cover | undefined;
   useEffect(() => {
     onBusy(save.isPending || uploading);
     return () => onBusy(false);
@@ -395,22 +398,25 @@ function GoodsEditor({
       form={form}
       layout="vertical"
       disabled={save.isPending || uploading}
-      initialValues={
-        goods ?? {
+      initialValues={{
+        ...(goods ?? {
           category: "徽章",
           series_name: "",
           size: "",
           price: 0,
           sort_time: new Date().toISOString(),
-          cover_img: {
-            img_key: "",
-            img_url: "",
-            thumbnail_url: "",
-            pos_x: 50,
-            pos_y: 50,
-          },
-        }
-      }
+        }),
+        // 裁剪参数必须有初始值并注册为字段，setFieldsValue/useWatch/onFinish 才会稳定保留与提交。
+        cover_img: {
+          img_key: "",
+          img_url: "",
+          thumbnail_url: "",
+          pos_x: 50,
+          pos_y: 50,
+          scale: 1,
+          ...(goods?.cover_img ?? {}),
+        },
+      }}
       onFinish={(values) => save.mutate({ id: goods?.id, values })}
     >
       {save.isError && (
@@ -463,7 +469,7 @@ function GoodsEditor({
       </div>
       <Card size="small" title="封面图片" className="mb-4">
         <p className="mb-3 text-slate-500">
-          选择图片上传后自动填写图片信息；点击“保存商品”后生效。
+          选择图片上传后自动居中铺满展示框；拖动或缩放调整显示区域，点击“保存商品”后生效。
         </p>
         <Upload accept="image/*" showUploadList={false} beforeUpload={upload} disabled={save.isPending || uploading}>
           <Button loading={uploading} disabled={save.isPending || uploading} className="mb-3">{cover ? '更换封面图片' : '选择图片上传'}</Button>
@@ -490,30 +496,24 @@ function GoodsEditor({
         >
           <Input />
         </Form.Item>
-        <Space>
-          <Form.Item
-            label="水平位置（%）"
-            name={["cover_img", "pos_x"]}
-            rules={[{ required: true }]}
-          >
-            <InputNumber min={0} max={100} />
-          </Form.Item>
-          <Form.Item
-            label="垂直位置（%）"
-            name={["cover_img", "pos_y"]}
-            rules={[{ required: true }]}
-          >
-            <InputNumber min={0} max={100} />
-          </Form.Item>
-        </Space>
-        {cover && /^https?:\/\//i.test(cover) && (
-          <Image
-            src={cover}
-            alt="封面预览"
-            width={100}
-            height={100}
-            style={{ objectFit: "contain" }}
+        {/* 裁剪位置/缩放注册为隐藏字段，保证拖拽结果随表单保存，且 useWatch 能回传编辑器 */}
+        <Form.Item name={["cover_img", "pos_x"]} hidden>
+          <InputNumber />
+        </Form.Item>
+        <Form.Item name={["cover_img", "pos_y"]} hidden>
+          <InputNumber />
+        </Form.Item>
+        <Form.Item name={["cover_img", "scale"]} hidden>
+          <InputNumber />
+        </Form.Item>
+        {coverValue?.img_url && /^https?:\/\//i.test(coverValue.img_url) ? (
+          <SquareCropEditor
+            key={coverValue.img_url}
+            cover={{ ...coverValue, pos_x: coverValue.pos_x ?? 50, pos_y: coverValue.pos_y ?? 50, scale: coverValue.scale ?? 1 }}
+            onChange={(next) => form.setFieldsValue({ cover_img: next })}
           />
+        ) : (
+          <p className="text-sm text-slate-400">上传或填写图片地址后，可在此拖拽调整显示位置与大小。</p>
         )}
       </Card>
       <Space>

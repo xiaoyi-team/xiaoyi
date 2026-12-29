@@ -80,6 +80,7 @@ export default function Home() {
 
   const handleLogout =
     async () => {
+      if (!window.confirm('确定退出当前账号吗？已保存的数据不会删除，你可以重新登录或切换账号。')) return;
       setLoading(true);
 
       try {
@@ -133,7 +134,7 @@ export default function Home() {
             当前用户
           </p>
 
-          <h2 className="mt-2 text-2xl font-bold text-slate-900">
+          <h2 title={username} className="mt-2 truncate text-2xl font-bold text-slate-900">
             {username}
           </h2>
 

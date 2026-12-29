@@ -1,3 +1,4 @@
+import { validateNickname } from "../auth/nickname";
 
 /**
  * src/api/auth.ts
@@ -306,11 +307,7 @@ export async function getCurrentUserApi(
 export async function setNicknameApi(
   nickname: string
 ): Promise<string> {
-  const value = nickname.trim();
-
-  if (!value) {
-    throw new Error("请输入网站昵称");
-  }
+  const value = validateNickname(nickname);
 
   return apiRequest<string>(
     "/api/user/set_nickname",
@@ -467,11 +464,7 @@ export async function setBirthdayApi(
 export async function setupProfileApi(
   params: ProfileSetupParams
 ): Promise<void> {
-  const nickname = params.nickname.trim();
-
-  if (!nickname) {
-    throw new Error("请输入网站昵称");
-  }
+  const nickname = validateNickname(params.nickname);
 
   const birthday = formatBirthday(
     params.birthday

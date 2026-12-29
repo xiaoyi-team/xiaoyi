@@ -5,6 +5,8 @@ export interface Cover {
   thumbnail_url: string;
   pos_x: number;
   pos_y: number;
+  /** 图在正方形框内的放大倍数，1 = 恰好铺满（拉到最大）；保存时随 cover_img 提交，需后端保留此字段。 */
+  scale?: number;
 }
 export interface GoodsInput {
   goods_name: string;
@@ -36,7 +38,7 @@ export async function uploadCover(file: File, signal: AbortSignal, isAuthSession
       !/^https?:\/\//i.test(result.img_url) || !/^https?:\/\//i.test(result.thumbnail_url)) {
     throw new Error('上传响应缺少有效的图片信息，请重试');
   }
-  return { img_key: result.img_key, img_url: result.img_url, thumbnail_url: result.thumbnail_url, pos_x: 50, pos_y: 50 };
+  return { img_key: result.img_key, img_url: result.img_url, thumbnail_url: result.thumbnail_url, pos_x: 50, pos_y: 50, scale: 1 };
 }
 export async function listGoods(
   params: { keyword: string; category?: string; page: number },
