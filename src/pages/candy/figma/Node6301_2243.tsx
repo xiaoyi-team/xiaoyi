@@ -164,7 +164,7 @@ export default function Component07({category,size,officialPrice,name,imageUrl,s
               </div>
             </div>
           </div>
-          <div className="absolute flex items-center justify-center left-[21.836px] size-[330px] top-[38.526px]" data-node-id="6301:2286">
+          <div className="absolute flex items-center justify-center left-[62.836px] size-[248px] top-[79.526px]" data-node-id="6301:2286">
             <div className="size-full flex-none rotate-[-0.97deg]">
               {imageUrl?.trim() && (
                 <ProductArtwork

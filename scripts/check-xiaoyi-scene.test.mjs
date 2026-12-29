@@ -13,15 +13,20 @@ test('left, front and broad right floor positions remain available',()=>{
  }
 });
 
-test('visible floor between table and sofa keeps the drop and restored sole position',()=>{
- for(const foot of [{x:.195,y:.84},{x:.515,y:.915},{x:.55,y:.93},{x:.58,y:.945}]) {
-  assert.ok(isSafeFoot(foot),JSON.stringify(foot));
-  assert.deepEqual(nearestSafeFoot(foot),foot);
+test('narrow coffee-table ends and caster edges reject drops and saved positions',()=>{
+ for(const foot of [{x:.195,y:.84},{x:.205,y:.86},{x:.22,y:.9},
+  {x:.515,y:.915},{x:.55,y:.93},{x:.58,y:.945},{x:.52,y:.95}]) {
+  assert.equal(isSafeFoot(foot),false,JSON.stringify(foot));
+  const expected=nearestSafeFoot(foot);
+  assert.ok(isSafeFoot(expected));
+  assert.ok(distance(expected,foot)>1);
   for(const origin of [.86,.9,.95]) {
    const landed=landingPosition(actor(foot,origin),origin);
-   assert.ok(distance(sole(landed,origin),foot)<1e-7);
+   assert.ok(distance(sole(landed,origin),expected)<1e-7);
    const saved=actor(sole(landed,origin));
-   assert.ok(distance(sole(landingPosition(JSON.parse(JSON.stringify(saved)))),foot)<1e-7);
+   assert.ok(distance(sole(landingPosition(JSON.parse(JSON.stringify(saved)))),expected)<1e-7);
+   const oldSaved=JSON.parse(JSON.stringify(actor(foot)));
+   assert.ok(distance(sole(landingPosition(oldSaved)),expected)<1e-7);
   }
  }
 });

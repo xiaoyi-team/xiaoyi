@@ -167,7 +167,7 @@ export default function Component({category,size,officialPrice,name,imageUrl,ser
                     </div>
                   </div>
                 </div>
-                <div className="absolute flex items-center justify-center left-[8.803px] size-[115px] top-[17.523px]" data-node-id="7020:4189">
+                <div className="absolute flex items-center justify-center left-[23.303px] size-[86px] top-[32.023px]" data-node-id="7020:4189">
                   <div className="size-full flex-none rotate-[-0.97deg]">
                     <div className="relative size-full" data-name="展示商品图 / 困兽a1 · 独立可替换">
                       {imageUrl?.trim() && (

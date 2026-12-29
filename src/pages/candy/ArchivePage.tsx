@@ -121,9 +121,10 @@ function ItemGrid({items,onSelect,onFavorite,mobile,loading,error}:ItemGridProps
     <CardArtwork />
     <button aria-label={`查看${item.name}`} onClick={()=>onSelect(item)} onDoubleClick={()=>onFavorite(item)} className="absolute inset-0 w-full">
       {item.imageUrl?.trim() && (
-        <div className={`absolute left-1/2 -translate-x-1/2 ${mobile ? 'top-[2px] size-[50px]' : 'top-[6px] size-[124px]'}`}>
+        <div className={`absolute left-1/2 -translate-x-1/2 ${mobile ? 'top-[2px] size-[57px]' : 'top-[7px] size-[136px]'}`}>
         <ProductArtwork
             src={item.imageUrl}
+            frameSubject
             round={item.category === '徽章'}
             posX={item.posX}
             posY={item.posY}
@@ -133,13 +134,13 @@ function ItemGrid({items,onSelect,onFavorite,mobile,loading,error}:ItemGridProps
               />
         </div>
       )}
-      <div className={`absolute bottom-[3%] right-[6%] z-10 flex flex-col items-end text-right ${mobile ? 'left-[28px]' : 'left-[40px]'}`}>
+      <div className={`absolute right-[6%] z-10 flex flex-col items-end text-right ${mobile ? 'bottom-[2px] left-[28px]' : 'bottom-[2.5px] left-[40px]'}`}>
         {item.series && (
-          <span className={`w-full truncate text-right font-normal text-[#8a7a5c] ${mobile ? 'text-[6px] leading-[8px]' : 'text-[11px] leading-[15px]'}`}>
+          <span className={`w-full truncate text-right font-normal text-[#8a7a5c] ${mobile ? 'text-[6px] leading-[6.5px]' : 'text-[11px] leading-[12px]'}`}>
             {item.series}
           </span>
         )}
-        <span className={`w-full truncate text-right font-semibold ${mobile ? 'text-[8.5px] leading-[11px]' : 'text-[18px] leading-[24px]'}`}>
+        <span className={`w-full truncate text-right font-semibold ${mobile ? 'text-[8.5px] leading-[9.5px]' : 'text-[18px] leading-[20px]'}`}>
           {item.name}
         </span>
       </div>

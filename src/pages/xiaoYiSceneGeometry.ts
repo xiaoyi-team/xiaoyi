@@ -5,15 +5,12 @@ export const characterFrame = { left: .63, top: .31, width: .26, height: .66, fo
 // around the storage boxes, sofa, coffee table, tyre and equipment bases.
 // Normalized coordinates are shared by desktop and touch layouts.
 export const safeGround: readonly (readonly Point[])[] = [
-  [ [.055,.83],[.16,.825],[.185,.835],[.205,.86],[.22,.89],
-    [.235,.915],[.27,.94],[.33,.975],[.35,.99],[.055,.99] ],
-  [ [.35,.99],[.43,.99],[.49,.965],[.52,.95],[.55,.945],
-    [.58,.96],[.59,.99] ],
-  // Visible floor at the two open ends between the coffee table and sofa.
-  // Follow the floor strip rather than extending across the tabletop or cushions.
-  [ [.18,.82],[.20,.825],[.218,.855],[.21,.87],[.185,.84] ],
-  [ [.505,.895],[.53,.905],[.565,.92],[.60,.94],[.595,.965],
-    [.555,.95],[.52,.94],[.495,.925] ],
+  // Exclude the thin strips at both ends of the coffee table: a foot centre
+  // can fit there while the other boot overlaps the table legs or casters.
+  [ [.055,.83],[.15,.83],[.165,.84],[.185,.865],[.20,.895],
+    [.215,.92],[.25,.945],[.31,.978],[.33,.99],[.055,.99] ],
+  [ [.35,.99],[.43,.99],[.49,.975],[.52,.965],[.55,.96],
+    [.58,.975],[.59,.99] ],
   [ [.765,.855],[.84,.85],[.87,.83],[.935,.83],[.935,.99],[.765,.99] ],
 ].map(points => points.map(([x,y]) => ({x,y})));
 

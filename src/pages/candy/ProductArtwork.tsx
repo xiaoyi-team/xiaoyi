@@ -1,4 +1,5 @@
-import { type SyntheticEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
+import { loadSubjectFrame, type SubjectFrame } from './subjectFrame';
 
 interface ProductArtworkProps {
   src: string;
@@ -15,6 +16,8 @@ interface ProductArtworkProps {
   posY?: number;
   /** 框内放大倍数，1 = 恰好铺满，来自 cover_img.scale */
   scale?: number;
+  /** Default list previews fit the subject rather than the material's blank canvas. */
+  frameSubject?: boolean;
   onError?: (e: SyntheticEvent<HTMLImageElement>) => void;
 }
 
@@ -32,19 +35,36 @@ export default function ProductArtwork({
   posX,
   posY,
   scale,
+  frameSubject = false,
   onError,
 }: ProductArtworkProps) {
   const hasPos = Number.isFinite(posX) && Number.isFinite(posY);
   const x = hasPos ? clamp(posX as number, 0, 100) : 50;
   const y = hasPos ? clamp(posY as number, 0, 100) : 50;
   const zoom = Number.isFinite(scale) ? clamp(scale as number, SCALE_MIN, SCALE_MAX) : 1;
+  const [measured, setMeasured] = useState<{ src: string; frame: SubjectFrame } | null>(null);
+  const autoFrame = frameSubject && zoom === 1 && x === 50 && y === 50;
+  const subject = autoFrame && measured?.src === src ? measured.frame : null;
 
   return (
-    <div className={`relative flex items-center justify-center aspect-square overflow-hidden ${round ? 'rounded-full' : ''} ${boxClassName ?? ''}`}>
+    <div className={`relative flex items-center justify-center aspect-square overflow-hidden ${round && !subject ? 'rounded-full' : ''} ${boxClassName ?? ''}`}>
       <img
         key={src}
         src={src}
         alt={alt}
+        onLoad={event => {
+          const image = event.currentTarget;
+          // A recovered load also clears hiding applied by an earlier error.
+          image.style.removeProperty('display');
+          if (!autoFrame) return;
+          // Analysis uses a separate image. A blocked analysis request must never
+          // change the loading mode or visibility of the actual product image.
+          void loadSubjectFrame(image).then(frame => {
+            if (image.isConnected && image.getAttribute('src') === src) {
+              setMeasured(frame ? { src, frame } : null);
+            }
+          });
+        }}
         onError={onError}
         draggable={false}
         className={`pointer-events-none absolute inset-0 size-full max-w-none select-none ${
@@ -53,6 +73,10 @@ export default function ProductArtwork({
         style={{
           // 浏览器原生对齐：默认 50% 50% 即居中；管理员调整的焦点直接映射。
           objectPosition: `${x}% ${y}%`,
+          ...(subject ? {
+            inset: 'auto', left: `${subject.left}%`, top: `${subject.top}%`,
+            width: `${subject.width}%`, height: `${subject.height}%`,
+          } : null),
           // 仅在管理员放大时缩放；transform-origin 与焦点保持一致，避免缩放后整体偏移。
           ...(zoom !== 1
             ? { transform: `scale(${zoom})`, transformOrigin: `${x}% ${y}%` }
