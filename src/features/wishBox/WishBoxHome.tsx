@@ -66,7 +66,6 @@ function WishBoxHome({
           <img
             {...backgroundProps}
             src={sceneBackgrounds["/wish-box"]}
-            fetchPriority="high"
             alt=""
             aria-hidden="true"
             draggable={false}
