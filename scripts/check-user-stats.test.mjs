@@ -71,29 +71,46 @@ test('nickname/UID keywords preserve Unicode and pagination; blank searches omit
 test('administrator rename uses only the dedicated endpoint, allowing duplicates and zero remaining quota', () => withBrowser(async () => {
   let requests = 0;
   const user = {...row, nickname:'旧昵称', nickname_remain:0};
+  const secondUser = {...user, user_id:2, uid:'1234567'};
+  const users = [user, secondUser];
   globalThis.fetch = async (url, options) => {
-    requests++;
+    const target = users[requests++];
     assert.equal(url, '/api/cms/admin/nickname/change');
     assert.equal(options.method, 'POST');
     assert.equal(options.headers.get('Authorization'), 'Bearer local-test-token');
     assert.equal(options.headers.get('Content-Type'), 'application/json');
     const body = JSON.parse(options.body);
-    assert.deepEqual(body, {user_id:1,uid:'0123456',new_nickname:'同名用户',reason:'违规昵称处理'});
+    assert.deepEqual(body, {user_id:target.user_id,uid:target.uid,new_nickname:'同名用户',reason:'违规昵称处理'});
     assert.equal('nickname_remain' in body, false);
-    user.nickname = body.new_nickname;
-    return json({nickname:user.nickname,nickname_remain:user.nickname_remain});
+    target.nickname = body.new_nickname;
+    return json({nickname:target.nickname,nickname_remain:target.nickname_remain});
   };
-  for(let i=0;i<2;i++) await changeAdminNickname({user_id:1,uid:'0123456',new_nickname:'同名用户',reason:' 违规昵称处理 '}, signal(), () => true);
+  for(const {user_id, uid} of users) {
+    await changeAdminNickname({user_id,uid,new_nickname:'同名用户',reason:' 违规昵称处理 '}, signal(), () => true);
+  }
   assert.equal(requests,2);
-  assert.equal(user.nickname_remain,0);
+  assert.ok(users.every(target => target.nickname === '同名用户' && target.nickname_remain === 0));
+}));
+
+test('administrator rename sends legal nicknames unchanged, counting Unicode code points', () => withBrowser(async () => {
+  const names = ['张', '张三', '複禮', 'Maruko', 'Maruko123', '张三A2026', '二〇二六', '𠮷'.repeat(16)];
+  const submitted = [];
+  globalThis.fetch = async (_url, options) => {
+    submitted.push(JSON.parse(options.body).new_nickname);
+    return json({code:200});
+  };
+  for (const name of names) {
+    await changeAdminNickname({user_id:1,uid:'0123456',new_nickname:name}, signal(), () => true);
+  }
+  assert.deepEqual(submitted, names);
 }));
 
 test('invalid names and retired administrator sessions never send rename requests', () => withBrowser(async () => {
   let requests=0;
   globalThis.fetch=async()=>{requests++;return json({});};
   const valid={user_id:1,uid:'0123456',new_nickname:'有效昵称'};
-  for(const name of ['', '   ', '带 空格', '表情😀', '昵称!', '一'.repeat(17)]) {
-    await assert.rejects(()=>changeAdminNickname({...valid,new_nickname:name},signal(),()=>true));
+  for(const name of ['', '   ', '带 空格', '表情😀', '昵称!', '昵⼀称', '昵𖿢称', '昵称\n', '𠮷'.repeat(17)]) {
+    await assert.rejects(()=>changeAdminNickname({...valid,new_nickname:name},signal(),()=>true), undefined, JSON.stringify(name));
   }
   await assert.rejects(()=>changeAdminNickname({...valid,user_id:0},signal(),()=>true));
   await assert.rejects(()=>changeAdminNickname(valid,signal(),()=>false),isCancelledError);

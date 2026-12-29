@@ -68,33 +68,29 @@ export default function UserStatsPage() {
 
   return (
     <section className="space-y-5">
-      <AdminPageHeader
-        title="用户统计"
-        actions={
-          <div className="flex w-full flex-wrap gap-3">
-            <Input.Search aria-label="按UID或昵称搜索" placeholder="搜索 UID 或昵称" allowClear
-              className="w-full sm:w-72" value={keyword} onChange={event => {
-                const value = event.target.value;
-                setKeyword(value);
-                if (!value) setParams(current => ({ ...current, page: 1, keyword: undefined }));
-              }} onSearch={value => setParams(current => ({ ...current, page: 1, keyword: value.trim() || undefined }))} />
-          <ConfigProvider theme={{ components: { Select: {
-            optionSelectedBg: "#EAF0FA",
-            optionSelectedColor: "#365783",
-            optionActiveBg: "#F0F3F8",
-          } } }}>
-            <Select<UserStatsSortBy>
-              aria-label="排序方式"
-              className="w-full sm:w-60"
-              classNames={{ popup: { root: "[&_.ant-select-item-option-selected.ant-select-item-option-active]:bg-[#dce7f6]!" } }}
-              value={params.sortBy}
-              options={sortOptions}
-              onChange={(sortBy) => setParams((current) => ({ ...current, page: 1, sortBy }))}
-            />
-          </ConfigProvider>
-          </div>
-        }
-      />
+      <AdminPageHeader title="用户统计" />
+      <div className="flex flex-wrap items-center gap-3">
+        <Input.Search aria-label="按UID或昵称搜索" placeholder="搜索 UID 或昵称" allowClear
+          className="w-full min-w-0 sm:flex-[1_1_16rem]" value={keyword} onChange={event => {
+            const value = event.target.value;
+            setKeyword(value);
+            if (!value) setParams(current => ({ ...current, page: 1, keyword: undefined }));
+          }} onSearch={value => setParams(current => ({ ...current, page: 1, keyword: value.trim() || undefined }))} />
+        <ConfigProvider theme={{ components: { Select: {
+          optionSelectedBg: "#EAF0FA",
+          optionSelectedColor: "#365783",
+          optionActiveBg: "#F0F3F8",
+        } } }}>
+          <Select<UserStatsSortBy>
+            aria-label="排序方式"
+            className="w-full sm:w-60 sm:shrink-0"
+            classNames={{ popup: { root: "[&_.ant-select-item-option-selected.ant-select-item-option-active]:bg-[#dce7f6]!" } }}
+            value={params.sortBy}
+            options={sortOptions}
+            onChange={(sortBy) => setParams((current) => ({ ...current, page: 1, sortBy }))}
+          />
+        </ConfigProvider>
+      </div>
       {query.isPending ? (
         <AdminLoadingState message="正在加载用户统计…" />
       ) : query.isError ? (

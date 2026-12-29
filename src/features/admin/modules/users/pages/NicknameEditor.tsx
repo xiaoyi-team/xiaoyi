@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Input, Modal } from "antd";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { NICKNAME_RULE_TEXT, validateNickname } from "../../../../../auth/nickname";
+import { NICKNAME_RULE_TEXT } from "../../../../../auth/nickname";
 import { useAdminQueryScope } from "../../../query/useAdminQueryScope";
-import { changeAdminNickname, type AdminUserStatItem } from "../userStatsService";
+import { changeAdminNickname, validateAdminNickname, type AdminUserStatItem } from "../userStatsService";
 
 export default function NicknameEditor({ target, onClose }: { target: AdminUserStatItem; onClose: () => void }) {
   const scope = useAdminQueryScope();
@@ -22,7 +22,7 @@ export default function NicknameEditor({ target, onClose }: { target: AdminUserS
     if (request.current || !scope.isCurrent()) return;
     try {
       if (!completed.current) {
-        validateNickname(nickname);
+        validateAdminNickname(nickname);
         if (nickname === target.nickname) throw new Error("昵称未变化，请填写新昵称。");
       }
       const controller = new AbortController();

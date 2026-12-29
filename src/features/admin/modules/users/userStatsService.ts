@@ -1,6 +1,5 @@
 import { apiRequest } from "../../../../api/client";
 import { CancelledError } from "@tanstack/react-query";
-import { validateNickname } from "../../../../auth/nickname";
 
 export type UserStatsSortBy = "register_time" | "sign_day";
 
@@ -70,12 +69,22 @@ export interface AdminNicknameChange {
   reason?: string;
 }
 
+export function validateAdminNickname(value: string): string {
+  if (!value.trim()) throw new Error("昵称不能为空或仅包含空格");
+  if (Array.from(value).length > 16) throw new Error("昵称不能超过16个字符");
+  // The Chinese numeral 〇 (U+3007) is not a Unified_Ideograph.
+  if (/[^\p{Unified_Ideograph}\u3007A-Za-z0-9]/u.test(value)) {
+    throw new Error("昵称仅支持中文、英文字母和数字，不支持空格、特殊符号或Emoji");
+  }
+  return value;
+}
+
 export async function changeAdminNickname(
   input: AdminNicknameChange,
   signal: AbortSignal,
   isAuthSessionCurrent: () => boolean,
 ): Promise<void> {
-  const nickname = validateNickname(input.new_nickname);
+  const nickname = validateAdminNickname(input.new_nickname);
   if (!Number.isSafeInteger(input.user_id) || input.user_id < 1 || !input.uid.trim()) {
     throw new Error("目标用户信息无效，请刷新列表后重试。");
   }
