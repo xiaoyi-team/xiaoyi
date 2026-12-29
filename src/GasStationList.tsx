@@ -1,7 +1,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PitEntrance from './PitEntrance';
-import pitBg from './assets/pit-bg-current.png';
+import { sceneBackgrounds } from './lib/scene-backgrounds';
 import glitterBullet from './assets/glitter-bullet.png';
 import helmetImg from './assets/helmet.png';
 import detailEmblem from './assets/pit-detail-emblem.png';
@@ -847,7 +847,7 @@ const GasStationPage: React.FC = () => {
           <main
             className="pit-scene"
             style={{
-              backgroundImage: `url(${pitBg})`,
+              backgroundImage: `url(${sceneBackgrounds['/pit-signal']})`,
             }}
           >
             <div

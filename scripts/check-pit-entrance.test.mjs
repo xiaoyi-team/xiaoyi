@@ -64,7 +64,7 @@ test('completed desktop/mobile entrance appears together with the correct replac
   for(const mobile of [false,true]) {
     const {html,sources}=render(loaded,loaded,mobile);
     assert.doesNotMatch(backgroundTag(html),/data-scene-hidden/);
-    assert.match(backgroundTag(html),/src="\/test-assets\/pit-bg-current\.png"/);
+    assert.match(backgroundTag(html),/src="\/test-assets\/pit-clean-background\.webp"/);
     assert.ok(sources.includes('/test-assets/'+(mobile?'mobile-monitor.png':'desktop-monitor.png')));
     assert.ok(html.includes('进入维修区讯号系统'));
     assert.ok(!html.includes('正在加载场景'));
@@ -80,4 +80,11 @@ test('a failed image keeps the entrance hidden and provides recovery',()=>{
     assert.ok(html.includes('重新加载'));
     assert.ok(!html.includes('正在加载场景'));
   }
+});
+
+test('entrance background stays within its download budget',()=>{
+  const background=readFileSync(new URL('../src/assets/pit-entrance/pit-clean-background.webp',import.meta.url));
+  assert.equal(background.toString('ascii',0,4),'RIFF');
+  assert.equal(background.toString('ascii',8,12),'WEBP');
+  assert.ok(background.length<1_000_000,'use an optimized background instead of the multi-megabyte source PNG');
 });
