@@ -16,9 +16,6 @@ import irisPurple from "../../assets/wish-box/activity-review-iris-purple.webp";
 import mobileCornerLeft from "../../assets/wish-box/activity-review-mobile-corner-left.webp";
 import mobileCornerRight from "../../assets/wish-box/activity-review-mobile-corner-right.webp";
 import photoPinGold from "../../assets/wish-box/activity-review-photo-pin-gold.webp";
-import photoStickerColorGold from "../../assets/wish-box/activity-review-photo-sticker-color-gold.webp";
-import photoStickerPink from "../../assets/wish-box/activity-review-photo-sticker-pink.webp";
-import photoTapeVGold from "../../assets/wish-box/activity-review-photo-tape-v-gold.webp";
 import rose from "../../assets/wish-box/activity-review-rose.webp";
 import whiteFlowers from "../../assets/wish-box/activity-review-white-flowers.webp";
 import { HttpError } from "../../services/request";
@@ -76,12 +73,7 @@ const ACTIVITY_REVIEW_PHOTO_FIXTURE: readonly ActivityReviewPhotoSelectionFixtur
   { fixtureId: "activity-review-photo-slot-6", placeholderColor: ACTIVITY_PHOTO_PLACEHOLDER_COLOR },
 ];
 
-const PHOTO_BOARD_DECORATION_ASSETS = {
-  pin: photoPinGold,
-  tape: photoTapeVGold,
-  colorSticker: photoStickerColorGold,
-  pinkSticker: photoStickerPink,
-} as const;
+const PHOTO_PIN_SIZE = 79;
 
 type PhotoBoardSlot = {
   x: number;
@@ -91,13 +83,8 @@ type PhotoBoardSlot = {
   rotation: number;
 };
 
-type PhotoBoardDecoration = Omit<PhotoBoardSlot, "rotation"> & {
-  type: keyof typeof PHOTO_BOARD_DECORATION_ASSETS;
-};
-
 type PhotoBoardLayout = {
   slots: readonly PhotoBoardSlot[];
-  decorations: readonly PhotoBoardDecoration[];
 };
 
 // PC layouts from Figma 2349:84; rotations below use CSS (screen-coordinate) angles.
@@ -106,18 +93,11 @@ const PHOTO_BOARD_LAYOUTS: Partial<Record<number, PhotoBoardLayout>> = {
     slots: [
       { x: 190, y: 75, width: 690, height: 430, rotation: -1 },
     ],
-    decorations: [
-      { type: "pin", x: 495.5, y: 53, width: 79, height: 79 },
-    ],
   },
   2: { // 2447:94
     slots: [
       { x: 59.55, y: 147.891, width: 440, height: 274.203, rotation: 2 },
       { x: 575.45, y: 117.891, width: 440, height: 274.203, rotation: -2 },
-    ],
-    decorations: [
-      { type: "pin", x: 240.05, y: 125.891, width: 79, height: 79 },
-      { type: "pin", x: 755.95, y: 95.891, width: 79, height: 79 },
     ],
   },
   3: { // 2349:85
@@ -126,11 +106,6 @@ const PHOTO_BOARD_LAYOUTS: Partial<Record<number, PhotoBoardLayout>> = {
       { x: 631.495, y: 49.075, width: 336.977, height: 210, rotation: -2 },
       { x: 617.496, y: 325.48, width: 345, height: 215, rotation: 1 },
     ],
-    decorations: [
-      { type: "pin", x: 244.787, y: 108.422, width: 79, height: 79 },
-      { type: "pin", x: 760.5, y: 28, width: 79, height: 79 },
-      { type: "pin", x: 750.5, y: 303, width: 79, height: 79 },
-    ],
   },
   4: { // 2349:109
     slots: [
@@ -138,12 +113,6 @@ const PHOTO_BOARD_LAYOUTS: Partial<Record<number, PhotoBoardLayout>> = {
       { x: 606.957, y: 63.884, width: 361.047, height: 225, rotation: -2 },
       { x: 108.475, y: 323.992, width: 353.023, height: 220, rotation: -1.5 },
       { x: 610.976, y: 330.942, width: 353.023, height: 220, rotation: 1.5 },
-    ],
-    decorations: [
-      { type: "pin", x: 240.5, y: 33, width: 79, height: 79 },
-      { type: "pin", x: 748, y: 43, width: 79, height: 79 },
-      { type: "pin", x: 245.5, y: 303, width: 79, height: 79 },
-      { type: "colorSticker", x: 763, y: 308, width: 49, height: 49 },
     ],
   },
   5: { // 2349:134
@@ -154,13 +123,6 @@ const PHOTO_BOARD_LAYOUTS: Partial<Record<number, PhotoBoardLayout>> = {
       { x: 384.886, y: 346.521, width: 300, height: 186.957, rotation: 1 },
       { x: 735.108, y: 351.195, width: 285, height: 177.609, rotation: -1 },
     ],
-    decorations: [
-      { type: "pin", x: 218, y: 43, width: 79, height: 79 },
-      { type: "pin", x: 740.5, y: 28, width: 79, height: 79 },
-      { type: "pin", x: 155.5, y: 348, width: 79, height: 79 },
-      { type: "colorSticker", x: 510.386, y: 324.521, width: 49, height: 49 },
-      { type: "tape", x: 838.108, y: 329.195, width: 79, height: 79 },
-    ],
   },
   6: { // 2349:160
     slots: [
@@ -170,14 +132,6 @@ const PHOTO_BOARD_LAYOUTS: Partial<Record<number, PhotoBoardLayout>> = {
       { x: 55.252, y: 359.634, width: 290, height: 180.725, rotation: -1.5 },
       { x: 394.576, y: 352.13, width: 290, height: 180.725, rotation: 2 },
       { x: 735.187, y: 362.135, width: 290, height: 180.725, rotation: -1.5 },
-    ],
-    decorations: [
-      { type: "pin", x: 150.076, y: 55.13, width: 79, height: 79 },
-      { type: "pin", x: 500.818, y: 40.134, width: 79, height: 79 },
-      { type: "pin", x: 842.707, y: 59.192, width: 79, height: 79 },
-      { type: "colorSticker", x: 175.752, y: 337.634, width: 49, height: 49 },
-      { type: "tape", x: 500.076, y: 330.13, width: 79, height: 79 },
-      { type: "pinkSticker", x: 848.187, y: 340.135, width: 64, height: 64 },
     ],
   },
 };
@@ -851,17 +805,22 @@ function ReviewScene({ data, selectedPhoto, onOpenPhoto, onClosePhoto, onBack }:
                   </button>
                 );
               })}
-              {photoBoardLayout.decorations.map((decoration, index) => (
+              {photoBoardLayout.slots.map((slot, index) => (
                 <img
-                  key={`${decoration.type}-${index}`}
-                  src={PHOTO_BOARD_DECORATION_ASSETS[decoration.type]}
-                  data-activity-photo-decoration={decoration.type}
+                  key={`pin-${index}`}
+                  src={photoPinGold}
+                  data-activity-photo-decoration="pin"
                   alt=""
                   aria-hidden="true"
                   draggable={false}
                   className="pointer-events-none absolute select-none"
                   style={{
-                    ...photoBoardGeometryStyle(decoration),
+                    ...photoBoardGeometryStyle({
+                      x: slot.x + (slot.width - PHOTO_PIN_SIZE) / 2,
+                      y: slot.y - 22,
+                      width: PHOTO_PIN_SIZE,
+                      height: PHOTO_PIN_SIZE,
+                    }),
                     maxWidth: "none",
                     zIndex: 1,
                   }}
