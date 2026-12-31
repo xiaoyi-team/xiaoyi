@@ -1,7 +1,17 @@
 
 const API_BASE = import.meta.env?.VITE_API_BASE_URL
   ?.trim()
-  .replace(/\/$/, "");
+  .replace(/\/+$/, "");
+
+export function getApiBaseUrl(): string {
+  if (!API_BASE) {
+    throw new ApiError("暂未配置后端接口地址，请检查 .env 中的 VITE_API_BASE_URL。", 0);
+  }
+  if (new URL(API_BASE).origin !== API_BASE || !API_BASE.startsWith("https://")) {
+    throw new ApiError("VITE_API_BASE_URL 必须是无路径的 HTTPS 域名。", 0);
+  }
+  return API_BASE;
+}
 
 const ACCESS_TOKEN_KEY = "access_token";
 const TOKEN_TYPE_KEY = "token_type";
@@ -461,10 +471,7 @@ export async function apiRequest<T>(
       onUnauthorizedResponse,
       ...fetchOptions
     } = options;
-    const requestBaseUrl = baseUrl === "" ? "" : baseUrl?.trim().replace(/\/$/, "") || API_BASE;
-    if (!requestBaseUrl && baseUrl !== "") {
-      throw new ApiError("暂未配置后端接口地址，请检查 .env 中的 VITE_API_BASE_URL。", 0);
-    }
+    const requestBaseUrl = baseUrl === "" ? "" : baseUrl?.trim().replace(/\/$/, "") || getApiBaseUrl();
     const headers = new Headers(fetchOptions.headers);
     if (auth) {
       const authorization = getAuthorizationHeader();

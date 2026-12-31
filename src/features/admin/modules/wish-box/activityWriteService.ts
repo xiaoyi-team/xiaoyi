@@ -24,9 +24,8 @@ export async function writeActivity(
     }
   }
   const path = editing ? encodeURIComponent(input.recordId) : "add";
-  const result = await apiRequest<unknown>(`/api/cms/support_record/${path}`, {
+  const result = await apiRequest<unknown>(`/cms/support_record/${path}`, {
     method: editing ? "PUT" : "POST",
-    baseUrl: "",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input.body),
     signal,

@@ -34,8 +34,8 @@ export async function getSignInCalendar(
     throw new Error("签到日历月份必须为有效的 yyyy-MM。");
   }
   const response = await apiRequest<unknown>(
-    `/api/sign/calendar?${new URLSearchParams({ yearMonth })}`,
-    { baseUrl: "", method: "GET", signal, isAuthSessionCurrent: isCurrent,
+    `/sign/calendar?${new URLSearchParams({ yearMonth })}`,
+    { method: "GET", signal, isAuthSessionCurrent: isCurrent,
       beforeFetch: () => { if (!isCurrent()) throw new Error("签到会话已失效。"); return undefined; } },
   );
   if (response === null || typeof response !== "object" || Array.isArray(response)) {

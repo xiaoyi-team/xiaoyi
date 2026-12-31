@@ -1,14 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
+import { registerApiModules } from './check-api-routes.mjs';
 import { QueryClient, isCancelledError } from '@tanstack/react-query';
 
-const resolver = registerHooks({ resolve(specifier, context, next) {
-  try { return next(specifier, context); } catch (error) {
-    if (error.code === 'ERR_MODULE_NOT_FOUND' && specifier.startsWith('.') && !/\.[a-z]+$/i.test(specifier)) return next(specifier + '.ts', context);
-    throw error;
-  }
-} });
+const resolver = registerApiModules();
 const { listUserStats, changeAdminNickname } = await import('../src/features/admin/modules/users/userStatsService.ts');
 const { createAdminQueryScope } = await import('../src/features/admin/query/adminQueryScope.ts');
 const { ApiError } = await import('../src/api/client.ts');
@@ -36,7 +31,7 @@ async function withBrowser(run) {
 test('remote service sends pagination, both sorts and current credentials without dropping zero/null values', () => withBrowser(async () => {
   for (const query of [params, { ...params, page: 3, sortBy: 'sign_day' }]) {
     globalThis.fetch = async (url, options) => {
-      assert.equal(url, `/api/cms/admin/user_stat_list?${new URLSearchParams(query)}`);
+      assert.equal(url, `https://api.xyyzl.love/cms/admin/user_stat_list?${new URLSearchParams(query)}`);
       assert.equal(options.method, 'GET');
       assert.equal(options.headers.get('Authorization'), 'Bearer local-test-token');
       return json(page);
@@ -75,7 +70,7 @@ test('administrator rename uses only the dedicated endpoint, allowing duplicates
   const users = [user, secondUser];
   globalThis.fetch = async (url, options) => {
     const target = users[requests++];
-    assert.equal(url, '/api/cms/admin/nickname/change');
+    assert.equal(url, 'https://api.xyyzl.love/cms/admin/nickname/change');
     assert.equal(options.method, 'POST');
     assert.equal(options.headers.get('Authorization'), 'Bearer local-test-token');
     assert.equal(options.headers.get('Content-Type'), 'application/json');

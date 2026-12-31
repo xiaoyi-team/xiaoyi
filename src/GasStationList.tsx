@@ -10,7 +10,7 @@ import detailGlitter from './assets/pit-detail-glitter.png';
 import osbornTableBg from './assets/osborn-table-bg.png';
 import osbornHand from './assets/osborn-hand.png';
 import './GasStationList.css';
-import { apiRequest } from './api/client';
+import { apiRequest, getApiBaseUrl } from './api/client';
 import RightsGallery from './RightsGallery';
 
 interface BackendRecordItem {
@@ -79,9 +79,9 @@ function rightsImageUrl(value: string): string {
   if (!safeUrl) return '';
 
   const url = new URL(safeUrl);
-  // Both Vite and Vercel forward this same-origin path to the image server.
+  // Legacy uploads use the same path on the public HTTPS host.
   if (url.origin === 'http://115.159.121.83:8001' && url.pathname.startsWith('/upload_images/')) {
-    return `/api${url.pathname}${url.search}`;
+    return `${getApiBaseUrl()}${url.pathname}${url.search}`;
   }
   return safeUrl;
 }
@@ -390,7 +390,6 @@ const GasStationPage: React.FC = () => {
     setListError(false);
 
     apiRequest<BackendResp>('/api/v1/rights-records', {
-      baseUrl: '',
       auth: false,
       responseType: 'json',
       signal: controller.signal,
@@ -421,7 +420,6 @@ const GasStationPage: React.FC = () => {
     const timer = window.setTimeout(async () => {
       try {
         const response = await apiRequest<BackendResp>(`/api/v1/rights-records?${params}`, {
-          baseUrl: '',
           auth: false,
           responseType: 'json',
           signal: controller.signal,

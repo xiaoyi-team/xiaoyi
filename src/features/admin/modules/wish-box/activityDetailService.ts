@@ -51,8 +51,8 @@ export async function getActivityDetail(
   signal: AbortSignal,
   options?: Pick<ApiRequestOptions, "auth" | "cache" | "isAuthSessionCurrent">,
 ): Promise<ActivityDetail> {
-  const result = await apiRequest<unknown>(`/api/support_record/${encodeURIComponent(recordId)}`, {
-    method: "GET", baseUrl: "", auth: false, signal, ...options,
+  const result = await apiRequest<unknown>(`/support_record/${encodeURIComponent(recordId)}`, {
+    method: "GET", auth: false, signal, ...options,
   });
   if (!isActivityDetail(result)) throw new Error("服务器返回的活动详情格式不正确。");
   return result;

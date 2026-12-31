@@ -5,7 +5,7 @@ export async function uploadActivityImage(file: File, isCurrent: () => boolean):
   if (!isCurrent()) throw new Error("当前会话已失效。");
   const body = new FormData();
   body.append("file", file);
-  const value = await apiRequest<unknown>("/api/cms/upload/image", { method: "POST", baseUrl: "", body, isAuthSessionCurrent: isCurrent });
+  const value = await apiRequest<unknown>("/cms/upload/image", { method: "POST", body, isAuthSessionCurrent: isCurrent });
   if (!isCurrent()) throw new Error("当前会话已失效。");
   if (!value || typeof value !== "object") throw new Error("上传响应格式不正确。");
   const item = value as Record<string, unknown>;

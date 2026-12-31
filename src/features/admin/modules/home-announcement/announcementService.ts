@@ -5,14 +5,13 @@ export const announcementListKey = (adminId: number) => ["admin", "home-announce
 
 export function getAnnouncements(isCurrent: () => boolean, signal?: AbortSignal) {
   return apiRequest<AnnouncementListResponse>("/api/v1/announcements/admin", {
-    method: "GET", baseUrl: "", responseType: "json", isAuthSessionCurrent: isCurrent, signal,
+    method: "GET", responseType: "json", isAuthSessionCurrent: isCurrent, signal,
   });
 }
 
 export function createAnnouncement(body: CreateAnnouncementRequest, isCurrent: () => boolean, beforeFetch: () => undefined) {
   return apiRequest<CreateAnnouncementResponse>("/api/v1/announcements/upload", {
     method: "POST",
-    baseUrl: "",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
     isAuthSessionCurrent: isCurrent,
@@ -23,7 +22,7 @@ export function createAnnouncement(body: CreateAnnouncementRequest, isCurrent: (
 
 export async function updateAnnouncement(id: number, body: UpdateAnnouncementRequest, isCurrent: () => boolean): Promise<UpdateAnnouncementResponse> {
   const result = await apiRequest<unknown>(`/api/v1/announcements/${id}`, {
-    method: "PATCH", baseUrl: "", headers: { "Content-Type": "application/json" },
+    method: "PATCH", headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body), isAuthSessionCurrent: isCurrent, responseType: "json",
     beforeFetch: () => { if (!isCurrent()) throw new Error("管理员身份已失效，请重新登录。"); return undefined; },
   });
@@ -46,7 +45,7 @@ function validateUpdateResponse(result: unknown, id: number): UpdateAnnouncement
 
 export async function updateAnnouncementStatus(id: number, body: UpdateAnnouncementStatusRequest, isCurrent: () => boolean): Promise<UpdateAnnouncementResponse> {
   const result = await apiRequest<unknown>(`/api/v1/announcements/${id}`, {
-    method: "PATCH", baseUrl: "", headers: { "Content-Type": "application/json" },
+    method: "PATCH", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ status: body.status }), isAuthSessionCurrent: isCurrent, responseType: "json",
     beforeFetch: () => { if (!isCurrent()) throw new Error("管理员身份已失效，请重新登录。"); return undefined; },
   });

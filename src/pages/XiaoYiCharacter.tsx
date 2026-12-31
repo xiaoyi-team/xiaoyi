@@ -1,3 +1,4 @@
+import { getApiBaseUrl } from '../api/client';
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent, PointerEvent } from "react";
 import { SpinePlayer } from "@esotericsoftware/spine-player";
@@ -168,7 +169,7 @@ export default function XiaoYiCharacter({ onReady }: { onReady: () => void }) {
     setDialogueLoading(true);
     const timeout = setTimeout(() => controller.abort('timeout'), 10000);
     try {
-      const response = await fetch('/api/v1/character-dialogues/random', {
+      const response = await fetch(`${getApiBaseUrl()}/api/v1/character-dialogues/random`, {
         method: 'GET', credentials: 'omit', cache: 'no-store', signal: controller.signal,
       });
       if (dialogueRequest.current !== controller) return;

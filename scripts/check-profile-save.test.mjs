@@ -1,9 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
-const resolver=registerHooks({resolve(specifier,context,next){try{return next(specifier,context);}catch(error){
- if(error.code==='ERR_MODULE_NOT_FOUND'&&specifier.startsWith('.')&&!/\.[a-z]+$/i.test(specifier))return next(specifier+'.ts',context);throw error;
-}}});
+import { registerApiModules } from './check-api-routes.mjs';
+const resolver = registerApiModules();
 const {saveProfileChanges}=await import('../src/auth/saveProfileChanges.ts');
 const {createIdentitySession}=await import('../src/auth/identitySession.ts');
 const authApi=await import('../src/api/auth.ts');
@@ -104,12 +102,12 @@ test('existing API adapters save, reload, log out and switch accounts without de
    const token=options.headers.get('Authorization');
    calls.push({path,token});
    const json=value=>new Response(JSON.stringify(value),{headers:{'Content-Type':'application/json'}});
-   if(path==='/api/login')return json({access_token:`local-${body.uid}`,token_type:'Bearer'});
+   if(path==='https://api.xyyzl.love/login')return json({access_token:`local-${body.uid}`,token_type:'Bearer'});
    const uid=token?.replace('Bearer local-','');const user=users[uid];assert.ok(user,'all authenticated calls use a known fixture account');
-   if(path==='/api/user/info')return json({data:{...user}});
-   if(path==='/api/user/set_nickname'){user.nickname=body.nickname;user.nickname_remain--;return json('success');}
-   if(path==='/api/user/set_birthday'){user.birthday=body.birthday;return json('success');}
-   if(path==='/api/logout')return json('success');
+   if(path==='https://api.xyyzl.love/user/info')return json({data:{...user}});
+   if(path==='https://api.xyyzl.love/user/set_nickname'){user.nickname=body.nickname;user.nickname_remain--;return json('success');}
+   if(path==='https://api.xyyzl.love/user/set_birthday'){user.birthday=body.birthday;return json('success');}
+   if(path==='https://api.xyyzl.love/logout')return json('success');
    throw new Error(`Unexpected endpoint ${path}`);
   };
   const login=uid=>authApi.loginApi({username:uid,password:'fixture-only',captcha_key:'fixture-key',captcha_code:'fixture-code'},true);
@@ -123,7 +121,7 @@ test('existing API adapters save, reload, log out and switch accounts without de
   await login('7654321');const other=await authApi.getCurrentUserApi();assert.equal(other.uid,'7654321');assert.equal(other.nickname,'账号乙');
   await authApi.setNicknameApi('新昵称');assert.equal(users['7654321'].nickname,users['1234567'].nickname);
   await login('1234567');assert.equal((await authApi.getCurrentUserApi()).birthday,'2000-02-29');
-  assert.equal(calls.filter(call=>call.path==='/api/user/set_nickname'&&call.token==='Bearer local-1234567').length,1);
+  assert.equal(calls.filter(call=>call.path==='https://api.xyyzl.love/user/set_nickname'&&call.token==='Bearer local-1234567').length,1);
  }finally{
   for(const [key,descriptor] of descriptors)if(descriptor)Object.defineProperty(globalThis,key,descriptor);else delete globalThis[key];
  }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-const base = process.env.CANDY_SCALE_CHECK_BASE || 'http://115.159.121.83:8001';
+const base = process.env.CANDY_SCALE_CHECK_BASE || 'https://api.xyyzl.love';
 async function read(path) {
   const response = await fetch(`${base}${path}`, {
     credentials: 'omit', signal: AbortSignal.timeout(15000),

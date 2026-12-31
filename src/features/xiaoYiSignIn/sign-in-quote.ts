@@ -31,7 +31,7 @@ export async function getSignInQuoteByDate(
 
   const response = await withSignInDeadline(signal, 15_000, boundedSignal => apiRequest<unknown>(
     `/api/v1/daily-quotes/by-date?${new URLSearchParams({ date })}`,
-    { method: "GET", signal: boundedSignal, baseUrl: "", isAuthSessionCurrent: () => !boundedSignal.aborted && isCurrent(),
+    { method: "GET", signal: boundedSignal, isAuthSessionCurrent: () => !boundedSignal.aborted && isCurrent(),
       beforeFetch: () => { if (!isCurrent()) throw new DOMException("语录会话已失效", "AbortError"); } },
   ));
   if (!isCurrent() || signal.aborted) throw new DOMException("语录查询已失效", "AbortError");

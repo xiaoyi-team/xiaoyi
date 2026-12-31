@@ -22,7 +22,7 @@ export interface Vote {
   status: "ongoing" | "ended";
   total_votes: number;
 }
-const gateway = { baseUrl: "" as const, responseType: "json" as const };
+const gateway = { responseType: "json" as const };
 export async function listVotes(signal: AbortSignal, isAuthSessionCurrent?: () => boolean) {
   const result = await apiRequest<{ votes: Vote[] }>(
     "/api/v1/votes?status=all",

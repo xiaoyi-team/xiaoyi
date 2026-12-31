@@ -40,8 +40,7 @@ export async function listUserStats(
     sortBy: params.sortBy,
   });
   if (params.keyword?.trim()) query.set("keyword", params.keyword.trim());
-  const result = await apiRequest<AdminUserStatPageOut>(`/api/cms/admin/user_stat_list?${query}`, {
-    baseUrl: "",
+  const result = await apiRequest<AdminUserStatPageOut>(`/cms/admin/user_stat_list?${query}`, {
     method: "GET",
     responseType: "json",
     signal,
@@ -88,8 +87,8 @@ export async function changeAdminNickname(
   if (!Number.isSafeInteger(input.user_id) || input.user_id < 1 || !input.uid.trim()) {
     throw new Error("目标用户信息无效，请刷新列表后重试。");
   }
-  const result = await apiRequest<unknown>("/api/cms/admin/nickname/change", {
-    baseUrl: "", method: "POST", responseType: "json", signal,
+  const result = await apiRequest<unknown>("/cms/admin/nickname/change", {
+    method: "POST", responseType: "json", signal,
     isAuthSessionCurrent,
     beforeFetch: () => {
       if (signal.aborted || !isAuthSessionCurrent()) throw new CancelledError();

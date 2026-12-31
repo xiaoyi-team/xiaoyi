@@ -68,10 +68,9 @@ export async function listActivities(
   { signal, isAuthSessionCurrent }: ListActivitiesOptions,
 ): Promise<SupportRecordListOut[]> {
   const query = new URLSearchParams(Object.entries(normalizeActivityListFilters(filters))).toString();
-  const path = "/api/support_record/aggregate/list";
+  const path = "/support_record/aggregate/list";
   const response = await apiRequest<unknown>(query ? `${path}?${query}` : path, {
     method: "GET",
-    baseUrl: "",
     signal,
     isAuthSessionCurrent,
   });

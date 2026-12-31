@@ -8,6 +8,7 @@ import { validateNickname } from "../auth/nickname";
 
 import {
   apiRequest,
+  getApiBaseUrl,
   setAuthToken,
   ApiError,
 } from "./client";
@@ -84,8 +85,7 @@ export async function registerApi(
     }
   }
 
-  return apiRequest<string>("/api/register", {
-    baseUrl: "",
+  return apiRequest<string>("/register", {
     method: "POST",
     auth: false,
     headers: JSON_HEADERS,
@@ -133,9 +133,8 @@ export async function loginApi(
   }
 
   const data = await apiRequest<TokenResponse>(
-    "/api/login",
+    "/login",
     {
-      baseUrl: "",
       method: "POST",
       auth: false,
       headers: JSON_HEADERS,
@@ -184,7 +183,7 @@ export async function getCaptchaApi():
 
   try {
     response = await fetch(
-      "/api/captcha/image",
+      `${getApiBaseUrl()}/captcha/image`,
       {
         method: "GET",
         cache: "no-store",
@@ -256,8 +255,7 @@ export async function getCurrentUserApi(
   signal?: AbortSignal,
   isAuthSessionCurrent?: () => boolean,
 ): Promise<CurrentUser> {
-  const response = await apiRequest<unknown>("/api/user/info", {
-    baseUrl: "",
+  const response = await apiRequest<unknown>("/user/info", {
     method: "GET",
     responseType: "json",
     signal,
@@ -310,9 +308,8 @@ export async function setNicknameApi(
   const value = validateNickname(nickname);
 
   return apiRequest<string>(
-    "/api/user/set_nickname",
+    "/user/set_nickname",
     {
-      baseUrl: "",
       method: "POST",
       headers: JSON_HEADERS,
       body: JSON.stringify({
@@ -438,9 +435,8 @@ export async function setBirthdayApi(
   validateFullDate(birthday);
 
   return apiRequest<string>(
-    "/api/user/set_birthday",
+    "/user/set_birthday",
     {
-      baseUrl: "",
       method: "POST",
       headers: JSON_HEADERS,
       body: JSON.stringify({
@@ -492,9 +488,8 @@ export async function getSecurityQuestionsApi(
   validateUID(uid);
 
   const response = await apiRequest<unknown>(
-    `/api/user/security_questions?uid=${encodeURIComponent(uid)}`,
+    `/user/security_questions?uid=${encodeURIComponent(uid)}`,
     {
-      baseUrl: "",
       method: "GET",
       auth: false,
       responseType: "json",
@@ -639,9 +634,8 @@ export async function verifySecurityAnswerApi(
   }
 
   const result = await apiRequest<VerifySecurityResponse>(
-    "/api/user/verify_security_answer",
+    "/user/verify_security_answer",
     {
-      baseUrl: "",
       method: "POST",
       auth: false,
       headers: JSON_HEADERS,
@@ -679,9 +673,8 @@ export async function resetPasswordApi(
   validatePassword(params.new_password);
 
   return apiRequest<string>(
-    "/api/user/reset_pwd_by_security",
+    "/user/reset_pwd_by_security",
     {
-      baseUrl: "",
       method: "POST",
       auth: false,
       headers: JSON_HEADERS,
@@ -703,8 +696,7 @@ export async function resetPasswordApi(
  * 本地会话由 AuthContext 在发起请求后立即清理。
  */
 export async function logoutApi(): Promise<void> {
-  await apiRequest<unknown>("/api/logout", {
-    baseUrl: "",
+  await apiRequest<unknown>("/logout", {
     method: "POST",
     responseType: "auto",
   });

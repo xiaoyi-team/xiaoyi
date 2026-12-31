@@ -91,8 +91,8 @@ export async function addSignIn(signal: AbortSignal, isCurrent: () => boolean = 
   let response: unknown;
   try {
     signal.throwIfAborted();
-    response = await apiRequest<unknown>("/api/sign/add", {
-      baseUrl: "", method: "POST", signal, responseType: "json", isAuthSessionCurrent: isCurrent,
+    response = await apiRequest<unknown>("/sign/add", {
+      method: "POST", signal, responseType: "json", isAuthSessionCurrent: isCurrent,
       beforeFetch: () => { if (!isCurrent()) throw new Error("签到会话已失效。"); return undefined; },
     });
   } catch (error) {

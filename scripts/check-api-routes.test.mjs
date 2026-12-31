@@ -1,130 +1,165 @@
-import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import test from "node:test";
-import { URL } from "node:url";
-import {
-  checkPaths,
-  checkVercel,
-  checkVite,
-  matchContract,
-  matchVercel,
-  matchVite,
-  pathCases,
-  validateContract,
-} from "./check-api-routes.mjs";
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { checkDeployment, registerApiModules, routes } from './check-api-routes.mjs';
 
-const readJson = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
-const contract = await readJson("../config/api-routes.json");
-const routes = validateContract(contract);
-const vercel = await readJson("../vercel.json");
+test('Vite and Vercel use direct HTTPS with SPA fallback', checkDeployment);
 
-test("the contract resolves all request examples", () => {
-  assert.deepEqual(checkPaths("Contract", (request) => matchContract(routes, request)), {
-    passed: pathCases.length,
-    issues: [],
-  });
-});
+const loader = registerApiModules(routes.origin + '/');
+const api = await import('../src/api/client.ts');
+const auth = await import('../src/api/auth.ts');
+const home = await import('../src/services/home.ts');
+const votes = await import('../src/pages/vote/voteApi.ts');
+const wish = await import('../src/services/wishBox.ts');
+const { candyApi, configureCandyApi } = await import('../src/pages/candy/candy-runtime.ts');
+const sign = name => import('../src/features/xiaoYiSignIn/sign-in-' + name + '.ts');
+const cms = name => import('../src/features/admin/modules/' + name + '.ts');
+const [add, stat, calendar, awards, claim, quote] = await Promise.all(
+  ['add', 'stat', 'calendar', 'award-list', 'award-get', 'quote'].map(sign)
+);
+const [users, news, pit, school, goods] = await Promise.all(
+  ['users/userStatsService', 'home-announcement/announcementService', 'pit/service', 'school-vote/service', 'candy/service'].map(cms)
+);
+const [list, detail, write, remove, images, notice] = await Promise.all(
+  ['activityList', 'activityDetail', 'activityWrite', 'activityDelete', 'activityImage', 'globalNotice']
+    .map(name => cms('wish-box/' + name + 'Service'))
+);
+loader.deregister();
 
-test("invalid, duplicate and incorrectly prioritized contract routes fail validation", async () => {
-  for (const mutate of [
-    ({ routes }) => { delete routes[0].rewrite; },
-    ({ routes }) => { routes[0].service = "other"; },
-    ({ routes }) => { routes[0].path = "/api/*"; },
-    ({ routes }) => { routes[1].id = routes[0].id; },
-    ({ routes }) => { routes[1].priority = routes[0].priority; },
-    ({ routes }) => { routes[2].path = routes[1].path; },
-    ({ routes }) => {
-      routes.unshift(routes.pop());
-      routes.forEach((route, index) => { route.priority = index + 1; });
-    },
-  ]) {
-    const copy = await readJson("../config/api-routes.json");
-    mutate(copy);
-    assert.throws(() => validateContract(copy));
+const signal = new AbortController().signal;
+const current = () => true;
+const uid = '1234567';
+const account = { username: uid, password: crypto.randomUUID() + 'a1' };
+const image = new File(['image'], 'test.png', { type: 'image/png' });
+const sheet = new File(['sheet'], 'test.xlsx');
+const cover = { img_key: 'demo', img_url: routes.origin + '/upload_images/test.png', thumbnail_url: routes.origin + '/upload_images/thumb.png' };
+const vote = { title: 'test', description: '', options: [{ content: 'a' }, { content: 'b' }], deadline: '2027-02-01T00:00:00+08:00' };
+
+test('service requests match the documented origin, methods and paths', async t => {
+  const session = crypto.randomUUID();
+  const storage = { getItem: key => key === 'access_token' ? session : null };
+  for (const [name, value] of Object.entries({
+    window: { location: { href: 'https://site.invalid/' } }, localStorage: storage, sessionStorage: storage,
+  })) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, value });
+    t.after(() => original ? Object.defineProperty(globalThis, name, original) : Reflect.deleteProperty(globalThis, name));
   }
-});
-
-test("Vite matching follows first match and exposes overly broad prefixes", () => {
-  const proxy = {
-    "/api": { target: "http://core.test", rewrite: (url) => url.slice(4) },
-    "^/api/v1/rights-records(?:[?]|$)": { target: "http://gateway.test" },
-  };
-  assert.deepEqual(matchVite(proxy, "/api/v1/rights-records?q=x&q=y"), {
-    origin: "http://core.test",
-    path: "/v1/rights-records?q=x&q=y",
+  configureCandyApi({ getToken: api.getAccessToken });
+  const expected = new Set(Object.entries(routes).filter(([, paths]) => Array.isArray(paths))
+    .flatMap(([method, paths]) => paths.map(path => method + ' ' + path.replace(/\{\w+\}/g, '1'))));
+  const seen = new Set();
+  const calls = [];
+  // No network access. A deliberate 422 stops each call before business-specific success parsing.
+  t.mock.method(globalThis, 'fetch', async (input, init) => {
+    const request = new Request(input, init);
+    calls.push(request);
+    return Response.json({ detail: 'test' }, { status: 422 });
   });
-  assert.ok(matchVite(proxy, "/apiary"));
-  assert.ok(checkVite(routes, proxy).some((issue) => issue.includes("Unrecorded")));
-});
-
-test("a Vite configuration that follows the contract passes both checks", () => {
-  const gateway = { target: "http://115.159.121.83", changeOrigin: true };
-  const proxy = {
-    "^/api/v1/character-dialogues/random(?:[?]|$)": gateway,
-    "^/api/v1/announcements(?:[/?]|$)": gateway,
-    "^/api/v1/rights-records(?:[?]|$)": gateway,
-    "^/api/v1/votes(?:[?]|$)": gateway,
-    "^/api/v1/votes/[^/?]+/submit(?:[?]|$)": gateway,
-    "^/api/v1/daily-quotes/by-date(?:[?]|$)": gateway,
-    "^/api/v1/cms/rights-records(?:[/?]|$)": gateway,
-    "^/api/v1/cms/votes(?:[/?]|$)": gateway,
-    "^/api(?:[/?]|$)": { target: "http://115.159.121.83:8001", changeOrigin: true, rewrite: (url) => url.slice(4) },
-  };
-  assert.deepEqual(checkVite(routes, proxy), []);
-
-  for (const [key, id] of [
-    ["^/api/v1/announcements(?:[/?]|$)", "announcements"],
-    ["^/api(?:[/?]|$)", "core-api"],
-  ]) {
-    const missing = { ...proxy[key] };
-    delete missing.changeOrigin;
-    assert.deepEqual(checkVite(routes, { ...proxy, [key]: missing }), [
-      `Missing changeOrigin for ${id}: set changeOrigin: true`,
-    ]);
-
-    for (const value of [false, "true"]) {
-      const invalid = { ...proxy[key], changeOrigin: value };
-      assert.deepEqual(checkVite(routes, { ...proxy, [key]: invalid }), [
-        `Invalid changeOrigin for ${id}: expected true`,
-      ]);
+  async function check(run, authenticated = true) {
+    await assert.rejects(run);
+    assert.equal(calls.length, 1, String(run));
+    const request = calls.pop();
+    const url = new URL(request.url);
+    const key = request.method + ' ' + url.pathname;
+    assert.equal(url.origin, routes.origin);
+    assert.ok(expected.has(key), key);
+    assert.ok(request.headers.get('authorization') === (authenticated ? 'Bearer ' + session : null), key);
+    if (url.pathname === '/cms/upload/image' || url.pathname === '/candy/admin/goods/import') {
+      assert.match(request.headers.get('content-type'), /^multipart\/form-data; boundary=/);
+      const file = (await request.formData()).get('file');
+      assert.equal(file.name, key.endsWith('/import') ? sheet.name : image.name);
     }
+    seen.add(key);
+    return request;
   }
-  assert.deepEqual(checkPaths("Vite", (request) => matchVite(proxy, request)), {
-    passed: pathCases.length,
-    issues: [],
-  });
-  const fallbackFirst = { "^/api(?:[/?]|$)": proxy["^/api(?:[/?]|$)"], ...proxy };
-  assert.ok(checkVite(routes, fallbackFirst).some((issue) => issue.includes("Core fallback precedes")));
-});
 
-test("rewrites that strip twice or lose query values fail path checks", () => {
-  for (const request of ["/api/api/sign/add", "/api/sign/add?next=%2Fapi%2Fsign&tag=a&tag=b"]) {
-    const result = checkPaths("Vite", (path) => {
-      if (path !== request) return matchContract(routes, path);
-      return matchVite({ "/api": { target: "http://115.159.121.83:8001",
-        rewrite: () => "/sign/add" } }, path);
-    });
-    assert.equal(result.passed, pathCases.length - 1);
-    assert.match(result.issues[0], /^\/api/);
-  }
-});
+  await check(() => auth.getCaptchaApi(), false);
+  await check(() => auth.registerApi({ ...account, securityQuestions: Array(3).fill({ question: 'q', answer: 'a' }) }), false);
+  await check(() => auth.loginApi({ ...account, captcha_key: 'mock', captcha_code: 'mock' }), false);
+  await check(() => auth.getSecurityQuestionsApi(uid), false);
+  await check(() => auth.verifySecurityAnswerApi({ uid, q1_ans: 'a', q2_ans: 'b', q3_ans: 'c' }), false);
+  await check(() => auth.resetPasswordApi({ reset_token: 'mock', new_password: account.password }), false);
+  await check(() => auth.getCurrentUserApi());
+  await check(() => auth.setNicknameApi('测试'));
+  await check(() => auth.setBirthdayApi('2000-01-01'));
+  await check(() => auth.logoutApi());
+  await check(() => users.listUserStats({ page: 1, page_size: 20, sortBy: 'sign_day' }, signal, current));
+  await check(() => users.changeAdminNickname({ user_id: 1, uid, new_nickname: '测试' }, signal, current));
+  await check(() => add.addSignIn(signal));
+  await check(() => stat.getSignInStat(signal));
+  await check(() => calendar.getSignInCalendar({ yearMonth: '2026-12' }, signal));
+  await check(() => awards.getSignInAwardList(signal));
+  await check(() => claim.getSignInAward(1, signal, () => {}, current));
+  await check(() => quote.getSignInQuoteByDate('2026-12-01', signal));
 
-test("production rewrites match all examples including the SPA fallback", () => {
-  assert.deepEqual(checkVercel(routes, vercel), []);
-  assert.deepEqual(checkPaths("Vercel", (request) => matchVercel(vercel.rewrites, request)), {
-    passed: pathCases.length,
-    issues: [],
-  });
-});
+  await check(() => home.getHomeAnnouncements(), false);
+  await check(() => home.getAnnouncementPopupStatus());
+  await check(() => home.recordAnnouncementRead({ announcement_id: 1, version: 1 }));
+  await check(() => news.getAnnouncements(current));
+  await check(() => news.createAnnouncement({}, current, () => undefined));
+  await check(() => news.updateAnnouncement(1, { expected_version: 1, title: 'a' }, current));
+  await check(() => news.updateAnnouncementStatus(1, { status: false }, current));
+  await check(() => pit.listRecords(signal));
+  await check(() => pit.saveRecord({ values: {} }, signal));
+  await check(() => pit.saveRecord({ id: 1, values: {} }, signal));
+  await check(() => pit.uploadEvidence(image, signal, current));
+  await check(() => votes.getVotes(false, signal), false);
+  await check(() => votes.getVotes(true, signal));
+  const submit = await check(() => votes.submitVote(1, [2], signal));
+  assert.deepEqual(await submit.json(), { option_ids: [2] });
+  await check(() => school.listVotes(signal));
+  await check(() => school.saveVote(vote, signal));
 
-test("reordered and unrecorded production rules and changed SPA fallback fail", async () => {
-  for (const mutate of [
-    ({ rewrites }) => { rewrites.unshift(rewrites.splice(-2, 1)[0]); },
-    ({ rewrites }) => { rewrites.splice(-1, 0, { source: "/api/extra", destination: "/extra" }); },
-    ({ rewrites }) => { rewrites.at(-1).destination = "/other.html"; },
-  ]) {
-    const copy = await readJson("../vercel.json");
-    mutate(copy);
-    assert.notEqual(checkVercel(routes, copy).length, 0);
-  }
+  await check(() => wish.getSupportRecords({}, signal), false);
+  await check(() => wish.getSupportRecordDetail(1, signal), false);
+  await check(() => wish.getGlobalNotice(signal), false);
+  await check(() => list.listActivities({}, { signal, isAuthSessionCurrent: current }));
+  await check(() => detail.getActivityDetail('1', signal), false);
+  await check(() => write.writeActivity({ body: { cover_img: cover, timeline_enable: false, timeline_photo_list: [] } }, current, signal));
+  await check(() => write.writeActivity({ recordId: '1', body: { title: 'test' } }, current, signal));
+  await check(() => remove.deleteActivity(1, signal, current));
+  await check(() => images.uploadActivityImage(image, current));
+  await check(() => notice.getPublicNotice(signal), false);
+  await check(() => notice.setActiveNotice(1, signal, current));
+
+  await check(() => candyApi.list({ page: 1 }));
+  await check(() => candyApi.detail(1));
+  const collect = await check(() => candyApi.toggleCollect(1));
+  assert.equal(new URL(collect.url).search, '?goods_id=1');
+  await check(() => candyApi.updateOwn({ goods_id: 1, count: 1, total_value: 1, own_status: 1 }));
+  await check(() => candyApi.myOwn());
+  await check(() => goods.listGoods({ keyword: '测试', page: 1 }, signal));
+  await check(() => goods.getGoods(1, signal));
+  await check(() => goods.saveGoods({ values: {} }, signal));
+  await check(() => goods.saveGoods({ id: 1, values: {} }, signal));
+  await check(() => goods.removeGoods(1, signal));
+  await check(() => goods.uploadCover(image, signal, current));
+  await check(() => goods.importGoods(sheet, signal, current));
+  await check(() => goods.downloadTemplate(signal, current));
+
+  // Exercise the non-JSON responses and a business error without sending requests.
+  const mockFetch = globalThis.fetch.mock;
+  mockFetch.mockImplementationOnce(async () => new Response('image', {
+    headers: { 'Content-Type': 'image/png', XCaptchaKey: 'fixture' },
+  }));
+  const captcha = await auth.getCaptchaApi();
+  URL.revokeObjectURL(captcha.imageUrl);
+  assert.equal(captcha.captcha_key, 'fixture');
+
+  mockFetch.mockImplementationOnce(async () => Response.json({ detail: 'test' }, {
+    status: 400, headers: { 'X-Biz-Code': 'AWARD_001' },
+  }));
+  await assert.rejects(claim.getSignInAward(1, signal, () => {}, current),
+    error => error.status === 400 && error.bizCode === 'AWARD_001');
+
+  mockFetch.mockImplementationOnce(async () => new Response('fixture', {
+    headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+  }));
+  assert.equal((await goods.downloadTemplate(signal, current)).size, 7);
+
+  // These belong to a page-level fetch and a documented, currently unused endpoint.
+  const character = readFileSync(new URL('../src/pages/XiaoYiCharacter.tsx', import.meta.url), 'utf8');
+  assert.ok(character.includes('fetch(`${getApiBaseUrl()}/api/v1/character-dialogues/random`'));
+  assert.deepEqual([...expected].filter(key => !seen.has(key)), ['GET /api/admin/test-read', 'GET /api/v1/character-dialogues/random']);
 });

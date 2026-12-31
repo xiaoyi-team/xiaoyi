@@ -1,89 +1,64 @@
 {
-  "services": [
-    "gateway",
-    "core"
+  "origin": "https://api.xyyzl.love",
+  "GET": [
+    "/captcha/image",
+    "/user/security_questions",
+    "/user/info",
+    "/api/admin/test-read",
+    "/sign/stat",
+    "/sign/calendar",
+    "/sign/award/list",
+    "/support_record/timeline/list",
+    "/support_record/aggregate/list",
+    "/support_record/{record_id}",
+    "/front/global_notice",
+    "/cms/admin/user_stat_list",
+    "/candy/admin/goods/import_template",
+    "/candy/goods/list",
+    "/candy/goods/{goods_id}",
+    "/candy/my/own",
+    "/api/v1/announcements/active",
+    "/api/v1/announcements/popup-status",
+    "/api/v1/announcements/admin",
+    "/api/v1/rights-records",
+    "/api/v1/daily-quotes/by-date",
+    "/api/v1/character-dialogues/random",
+    "/api/v1/votes"
   ],
-  "routes": [
-    {
-      "id": "announcements",
-      "path": "/api/v1/announcements/:path*",
-      "match": "prefix",
-      "service": "gateway",
-      "rewrite": "preserve",
-      "preserveApiPrefix": true,
-      "priority": 10
-    },
-    {
-      "id": "rights-records",
-      "path": "/api/v1/rights-records",
-      "match": "exact",
-      "service": "gateway",
-      "rewrite": "preserve",
-      "preserveApiPrefix": true,
-      "priority": 20
-    },
-    {
-      "id": "votes",
-      "path": "/api/v1/votes",
-      "match": "exact",
-      "service": "gateway",
-      "rewrite": "preserve",
-      "preserveApiPrefix": true,
-      "priority": 30
-    },
-    {
-      "id": "vote-submit",
-      "path": "/api/v1/votes/:id/submit",
-      "match": "template",
-      "service": "gateway",
-      "rewrite": "preserve",
-      "preserveApiPrefix": true,
-      "priority": 40
-    },
-    {
-      "id": "daily-quote",
-      "path": "/api/v1/daily-quotes/by-date",
-      "match": "exact",
-      "service": "gateway",
-      "rewrite": "preserve",
-      "preserveApiPrefix": true,
-      "priority": 50
-    },
-    {
-      "id": "cms-rights-records",
-      "path": "/api/v1/cms/rights-records/:path*",
-      "match": "prefix",
-      "service": "gateway",
-      "rewrite": "preserve",
-      "preserveApiPrefix": true,
-      "priority": 51
-    },
-    {
-      "id": "cms-votes",
-      "path": "/api/v1/cms/votes/:path*",
-      "match": "prefix",
-      "service": "gateway",
-      "rewrite": "preserve",
-      "preserveApiPrefix": true,
-      "priority": 52
-    },
-    {
-      "id": "character-dialogues",
-      "path": "/api/v1/character-dialogues/random",
-      "match": "exact",
-      "service": "gateway",
-      "rewrite": "preserve",
-      "preserveApiPrefix": true,
-      "priority": 53
-    },
-    {
-      "id": "core-api",
-      "path": "/api/:path*",
-      "match": "prefix",
-      "service": "core",
-      "rewrite": "strip-api-prefix",
-      "preserveApiPrefix": false,
-      "priority": 60
-    }
+  "POST": [
+    "/register",
+    "/login",
+    "/logout",
+    "/user/verify_security_answer",
+    "/user/reset_pwd_by_security",
+    "/user/set_nickname",
+    "/user/set_birthday",
+    "/sign/add",
+    "/sign/award/get",
+    "/cms/upload/image",
+    "/cms/support_record/add",
+    "/cms/global_notice/set_active",
+    "/cms/admin/nickname/change",
+    "/candy/admin/goods/add",
+    "/candy/admin/goods/import",
+    "/candy/collect",
+    "/candy/goods/updateown",
+    "/api/v1/announcements/read",
+    "/api/v1/announcements/upload",
+    "/api/v1/cms/rights-records",
+    "/api/v1/cms/rights-records/{record_id}",
+    "/api/v1/votes/{vote_id}/submit",
+    "/api/v1/cms/votes/save"
+  ],
+  "PATCH": [
+    "/api/v1/announcements/{announcement_id}"
+  ],
+  "PUT": [
+    "/cms/support_record/{record_id}",
+    "/candy/admin/goods/{goods_id}"
+  ],
+  "DELETE": [
+    "/cms/support_record/{record_id}",
+    "/candy/admin/goods/{goods_id}"
   ]
 }

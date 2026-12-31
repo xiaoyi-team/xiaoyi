@@ -27,11 +27,11 @@ export interface GoodsPage {
   size: number;
   pages: number;
 }
-const core = { baseUrl: "" as const, responseType: "json" as const };
+const core = { responseType: "json" as const };
 export async function uploadCover(file: File, signal: AbortSignal, isAuthSessionCurrent: () => boolean): Promise<Cover> {
   const body = new FormData();
   body.append('file', file);
-  const result = await apiRequest<Partial<Cover>>('/api/cms/upload/image', {
+  const result = await apiRequest<Partial<Cover>>('/cms/upload/image', {
     ...core, method: 'POST', body, signal, isAuthSessionCurrent,
   });
   if (!result.img_key?.trim() || !result.img_url || !result.thumbnail_url ||
@@ -52,7 +52,7 @@ export async function listGoods(
     filter_mode: "all",
   });
   if (params.category) query.set("category", params.category);
-  const result = await apiRequest<GoodsPage>(`/api/candy/goods/list?${query}`, {
+  const result = await apiRequest<GoodsPage>(`/candy/goods/list?${query}`, {
     ...core,
     signal,
     isAuthSessionCurrent,
@@ -66,7 +66,7 @@ export async function listGoods(
   return result;
 }
 export async function getGoods(id: number, signal: AbortSignal, isAuthSessionCurrent?: () => boolean) {
-  return apiRequest<Goods>(`/api/candy/goods/${id}`, { ...core, signal, isAuthSessionCurrent });
+  return apiRequest<Goods>(`/candy/goods/${id}`, { ...core, signal, isAuthSessionCurrent });
 }
 export async function saveGoods(
   input: { id?: number; values: GoodsInput },
@@ -75,8 +75,8 @@ export async function saveGoods(
 ) {
   const result = await apiRequest<{ code: number; msg: string }>(
     input.id
-      ? `/api/candy/admin/goods/${input.id}`
-      : "/api/candy/admin/goods/add",
+      ? `/candy/admin/goods/${input.id}`
+      : "/candy/admin/goods/add",
     {
       ...core,
       signal,
@@ -91,7 +91,7 @@ export async function saveGoods(
 }
 export async function removeGoods(id: number, signal: AbortSignal, isAuthSessionCurrent?: () => boolean) {
   const result = await apiRequest<{ code: number; msg: string }>(
-    `/api/candy/admin/goods/${id}`,
+    `/candy/admin/goods/${id}`,
     { ...core, signal, isAuthSessionCurrent, method: "DELETE" },
   );
   if (result.code !== 200) throw new Error(result.msg || "删除失败");
@@ -101,7 +101,7 @@ export async function removeGoods(id: number, signal: AbortSignal, isAuthSession
 export async function importGoods(file: File, signal: AbortSignal, isAuthSessionCurrent?: () => boolean) {
   const body = new FormData();
   body.append("file", file);
-  const result = await apiRequest<unknown>("/api/candy/admin/goods/import", {
+  const result = await apiRequest<unknown>("/candy/admin/goods/import", {
     ...core,
     signal,
     isAuthSessionCurrent,
@@ -118,8 +118,8 @@ export async function importGoods(file: File, signal: AbortSignal, isAuthSession
 }
 export async function downloadTemplate(signal: AbortSignal, isAuthSessionCurrent?: () => boolean) {
   const file = await apiRequest<Blob>(
-    "/api/candy/admin/goods/import_template",
-    { baseUrl: "" as const, responseType: "blob", signal, isAuthSessionCurrent },
+    "/candy/admin/goods/import_template",
+    { responseType: "blob", signal, isAuthSessionCurrent },
   );
   if (!file?.size) throw new Error("模板文件为空");
   if (file.type.includes("json") || file.type.includes("html"))

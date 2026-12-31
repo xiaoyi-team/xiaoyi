@@ -33,7 +33,7 @@ export interface RightsRecord extends RecordInput {
   created_at: string;
   updated_at: string | null;
 }
-const gateway = { baseUrl: "" as const, responseType: "json" as const };
+const gateway = { responseType: "json" as const };
 export async function listRecords(signal: AbortSignal, isAuthSessionCurrent?: () => boolean) {
   const result = await apiRequest<{ records: RightsRecord[] }>(
     "/api/v1/rights-records",
@@ -66,8 +66,8 @@ export async function uploadEvidence(file: File, signal: AbortSignal, isAuthSess
   const body = new FormData();
   body.append("file", file);
   const result = await apiRequest<{ img_url: string }>(
-    "/api/cms/upload/image",
-    { baseUrl: "", signal, isAuthSessionCurrent, method: "POST", body, responseType: "json" },
+    "/cms/upload/image",
+    { signal, isAuthSessionCurrent, method: "POST", body, responseType: "json" },
   );
   if (!result.img_url || !/^https?:\/\//i.test(result.img_url))
     throw new Error("上传接口未返回有效图片地址");

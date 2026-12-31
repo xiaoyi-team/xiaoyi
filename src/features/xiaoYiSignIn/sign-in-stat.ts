@@ -7,7 +7,7 @@ export type SignInStat = {
 };
 
 export async function getSignInStat(signal: AbortSignal, isCurrent: () => boolean = () => true): Promise<SignInStat> {
-  const response = await apiRequest<unknown>("/api/sign/stat", { baseUrl: "", method: "GET", signal, isAuthSessionCurrent: isCurrent,
+  const response = await apiRequest<unknown>("/sign/stat", { method: "GET", signal, isAuthSessionCurrent: isCurrent,
     beforeFetch: () => { if (!isCurrent()) throw new Error("签到统计会话已失效。"); return undefined; } });
 
   if (

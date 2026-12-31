@@ -6,7 +6,7 @@ import { getAccessToken, clearAuthToken, AUTH_UNAUTHORIZED_EVENT } from "../api/
 import { buildLoginPath } from "../auth/navigation";
 import { useAuth } from "../auth/AuthContext";
 
-configureCandyApi({ getToken: getAccessToken, baseUrl: "/api" });
+configureCandyApi({ getToken: getAccessToken });
 
 export default function CandyPage() {
   const navigate = useNavigate();
