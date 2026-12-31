@@ -1,5 +1,5 @@
 import { createBrowserRouter, Link, Navigate } from "react-router";
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
 import LazySceneLoading from "./LazySceneLoading";
 
 import { AdminEntry } from "../features/admin/AdminEntry";
@@ -15,6 +15,7 @@ import PolicyPage from "../pages/PolicyPage";
 const CandyPage = lazy(() => import("../pages/CandyPage"));
 const SchoolVotePage = lazy(() => import("../pages/vote/SchoolVotePage"));
 const XiaoYiPage = lazy(() => import("../pages/XiaoYiPage"));
+const DrawDiagnostics = lazy(() => import("../pages/drawDiagnostics/DrawDiagnostics"));
 
 function SceneRouteBack() {
   return (
@@ -58,6 +59,11 @@ function TeamHomePage() {
 }
 
 const router = createBrowserRouter([
+  {
+    id: "draw-animation-diagnostics",
+    path: "/draw-animation-diagnostics",
+    element: <Suspense fallback={null}><DrawDiagnostics /></Suspense>,
+  },
   {
     path: "/admin/*",
     element: <AdminEntry />,
