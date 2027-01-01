@@ -123,7 +123,7 @@ function ActivityForm({ detail, recordId }: { detail?: ActivityDetail; recordId?
     const cover = media.cover_img;
     const validCover = !!cover && !cover.localFile && !cover.uploadError && !!cover.img_key.trim() && !!cover.img_url.trim() && !!cover.thumbnail_url.trim();
     const coverValidation = validCover ? "" : "请上传有效的活动封面图片。";
-    const imageError = media.timeline_photo_list.length > 6 ? "时光轴图片最多 6 张。" : draft.timeline_enable && media.timeline_photo_list.length < 1 ? "开启时光轴需要至少 1 张图片。" : "";
+    const imageError = media.timeline_photo_list.length > 6 ? "时光轴图片最多 6 张。" : "";
     if (coverValidation || imageError) setTimelineOpen(true);
     setCoverError(coverValidation);
     setMediaError(imageError);
@@ -342,7 +342,7 @@ function ActivityForm({ detail, recordId }: { detail?: ActivityDetail; recordId?
           <div id="timeline-panel" hidden={!timelineOpen} className="space-y-3 p-4 sm:p-6">
             <div className="flex flex-wrap items-center gap-3"><Switch aria-label="开启时光轴" checked={draft.timeline_enable} disabled={saving || !!outcome || uploads > 0} onChange={checked => setDraft(current => ({ ...current, timeline_enable: checked }))} /><span>开启时光轴</span></div>
             <div id="activity-cover-field" tabIndex={-1}><Form.Item validateStatus={coverError ? "error" : undefined} help={coverError || undefined} className="!mb-2 min-w-0"><ActivityImages title="时光轴卡片封面" required description="" countLabel="" photos={media.cover_img ? [media.cover_img] : []} cover isCurrent={scope.isCurrent} disabled={saving || !!outcome || uploads > 0} onUploading={delta => setUploads(value => value + delta)} onChange={photos => { const photo = photos[0]; setMedia(current => ({ ...current, cover_img: photo ?? null })); if (photo && !photo.localFile && !photo.uploadError && photo.img_key.trim() && photo.img_url.trim() && photo.thumbnail_url.trim()) setCoverError(""); }} /></Form.Item></div>
-            <div><ActivityImages title="时光轴内容图片" required={draft.timeline_enable} countLabel={`（${media.timeline_photo_list.length} / 6）`} description="开启时需1～6张，关闭时可留空；支持调整顺序和显示位置。" photos={media.timeline_photo_list} isCurrent={scope.isCurrent} disabled={saving || !!outcome || uploads > 0} onUploading={delta => setUploads(value => value + delta)} onChange={photos => setMedia(current => ({ ...current, timeline_photo_list: photos }))} />{mediaError && <p role="alert" className="mt-2 text-sm font-normal leading-5 text-[#ff4d4f]">{mediaError}</p>}</div>
+            <div><ActivityImages title="时光轴内容图片" maxCount={6} countLabel={`（${media.timeline_photo_list.length} / 6）`} description="可上传0～6张，支持调整顺序和显示位置。" photos={media.timeline_photo_list} isCurrent={scope.isCurrent} disabled={saving || !!outcome || uploads > 0} onUploading={delta => setUploads(value => value + delta)} onChange={photos => setMedia(current => ({ ...current, timeline_photo_list: photos }))} />{mediaError && <p role="alert" className="mt-2 text-sm font-normal leading-5 text-[#ff4d4f]">{mediaError}</p>}</div>
             <details className="rounded-lg border border-[#dce3ed] p-4"><summary className="cursor-pointer font-medium text-[#263652]">时光轴外部链接（选填）</summary><div className="mt-3">{field("timeline_link")}<p className="text-sm text-[#536781]">当前前台页面设计未包含此链接入口，填写内容仅保存在后台，供后续功能使用。</p></div></details>
           </div>
         </section>

@@ -15,13 +15,13 @@ export async function writeActivity(
   if (!isCurrent()) throw new Error("当前会话已失效。");
   const editing = "recordId" in input;
   if (!editing) {
-    const { cover_img, timeline_enable, timeline_photo_list } = input.body;
+    const { cover_img } = input.body;
     if (!cover_img?.img_key?.trim() || !cover_img.img_url?.trim() || !cover_img.thumbnail_url?.trim()) {
       throw new ApiError("请先上传活动封面。", 400);
     }
-    if (timeline_enable && (timeline_photo_list.length < 1 || timeline_photo_list.length > 6)) {
-      throw new ApiError("开启时光轴需要 1～6 张图片。", 400);
-    }
+  }
+  if (input.body.timeline_photo_list && input.body.timeline_photo_list.length > 6) {
+    throw new ApiError("时光轴图片最多 6 张。", 400);
   }
   const path = editing ? encodeURIComponent(input.recordId) : "add";
   const result = await apiRequest<unknown>(`/cms/support_record/${path}`, {
