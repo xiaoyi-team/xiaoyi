@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { isCancelledError, matchQuery, useQueryClient, type Query } from "@tanstack/react-query";
 import { Button, Modal } from "antd";
+import { useLocation } from "react-router";
+import { toast } from "sonner";
 import { ApiError } from "../../../../api/client";
 import { useAdminQueryScope } from "../../query/useAdminQueryScope";
 import { withActivityDeadline } from "./activityDeadline";
 import { getActivityDetail } from "./activityDetailService";
 import { deleteActivity } from "./activityDeleteService";
+import { activityListOptions } from "./useActivityList";
 
 type State = { status: "pending" | "unknown" | "verifying" | "error" | "success"; message: string; id: number; title: string; scopeId: string };
 const states = new Map<string, State>();
@@ -29,6 +32,7 @@ export function PendingActivityDeletes() {
 export function ActivityDelete({ id, title, onSuccess, verificationOnly = false, buttonClassName }: { id: number; title: string; onSuccess?: () => void; verificationOnly?: boolean; buttonClassName?: string }) {
   const scope = useAdminQueryScope();
   const client = useQueryClient();
+  const location = useLocation();
   const key = `${scope.id}:${id}`;
   const update = (value: Pick<State, "status" | "message">) => publish(key, { ...value, id, title, scopeId: scope.id });
   const state = useSyncExternalStore(subscribe, () => states.get(key), () => undefined);
@@ -55,6 +59,47 @@ export function ActivityDelete({ id, title, onSuccess, verificationOnly = false,
     else await client.invalidateQueries({ queryKey: detailKey, exact: true, refetchType: "none" });
     await client.invalidateQueries({ queryKey: listKey });
   };
+  const canNotify = (error?: unknown) => mounted.current && scope.isCurrent() && !(error instanceof ApiError && error.status === 401);
+  const notifyDeleted = () => {
+    if (!canNotify()) return;
+    let visible = true;
+    const hide = () => { visible = false; };
+    const toastId = toast.success("活动删除成功", { onDismiss: hide, onAutoClose: hide });
+    let target: Query | undefined;
+    // Allow navigation, two reads at the detail read budget, and the default retry delay.
+    const timer = window.setTimeout(stop, 2000 + 2 * 15000 + 1000);
+    function stop() {
+      window.clearTimeout(timer);
+      unsubscribe();
+    }
+    const unsubscribe = client.getQueryCache().subscribe(event => {
+      if (!scope.isCurrent()) return stop();
+      if (!target) {
+        if (event.type !== "updated" || event.action.type !== "fetch" || !event.query.getObserversCount()) return;
+        // BrowserRouter restores the list entry only after leaving the detail route.
+        if (window.location.pathname !== "/admin/wish-box") return;
+        const state = window.history.state?.usr;
+        if (location.state?.fromActivityList && state?.scrollKey !== location.state.scrollKey) return;
+        const { queryKey } = activityListOptions(scope, state?.wishBoxFilters?.applied ?? {});
+        if (matchQuery({ queryKey, exact: true }, event.query)) target = event.query;
+        return;
+      }
+      if (event.query !== target) return;
+      if (event.type === "removed") return stop();
+      if (event.type !== "updated") return;
+      const { action } = event;
+      if (action.type === "success" && !action.manual) return stop();
+      if (action.type === "setState" && target.state.fetchStatus === "idle") {
+        // StrictMode can cancel and immediately restart the first observed fetch.
+        queueMicrotask(() => { if (target?.state.fetchStatus === "idle") stop(); });
+      }
+      if (action.type === "error") {
+        stop();
+        if (isCancelledError(action.error) || (action.error instanceof ApiError && action.error.status === 401)) return;
+        toast.warning("活动已删除，请刷新列表核实", visible ? { id: toastId } : {});
+      }
+    });
+  };
   const verify = async () => {
     if (states.get(key)?.status !== "unknown") return;
     update({ status: "verifying", message: "正在核实删除结果…" });
@@ -63,16 +108,22 @@ export function ActivityDelete({ id, title, onSuccess, verificationOnly = false,
       if (detail.id !== id || !scope.isCurrent()) throw new Error("无法确认活动信息。");
       client.setQueryData(detailKey, detail);
       update({ status: "error", message: "活动仍存在；未自动重试删除。" });
+      if (canNotify()) toast.warning("活动仍存在，未自动重试删除");
     } catch (error) {
       if (error instanceof ApiError && error.status === 404 && scope.isCurrent()) {
         try {
           await invalidate(true);
           update({ status: "success", message: "已核实活动不存在。" });
+          if (canNotify()) toast.success("已核实活动不存在");
           if (mounted.current) { setOpen(false); onSuccess?.(); }
-        } catch {
+        } catch (cacheError) {
           update({ status: "unknown", message: "活动不存在，但缓存同步未完成，请重新核实。" });
+          if (canNotify(cacheError)) toast.warning("活动不存在，但缓存同步未完成，请重新核实。");
         }
-      } else update({ status: "unknown", message: "核实失败，删除结果仍未知，请稍后重新核实。" });
+      } else {
+        update({ status: "unknown", message: "核实失败，删除结果仍未知，请稍后重新核实。" });
+        if (canNotify(error)) toast.warning("核实失败，删除结果仍未知，请稍后重新核实。");
+      }
     }
   };
   const start = async () => {
@@ -95,16 +146,21 @@ export function ActivityDelete({ id, title, onSuccess, verificationOnly = false,
       confirmed = true;
       await invalidate(true);
       update({ status: "success", message: "活动已删除。" });
+      notifyDeleted();
       if (mounted.current) { setOpen(false); onSuccess?.(); }
     } catch (error) {
       if (confirmed) {
         update({ status: "success", message: "活动已删除，列表刷新失败，请手动刷新核实。" });
+        if (canNotify(error)) toast.warning("活动已删除，请刷新列表核实");
         if (mounted.current) { setOpen(false); onSuccess?.(); }
         return;
       }
       const unknown = sent && !(error instanceof ApiError && error.status >= 400 && error.status < 500);
       if (unknown) { try { await invalidate(false); } catch { /* Preserve the unknown lock even if cache work fails. */ } }
       update({ status: unknown ? "unknown" : "error", message: unknown ? "删除结果待核实，活动可能已删除。请查看活动详情或刷新列表，勿重复提交。" : error instanceof Error ? error.message : "删除失败，请重新获取活动信息。" });
+      if (!canNotify(error)) return;
+      if (unknown) toast.warning("删除结果待核实，请勿重复提交");
+      else toast.error(`活动删除失败：${error instanceof Error && error.message.trim() || "请重新获取活动信息。"}`);
     }
   };
   return <>
